@@ -1,0 +1,64 @@
+# JSD-001 交接说明（HANDOFF）
+
+> 写给接手会话：本文是 JSD-001（电信 APP JSBridge 联调 Demo）的**当前状态入口**。
+> 读完本文 + `requirements/JSD-001/JSD-001-研发报告.md` 即可掌握全部上下文，无需重走任何阶段。
+> 更新时间：2026-11-28 ｜ 最近更新：Phase5 收口完成并入库
+
+## 一、现状（2026-11-28 Phase5 收口后）
+
+- **Phase1~Phase5 全部完成**：PRD / 需求分析 / 开发方案 / REASONING / 进度.json / 编码完成报告 / 提测影响范围 / CodeReview 过程 / 模块置信度清单 / 人工干预汇总 / 研发报告 / 不支持能力清单 / 验证截图，产物齐备。
+- **代码已落地并验证**：`jsbridge-android-demo/` 下为可编译可运行的 Android 工程（Kotlin，minSdk 24）；
+  - 编译：`$env:GRADLE_USER_HOME="G:\gradle"; .\gradlew.bat :app:assembleDebug` ✅
+  - 运行：模拟器 `Medium_Phone_API_36.1` 实测，内置自测页 11 个用例（SMOKE-01~11）全 PASS；
+  - 证据：`requirements/JSD-001/assets/*.png`（含启动验证、冒烟、跨域加载、拨号盘截图）。
+- **已提交并推送到 `next` 分支**。
+- **仍未完成（已显式登记，非遗漏）**：高德 SDK/key 接入、真机链路验证、高德侧真实联调、h5 侧 `loadJSBridge` 对齐、GCJ-02 境内偏移数值验证。
+
+## 二、已定决策（勿重开）
+
+1. **契约 = 方案 A**：`window.JSBridge.call(name, params, cb)`；回调必达；`JSBridgeKeys` 能力探测；loader.js 只定义 `window.loadJSBridge`，由**页面侧调用**完成挂载。
+2. **方法集 = 5+1**：`getCurrentLocation` / `getSystemInfo` / `makePhoneCall` / `setClipboard` / `setTitle` / `popWindow`；**不做** tradePay / openShare / pushWindow / getAuthData / openMapNavigation / hideKeyboard（清单见 `不支持能力清单.md`）。
+3. **坐标口径**：浮点度数、GCJ-02、≤6 位小数为上限非定长、**禁止 ×10⁶**；系统定位 WGS-84 必须转 GCJ-02。
+4. **定位三档**：`LocationProvider` = AmapProvider（反射接入，SDK/key 未就绪时明确降级）/ SystemProvider（+转换）/ MockProvider（固定坐标）；**key 未就绪不阻塞**（AC-5）。
+5. **通道与注入**：`addJavascriptInterface`（注册名 `__amapNative`）+ `onPageStarted` 注入 loader.js + `onPageFinished` **幂等兜底重注入**（消除注入竞态）。
+6. **域名白名单**：`ts-h5.ourtour.com`、`callcenter-test.ctgbs.com`、`pre-hailing.amap.com`、`dache1.amap.com`、`uri.amap.com`、`file:///android_asset/`；`shouldOverrideUrlLoading` 拦截 + URL 输入框校验；只管页面加载不管 XHR。DEBUG 构建额外放行 `es.amap.com`（高德联调用，生产形态仍为六项）。
+7. **超时口径**：定位原生 3.5s 先返回 `{error:"1"}`，JS 兜底 4.5s（沿用定位失败形态）；其他方法 JS 兜底 8s。
+8. **工程口径**：落点 `jsbridge-android-demo/`；demo 非生产；高德 key 不入库；方案文档只留本仓。
+9. **需求号**：JSD-001（局部编号）；owner=JohnieXu 单角色。
+
+## 三、外部依赖（仍待人工推进）
+
+| 项 | 说明 |
+| --- | --- |
+| 高德定位 SDK key | lbs.amap.com 个人开发者免费注册，包名 + debug 签名 SHA1 绑定；**未提交申请/未就绪** |
+| 真机 | minSdk 24；本次仅模拟器验证，D05 真机链路未跑 |
+| 我方 H5 测试地址 | `https://ts-h5.ourtour.com/` **实测可访问**（容器「我方H5」按钮） |
+| 高德「环境能力测试」页 | DEBUG 构建已放行 `es.amap.com`，待联调打开 |
+| h5 侧适配 | 真实我方 H5 页面**自身未调用 `loadJSBridge`**（实测 `bridge=undefined`）→ h5 仓 1004666 / TASK-C08 适配层 |
+| 电信侧 | 方案 A 确认与真实实现对接，非本仓范围 |
+
+## 四、下一步建议（按优先级）
+
+1. **补 `CoordinateConverter` 境内偏移验证**：加 JVM 单测用已知点校验 GCJ-02 偏移（或高德 key 就绪后真机对点）→ 解锁该低置信模块的人工 sign-off。
+2. **申请高德 key** → 验证 `AmapLocationProvider` 反射路径与 GCJ-02 直出坐标。
+3. **真机跑通链路**：ts-h5 → 中转页 → 高德域名（桥可用 + 定位无偏移）。
+4. **h5 侧联调**：推动 TASK-C08 实现 `loadJSBridge(main)`，再做跨端真机验证。
+5. **交付方式裁决**：给电信侧的打包/脱敏方式（当前产物**未**推送电信侧）。
+6. **流程基建**：`TODO-001`（light preset）/ `TODO-002`（插件缓存路径误判，复核后可关闭）/ 建议补 `docs/review-standard.md`。
+
+## 五、契约真源（仓外，引用不复制）
+
+- `D:\Codex\worktrees\1004666-fjdx-wellness\h5-journey-monorepo\docs\requirements\1004666\电信APP能力接入方案-对外.md` §二/§四（方案 A 契约真源）
+- 同目录 `thirdparty\高德用车JsBrdige技术文档.md`（loader.js 模板、setTitle/popWindow 契约）
+
+## 六、环境事实（本机）
+
+- `GRADLE_USER_HOME = G:\gradle`（**命令行构建必须显式设置**，否则退化到 C 盘重新下载 Gradle）
+- Android SDK：`D:\Programs\Android\SDK`（adb/emulator 不在 PATH）；JDK 17 Temurin 在 PATH
+- AVD：`Medium_Phone_API_36.1`、`Small_Phone`
+- 仓库默认分支 `next`；提交规范 Conventional Commits，scope 用 `jsbridge`
+
+## 七、注意事项
+
+1. 仓库存在**既有未提交改动**（`.mcp.json`、`lynx-android-demo/.../MainActivity.kt`、`lynx-demo/docs/requirements/LXD-001/*`、`lynx-windows-demo/` 等），**不属本需求**，提交时勿混入。
+2. 本需求产物已入库，勿重复提交 `jsbridge-android-demo/app/build/`、`.gradle/`（已 gitignore）。

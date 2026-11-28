@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JSBridge Demo</string>
+    <string name="url_hint">输入白名单域名地址</string>
+    <string name="default_url">file:///android_asset/test.html</string>
+    <string name="action_load">加载</string>
+    <string name="action_self_test">自测页</string>
+    <string name="action_remote_h5">我方H5</string>
+    <string name="action_request_permission">授予定位</string>
+    <string name="label_location_tier">定位档位</string>
+    <string name="status_init">就绪</string>
+</resources>

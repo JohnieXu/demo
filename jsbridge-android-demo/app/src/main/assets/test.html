@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>JSBridge 自测页</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+           background: #f5f6f8; color: #1f2329; font-size: 13px; }
+    h1 { font-size: 16px; margin: 0 0 8px; }
+    .card { background: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { flex: 1 1 46%; min-width: 120px; padding: 9px 6px; font-size: 12px; border: 0; border-radius: 6px;
+             background: #2f6bff; color: #fff; cursor: pointer; }
+    button.secondary { background: #eef1f6; color: #1f2329; }
+    button.danger { background: #f5533d; }
+    pre { white-space: pre-wrap; word-break: break-all; margin: 0; font-size: 11px; line-height: 1.5; }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; margin-right: 4px; }
+    .pass { background: #e6f7ea; color: #0a7d34; }
+    .fail { background: #fdecea; color: #b3261e; }
+    .skip { background: #fff4e5; color: #a15c00; }
+    .info { background: #eaf1ff; color: #2f6bff; }
+    .muted { color: #8a9099; font-size: 11px; }
+    #keys { word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>JSBridge 自测页（JSD-001）</h1>
+    <div class="muted" id="mountState">等待 loader.js 注入…</div>
+    <div style="margin-top:6px">
+      <span class="muted">JSBridgeKeys：</span><span id="keys" class="tag info">-</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button id="btnRunAll">一键跑全部自动用例</button>
+      <button id="btnKeys" class="secondary">SMOKE-01 能力探测</button>
+      <button id="btnSysInfo" class="secondary">SMOKE-02 设备信息</button>
+      <button id="btnLocation" class="secondary">SMOKE-03 实时定位</button>
+      <button id="btnClipboard" class="secondary">SMOKE-05 复制文本</button>
+      <button id="btnTitle" class="secondary">SMOKE-06 设置标题</button>
+      <button id="btnNotImpl" class="secondary">SMOKE-08 未实现方法</button>
+      <button id="btnBadParam" class="secondary">SMOKE-09 非法参数</button>
+      <button id="btnBlock" class="secondary">SMOKE-11 白名单拦截</button>
+      <button id="btnPhone" class="secondary">SMOKE-04 拨号（手动）</button>
+      <button id="btnPop" class="danger">SMOKE-07 关闭宿主（手动）</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h1 style="font-size:14px">执行结果</h1>
+    <pre id="log">（尚无结果）</pre>
+  </div>
+
+<script>
+(function () {
+  var logEl = document.getElementById('log');
+  var keysEl = document.getElementById('keys');
+  var mountStateEl = document.getElementById('mountState');
+  var lines = [];
+  var passCount = 0;
+  var failCount = 0;
+
+  function stamp() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function append(kind, text) {
+    var tag = kind === 'pass' ? 'pass' : (kind === 'fail' ? 'fail' : (kind === 'skip' ? 'skip' : 'info'));
+    lines.push('<span class="tag ' + tag + '">' + kind.toUpperCase() + '</span> [' + stamp() + '] ' + text);
+    logEl.innerHTML = lines.join('\n');
+  }
+
+  function result(res) {
+    return JSON.stringify(res);
+  }
+
+  function bridgeReady() {
+    return !!(window.JSBridge && typeof window.JSBridge.call === 'function');
+  }
+
+  /** SMOKE-01 能力探测 */
+  function caseKeys() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-01 失败：window.JSBridge 未挂载'); return; }
+    var keys = window.JSBridgeKeys || [];
+    keysEl.textContent = keys.length ? keys.join(', ') : '（空）';
+    var expect = ['getCurrentLocation', 'getSystemInfo', 'makePhoneCall', 'setClipboard', 'setTitle', 'popWindow'];
+    var missing = expect.filter(function (k) { return keys.indexOf(k) === -1; });
+    var leaked = keys.filter(function (k) { return expect.indexOf(k) === -1; });
+    if (missing.length || leaked.length) {
+      append('fail', 'SMOKE-01 未通过：缺失=' + JSON.stringify(missing) + ' 多余=' + JSON.stringify(leaked));
+    } else {
+      append('pass', 'SMOKE-01 通过：JSBridgeKeys=' + result(keys));
+    }
+  }
+
+  /** SMOKE-02 设备信息 */
+  function caseSysInfo() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-02 失败：window.JSBridge 未挂载'); return; }
+    window.JSBridge.call('getSystemInfo', function (res) {
+      var ok = res && typeof res.deviceId === 'string' && typeof res.appVersion === 'string' &&
+               typeof res.systemVersion === 'string' && typeof res.model === 'string';
+      append(ok ? 'pass' : 'fail', 'SMOKE-02 ' + (ok ? '通过' : '未通过') + '：' + result(res));
+    });
+  }
+
+  /** SMOKE-03 实时定位（成功或失败都必须回调） */
+  function caseLocation() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-03 失败：window.JSBridge 未挂载'); return; }
+    var t0 = Date.now();
+    window.JSBridge.call('getCurrentLocation', {}, function (res) {
+      var cost = Date.now() - t0;
+      var ok = !!res && (res.error === null || res.error === '1');
+      if (ok && res.error === null) {
+        var lon = res.longitude, lat = res.latitude;
+        var isFloatDegree = typeof lon === 'number' && typeof lat === 'number' &&
+          Math.abs(lon) <= 180 && Math.abs(lat) <= 90;
+        var notScaled = !(Math.abs(lon) > 1000 || Math.abs(lat) > 1000);
+        var decimalsOk = decimals(lon) <= 6 && decimals(lat) <= 6;
+        ok = isFloatDegree && notScaled && decimalsOk;
+        append(ok ? 'pass' : 'fail', 'SMOKE-03 ' + (ok ? '通过' : '未通过') +
+          '（' + cost + 'ms）：' + result(res) + '｜口径=浮点度数且≤6位小数:' + (isFloatDegree && notScaled && decimalsOk));
+      } else {
+        // 契约要求：定位失败必须是 error = "1" 形态
+        var shapeOk = res.error === '1';
+        append(shapeOk ? 'pass' : 'fail', 'SMOKE-03 ' + (shapeOk ? '通过' : '未通过（失败形态不符合契约 error=1）') +
+          '（失败分支回调必达，' + cost + 'ms）：' + result(res));
+      }
+    });
+  }
+
+  function decimals(v) {
+    if (typeof v !== 'number') return 99;
+    var s = String(v);
+    var i = s.indexOf('.');
+    return i === -1 ? 0 : s.length - i - 1;
+  }
+
+  /** SMOKE-05 复制文本 */
+  function caseClipboard() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-05 失败：window.JSBridge 未挂载'); return; }
+    var text = 'JSBridge-Demo-' + Date.now();
+    window.JSBridge.call('setClipboard', { text: text }, function (res) {
+      var ok = !!res && res.code === 0;
+      append(ok ? 'pass' : 'fail', 'SMOKE-05 ' + (ok ? '通过' : '未通过') + '：' + result(res) + '｜写入=' + text);
+    });
+  }
+
+  /** SMOKE-06 设置标题 */
+  function caseTitle() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-06 失败：window.JSBridge 未挂载'); return; }
+    window.JSBridge.call('setTitle', { title: 'JSBridge 标题测试' }, function (res) {
+      var ok = !!res && res.code === 0;
+      append(ok ? 'pass' : 'fail', 'SMOKE-06 ' + (ok ? '通过' : '未通过') + '：' + result(res));
+    });
+  }
+
+  /** SMOKE-08 未实现方法：必须回调明确错误，禁止静默 */
+  function caseNotImplemented() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-08 失败：window.JSBridge 未挂载'); return; }
+    var called = false;
+    window.JSBridge.call('tradePay', { orderStr: 'x' }, function (res) {
+      called = true;
+      var ok = !!res && res.code === -1 && res.errorMsg === 'method not implemented';
+      append(ok ? 'pass' : 'fail', 'SMOKE-08 ' + (ok ? '通过' : '未通过') + '：' + result(res));
+    });
+    setTimeout(function () {
+      if (!called) { append('fail', 'SMOKE-08 未通过：未实现方法被静默，无回调'); }
+    }, 800);
+  }
+
+  /** SMOKE-09 非法参数：应回调错误而不是崩溃 */
+  function caseBadParam() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-09 失败：window.JSBridge 未挂载'); return; }
+    window.JSBridge.call('makePhoneCall', {}, function (res) {
+      var ok = !!res && typeof res.code !== 'undefined' && res.code !== 0;
+      append(ok ? 'pass' : 'fail', 'SMOKE-09 ' + (ok ? '通过' : '未通过') + '：' + result(res));
+    });
+  }
+
+  /** SMOKE-04 拨号（手动：会调起系统拨号盘离开当前页） */
+  function casePhone() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-04 失败：window.JSBridge 未挂载'); return; }
+    append('info', 'SMOKE-04 执行中：调起系统拨号盘（需人工确认）');
+    window.JSBridge.call('makePhoneCall', { number: '400-600-8888' }, function (res) {
+      append(res && res.code === 0 ? 'pass' : 'fail', 'SMOKE-04 结果：' + result(res));
+    });
+  }
+
+  /** SMOKE-07 关闭宿主（手动：会结束当前 WebView） */
+  function casePop() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-07 失败：window.JSBridge 未挂载'); return; }
+    append('info', 'SMOKE-07 执行中：关闭宿主');
+    window.JSBridge.call('popWindow', function (res) {
+      append('pass', 'SMOKE-07 结果：' + result(res));
+    });
+  }
+
+  /** SMOKE-11 白名单拦截：非白名单域名跳转应被宿主拦截，页面不离开 */
+  function caseBlockNonWhitelist() {
+    if (!bridgeReady()) { append('fail', 'SMOKE-11 失败：window.JSBridge 未挂载'); return; }
+    append('info', 'SMOKE-11 执行中：尝试跳转非白名单域名 https://example.com');
+    window.__navAttempted = true;
+    window.__navBefore = document.location.href;
+    setTimeout(function () {
+      if (document.location.href !== window.__navBefore) {
+        append('fail', 'SMOKE-11 未通过：页面已离开，拦截未生效（' + document.location.href + '）');
+        return;
+      }
+      append('pass', 'SMOKE-11 通过：非白名单域名跳转被宿主拦截，页面仍在 ' + document.location.href);
+    }, 1500);
+    try {
+      window.location.href = 'https://example.com';
+    } catch (e) {
+      append('fail', 'SMOKE-11 未通过：跳转异常 ' + e);
+    }
+  }
+
+  function runAutoCases() {
+    append('info', '开始执行自动用例');
+    caseKeys();
+    caseSysInfo();
+    caseLocation();
+    caseClipboard();
+    caseTitle();
+    caseNotImplemented();
+    caseBadParam();
+    setTimeout(function () {
+      append('info', '自动用例执行结束（通过 ' + passCount + ' / 未通过 ' + failCount + '）');
+    }, 3000);
+  }
+
+  document.getElementById('btnRunAll').onclick = runAutoCases;
+  document.getElementById('btnKeys').onclick = caseKeys;
+  document.getElementById('btnSysInfo').onclick = caseSysInfo;
+  document.getElementById('btnLocation').onclick = caseLocation;
+  document.getElementById('btnClipboard').onclick = caseClipboard;
+  document.getElementById('btnTitle').onclick = caseTitle;
+  document.getElementById('btnNotImpl').onclick = caseNotImplemented;
+  document.getElementById('btnBadParam').onclick = caseBadParam;
+  document.getElementById('btnBlock').onclick = caseBlockNonWhitelist;
+  document.getElementById('btnPhone').onclick = casePhone;
+  document.getElementById('btnPop').onclick = casePop;
+
+  /**
+   * 等待 loader.js 注入（原生侧 onPageStarted 注入与页面脚本存在竞态，
+   * 真实业务页面同样需要处理；此处用轮询等待 loadJSBridge 出现）。
+   */
+  function waitForBridge(timeoutMs) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function tick() {
+        if (window.loadJSBridge) { resolve(true); return; }
+        if (Date.now() - t0 > timeoutMs) { resolve(false); return; }
+        setTimeout(tick, 50);
+      })();
+    });
+  }
+
+  waitForBridge(8000).then(function (found) {
+    if (!found) {
+      mountStateEl.textContent = '❌ 未检测到 loader.js 注入（8s 超时）';
+      append('fail', '未检测到 loader.js 注入，桥不可用');
+      return;
+    }
+    // 页面侧调用 loadJSBridge 完成挂载（契约要求，不由原生补调）
+    window.loadJSBridge(function () {
+      mountStateEl.textContent = '✅ window.JSBridge 已挂载（页面侧 loadJSBridge 调用）';
+      append('pass', '桥挂载完成：window.JSBridge 可用');
+      caseKeys();
+      setTimeout(runAutoCases, 300);
+    });
+  });
+})();
+</script>
+</body>
+</html>

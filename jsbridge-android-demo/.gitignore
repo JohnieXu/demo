@@ -1,0 +1,12 @@
+# 构建产物
+build/
+*/build/
+.gradle/
+# 本机配置
+local.properties
+# IDE
+.idea/
+*.iml
+.cxx/
+# 验证过程临时截图（不入库）
+_tmp-*.png
