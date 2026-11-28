@@ -59,7 +59,9 @@
       "timeWorkdays": 1,
       "aiWork": "AmapJsBridge（@JavascriptInterface 6 方法、回调必达）、LocationProvider 三档（Amap/System+GCJ转换/Mock）、线程模型",
       "humanWork": "高德 key 申请（外部等待）；定位三档切换验证",
-      "dependencies": ["TASK-D01"],
+      "dependencies": [
+        "TASK-D01"
+      ],
       "acceptance": "AC-2：6 方法三类场景回调正确；AC-5：无 key 时 mock/系统定位可跑通",
       "status": "已完成（高德 SDK 档为降级实现，待 key 就绪后真机验证）",
       "evidence": "SMOKE-02/03/04/05/06/07/08/09 全部通过；定位 mock 13~34ms、system 3688ms、system 超时 3514ms 返回 error=\"1\"、amap 缺席降级 9ms（assets/smoke-01..07）"
@@ -74,7 +76,9 @@
       "timeWorkdays": 0.5,
       "aiWork": "loader.js（__jsbCallbacks 登记、window.JSBridge、JSBridgeKeys）、onPageStarted 注入、跳域名存活验证",
       "humanWork": "loadJSBridge 页面侧调用形态确认",
-      "dependencies": ["TASK-D02"],
+      "dependencies": [
+        "TASK-D02"
+      ],
       "acceptance": "AC-3：loadJSBridge 调用后 window.JSBridge 可用、JSBridgeKeys 正确；AC-4 前半：跳高德域名后桥仍可用",
       "status": "已完成",
       "evidence": "SMOKE-01 通过（JSBridgeKeys 6 项精确匹配）；跨域注入存活日志 loader injected: {\"loader\":\"function\"} @ https://ts-h5.ourtour.com/；真实我方 H5 未自行调用 loadJSBridge（bridge=undefined），需 h5 侧 TASK-C08 适配"
@@ -89,7 +93,9 @@
       "timeWorkdays": 0.5,
       "aiWork": "test.html（逐项调用、三类场景、结果显示、JSBridgeKeys 展示）",
       "humanWork": "自测页走查",
-      "dependencies": ["TASK-D03"],
+      "dependencies": [
+        "TASK-D03"
+      ],
       "acceptance": "AC-6 前半：自测页逐项展示调用结果",
       "status": "已完成（视觉走查待人工确认）",
       "evidence": "assets/smoke-01-selfcheck.png、smoke-02-full-log.png 等 9 张截图"
@@ -104,16 +110,18 @@
       "timeWorkdays": 0.5,
       "aiWork": "联调用例执行辅助、问题定位、证据整理、不支持能力清单产出",
       "humanWork": "真机跑通用车链路（桥可用+定位无偏移）；高德环境能力测试页自测；清单评审",
-      "dependencies": ["TASK-D04"],
+      "dependencies": [
+        "TASK-D04"
+      ],
       "acceptance": "AC-4 后半：定位 GCJ-02 无偏移；AC-6 后半：不支持能力清单输出",
-      "status": "部分完成（模拟器侧全部完成并取证；真机与高德侧联调阻塞）",
+      "status": "部分完成（模拟器 + 真机冒烟均已完成并取证；剩余阻塞为外部依赖）",
       "blockedBy": [
         "高德定位 SDK 与个人 key 未就绪（AMAP 档仅验证降级路径）",
-        "真机链路验证未执行（本机仅模拟器）",
+        "高德打车 H5 与高德「环境能力测试」页联调未进行",
         "真实我方 H5 未调用 loadJSBridge（属 h5 仓 1004666 / TASK-C08）",
-        "高德打车 H5 与高德环境能力测试页联调未进行"
+        "真机 GPS 境内定点路径受室内环境限制（算法正确性已由 JVM 单测覆盖）"
       ],
-      "evidence": "不支持能力清单.md；assets/ 截图；logcat JSBridge tag 留痕"
+      "evidence": "不支持能力清单.md；assets/*.png（模拟器）；assets/device/*.png + device-logcat-jsbridge.txt（真机 Redmi K30）；JSD-001-冒烟执行报告.md"
     }
   ],
   "phase3": {
@@ -129,7 +137,7 @@
       "value": 0.8,
       "basis": "Phase3 默认阈值；本需求为 demo 工具，无资金/合规/隐私敏感面，不上调"
     }
-  }  ,
+  },
   "phase4": {
     "status": "COMPLETED",
     "threshold": 0.8,
@@ -137,8 +145,15 @@
       "docs/requirements/JSD-001/JSD-001-CodeReview过程.md",
       "docs/requirements/JSD-001/JSD-001-模块置信度清单.md"
     ],
-    "findings": "F-1 日志脱敏 / F-2 高德档超时兜底 / F-3 坐标转换境内偏移未数值验证 / F-4 切换档位释放旧 provider / F-5 定位超时形态 —— 前四项已修复并回归通过，F-3 转人工",
-    "confidence": { "high": 10, "low": 2, "lowModules": ["location/CoordinateConverter.kt", "location/AmapLocationProvider.kt"] }
+    "findings": "F-1 日志脱敏 / F-2 高德档超时兜底 / F-3 坐标转换境内偏移未数值验证（2026-11-28 已由 CoordinateConverterTest 单测闭环） / F-4 切换档位释放旧 provider / F-5 定位超时形态 —— 前四项已修复并回归通过，F-3 转人工",
+    "confidence": {
+      "high": 11,
+      "low": 1,
+      "lowModules": [
+        "location/AmapLocationProvider.kt"
+      ],
+      "note": "CoordinateConverter 因新增 JVM 单测（6/6，与独立实现交叉核对）置信度 0.68→0.93，转为免人工 sign-off"
+    }
   },
   "phase5": {
     "status": "COMPLETED",
@@ -151,5 +166,23 @@
       "docs/requirements/JSD-001/不支持能力清单.md"
     ],
     "delivery": "产物已提交并推送至仓库默认分支 next；给电信侧的交付方式另行裁决，未推送"
+  },
+  "phase6": {
+    "status": "COMPLETED",
+    "mode": "人工驱动真机冒烟（Stack Overlay.runtime-smoke: none，无 overlay 自动执行器；用例注册在 app 内置自测页 SMOKE-01~11）",
+    "device": "Redmi K30 (phoenix) / Android 12 (SDK 31) / MIUI / 1080x2400@440dpi",
+    "result": "通过：15 个用例/场景全部达成预期（自动 8 + 手动 7）",
+    "artifacts": [
+      "docs/requirements/JSD-001/JSD-001-冒烟用例分诊表.md",
+      "docs/requirements/JSD-001/JSD-001-冒烟执行报告.md",
+      "docs/requirements/JSD-001/assets/device/*.png",
+      "docs/requirements/JSD-001/assets/device/device-logcat-jsbridge.txt"
+    ],
+    "increments": [
+      "app/src/main/assets/bridge-demo.html（页面侧 loadJSBridge 最小参考实现）",
+      "app/src/test/.../CoordinateConverterTest.kt（GCJ-02 数值验证）",
+      "docs/BUILD.md（构建环境）",
+      "tools/cdp-eval.ps1（真机 CDP 驱动）"
+    ]
   }
 }

@@ -154,6 +154,8 @@ docs/
   ```powershell
   # 编译 debug 包
   .\gradlew.bat :app:assembleDebug
+  # 单元测试（坐标转换等纯逻辑；quality gate 之一）
+  .\gradlew.bat :app:testDebugUnitTest
   # 安装到已连接设备/模拟器
   .\gradlew.bat :app:installDebug
   # 产物位置
@@ -181,7 +183,12 @@ docs/
         CoordinateConverter.kt   # WGS84→GCJ02 公开算法
     app/src/main/assets/
       loader.js                  # JS 门面：window.loadJSBridge / window.JSBridge / JSBridgeKeys
-      test.html                  # 内置自测页（逐项调用 + 结果展示）
+      test.html                  # 内置自测页（逐项调用 + 结果展示，SMOKE-01~11）
+      bridge-demo.html           # 页面侧 loadJSBridge 最小参考实现（给 H5 侧 / 电信侧照抄）
+    app/src/test/java/io/github/joniexu/jsbridgedemo/location/
+      CoordinateConverterTest.kt # WGS84→GCJ-02 转换数值验证（独立实现交叉核对）
+    tools/
+      cdp-eval.ps1               # 真机 WebView 远程调试求值助手（配合 adb forward）
     docs/                        # 需求档案、架构、业务域、复盘
   ```
 
@@ -214,7 +221,7 @@ docs/
 ### 与全局规范的差异
 
 - **分支/上线**：本仓为个人 demo 集合仓，产物直接在仓库默认分支提交（`next`），不走上灰度/预发流程。
-- **质量门**：无 lint / 单元测试门禁；质量门 = 编译通过（`assembleDebug`）+ 模拟器实机冒烟（内置自测页逐项验证）。验证结论与截图落在 `docs/requirements/<需求号>/assets/`。
+- **质量门**：① 编译通过（`assembleDebug`）；② 单元测试通过（`:app:testDebugUnitTest`）；③ 真机/模拟器实机冒烟（内置自测页逐项验证）。验证结论与截图落在 `docs/requirements/<需求号>/assets/`（模拟器 + `device/` 真机）。
 - **提交规范**：沿用全局 Conventional Commits，scope 用 `jsbridge`（如 `feat(jsbridge): 新增定位三档抽象`）。
 
 ## Stack Overlay

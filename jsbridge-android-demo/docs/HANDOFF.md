@@ -2,7 +2,7 @@
 
 > 写给接手会话：本文是 JSD-001（电信 APP JSBridge 联调 Demo）的**当前状态入口**。
 > 读完本文 + `requirements/JSD-001/JSD-001-研发报告.md` 即可掌握全部上下文，无需重走任何阶段。
-> 更新时间：2026-11-28 ｜ 最近更新：Phase5 收口完成并入库
+> 更新时间：2026-11-28 ｜ 最近更新：**真机（Redmi K30）冒烟完成**，新增页面侧参考实现与坐标转换单测
 
 ## 一、现状（2026-11-28 Phase5 收口后）
 
@@ -11,8 +11,10 @@
   - 编译：`$env:GRADLE_USER_HOME="G:\gradle"; .\gradlew.bat :app:assembleDebug` ✅
   - 运行：模拟器 `Medium_Phone_API_36.1` 实测，内置自测页 11 个用例（SMOKE-01~11）全 PASS；
   - 证据：`requirements/JSD-001/assets/*.png`（含启动验证、冒烟、跨域加载、拨号盘截图）。
+- **真机冒烟已完成**（2026-11-28 晚，Redmi K30 / Android 12 / MIUI）：15 个用例/场景全部达成预期，证据 `requirements/JSD-001/assets/device/`（11 张截图 + logcat），文档 `JSD-001-冒烟用例分诊表.md`、`JSD-001-冒烟执行报告.md`。
+- **新增资产**：`assets/bridge-demo.html`（页面侧 `loadJSBridge(main)` 最小参考实现）、`app/src/test/.../CoordinateConverterTest.kt`（GCJ-02 数值验证 6/6）、`docs/BUILD.md`（构建环境与真机排查）、`tools/cdp-eval.ps1`（真机 CDP 驱动）。
 - **已提交并推送到 `next` 分支**。
-- **仍未完成（已显式登记，非遗漏）**：高德 SDK/key 接入、真机链路验证、高德侧真实联调、h5 侧 `loadJSBridge` 对齐、GCJ-02 境内偏移数值验证。
+- **仍未完成（已显式登记，非遗漏）**：高德 SDK/key 接入、真机 GPS 境内定点路径（算法正确性已由单测覆盖）、高德侧真实联调、h5 侧 `loadJSBridge` 对齐（h5 仓 TASK-C08）。
 
 ## 二、已定决策（勿重开）
 
@@ -39,7 +41,8 @@
 
 ## 四、下一步建议（按优先级）
 
-1. **补 `CoordinateConverter` 境内偏移验证**：加 JVM 单测用已知点校验 GCJ-02 偏移（或高德 key 就绪后真机对点）→ 解锁该低置信模块的人工 sign-off。
+0. ~~补 `CoordinateConverter` 境内偏移验证~~ → **已完成**（2026-11-28，JVM 单测 6/6，模块置信度 0.68 → 0.93）。
+1. **h5 侧接入 `loadJSBridge(main)`**：真实我方 H5 实测 `bridge=undefined`，需 h5 仓 1004666 / TASK-C08 适配层落地后，再做跨端真机联调。
 2. **申请高德 key** → 验证 `AmapLocationProvider` 反射路径与 GCJ-02 直出坐标。
 3. **真机跑通链路**：ts-h5 → 中转页 → 高德域名（桥可用 + 定位无偏移）。
 4. **h5 侧联调**：推动 TASK-C08 实现 `loadJSBridge(main)`，再做跨端真机验证。
@@ -53,9 +56,12 @@
 
 ## 六、环境事实（本机）
 
+> 完整构建/真机排查说明见 `docs/BUILD.md`。
+
 - `GRADLE_USER_HOME = G:\gradle`（**命令行构建必须显式设置**，否则退化到 C 盘重新下载 Gradle）
 - Android SDK：`D:\Programs\Android\SDK`（adb/emulator 不在 PATH）；JDK 17 Temurin 在 PATH
 - AVD：`Medium_Phone_API_36.1`、`Small_Phone`
+- 质量门：`assembleDebug` + `:app:testDebugUnitTest` + 真机/模拟器冒烟
 - 仓库默认分支 `next`；提交规范 Conventional Commits，scope 用 `jsbridge`
 
 ## 七、注意事项

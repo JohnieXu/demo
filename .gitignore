@@ -74,3 +74,6 @@ __pycache__/
 
 # Claude Code 本地设置（含个人权限，勿入库）
 .claude/settings.local.json
+
+# 会话临时产物（CDP 求值助手已归档到 jsbridge-android-demo/tools/）
+.tmp-cdp-eval.ps1

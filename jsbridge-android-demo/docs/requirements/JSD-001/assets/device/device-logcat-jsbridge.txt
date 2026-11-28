@@ -1,0 +1,10 @@
+--------- beginning of main
+11-28 20:16:38.531 11245 11245 D JSBridge: loader injected: {"bridge":"undefined","loader":"function"} @ file:///android_asset/test.html
+11-28 20:16:38.822 11245 11331 D JSBridge: getSystemInfo {}
+11-28 20:16:38.825 11245 11331 D JSBridge: getCurrentLocation {}
+11-28 20:16:38.827 11245 11331 D JSBridge: setClipboard {text: <27 chars>}
+11-28 20:16:38.828 11245 11331 D JSBridge: setTitle {"title":"JSBridge 标题测试"}
+11-28 20:16:38.831 11245 11331 D JSBridge: makePhoneCall {number: <present>}
+11-28 20:16:44.269 11245 11245 D JSBridge: loader injected: {"bridge":"undefined","loader":"function"} @ https://ts-h5.ourtour.com/
+11-28 20:16:44.564 11245 11245 D JSBridge: loader injected: {"bridge":"undefined","loader":"function"} @ https://ts-h5.ourtour.com/
+11-28 20:16:44.664 11245 11245 D JSBridge: loader injected: {"bridge":"undefined","loader":"function"} @ https://ts-h5.ourtour.com/

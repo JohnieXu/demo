@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>页面侧 loadJSBridge 最小参考实现</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 14px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+           background: #f5f6f8; color: #1f2329; font-size: 13px; line-height: 1.6; }
+    h1 { font-size: 16px; margin: 0 0 4px; }
+    h2 { font-size: 13px; margin: 0 0 6px; color: #2f6bff; }
+    .card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .step { border-left: 3px solid #2f6bff; padding: 4px 0 4px 10px; margin-bottom: 10px; }
+    .step b { color: #2f6bff; }
+    code { background: #f2f4f7; padding: 1px 4px; border-radius: 3px; font-size: 12px;
+           word-break: break-all; }
+    pre { background: #1f2329; color: #e6e8eb; padding: 10px; border-radius: 6px; overflow-x: auto;
+          font-size: 11px; line-height: 1.55; margin: 0; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button { flex: 1 1 46%; min-width: 120px; padding: 10px 6px; font-size: 12px; border: 0;
+             border-radius: 6px; background: #2f6bff; color: #fff; }
+    button.secondary { background: #eef1f6; color: #1f2329; }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; margin-right: 4px; }
+    .pass { background: #e6f7ea; color: #0a7d34; }
+    .fail { background: #fdecea; color: #b3261e; }
+    .info { background: #eaf1ff; color: #2f6bff; }
+    .muted { color: #8a9099; font-size: 11px; }
+    a { color: #2f6bff; }
+  </style>
+</head>
+<body>
+  <h1>页面侧 loadJSBridge 最小参考实现</h1>
+  <p class="muted">JSD-001｜给 H5 侧（我方专区 / 高德打车页面对接）与电信侧容器实现的接入参考</p>
+
+  <div class="card">
+    <h2>接入三步</h2>
+    <div class="step"><b>①</b> 原生每次页面加载注入 <code>loader.js</code>（含跳域名后的新文档），它只定义 <code>window.loadJSBridge</code>。</div>
+    <div class="step"><b>②</b> 页面侧主动调用 <code>window.loadJSBridge(main)</code> 完成挂载 —— 桥不会自动挂载。</div>
+    <div class="step"><b>③</b> 挂载后用 <code>window.JSBridge.call(method, params, cb)</code> 调用能力，异步结果一律经 <code>cb</code> 回传。</div>
+  </div>
+
+  <div class="card">
+    <h2>本页最小实现（可直接抄）</h2>
+<pre>/** 1) 等待原生注入 loader.js（注入与页面脚本存在竞态，需轮询等待） */
+function whenBridgeReady(timeoutMs) {
+  return new Promise(function (resolve) {
+    var t0 = Date.now();
+    (function tick() {
+      if (window.loadJSBridge) { resolve(true); return; }
+      if (Date.now() - t0 > timeoutMs) { resolve(false); return; }
+      setTimeout(tick, 50);
+    })();
+  });
+}
+
+/** 2) 页面侧调用 loadJSBridge(main) 完成挂载 */
+whenBridgeReady(8000).then(function (ok) {
+  if (!ok) { console.warn('未检测到 loader.js 注入'); return; }
+  window.loadJSBridge(function () {
+    // 此处 window.JSBridge 与 window.JSBridgeKeys 已可用
+    console.log('能力探测：', window.JSBridgeKeys);
+  });
+});
+
+/** 3) 调用能力：回调必达（成功/失败/取消都会回调） */
+window.JSBridge.call('getSystemInfo', function (res) {
+  console.log('设备信息：', res);
+});</pre>
+  </div>
+
+  <div class="card">
+    <h2>本页状态</h2>
+    <div id="mountState" class="muted">等待 loader.js 注入…</div>
+    <div style="margin-top:6px"><span class="muted">JSBridgeKeys：</span><span id="keys" class="tag info">-</span></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button id="btnSys">call('getSystemInfo')</button>
+      <button id="btnLoc" class="secondary">call('getCurrentLocation')</button>
+      <button id="btnNotImpl" class="secondary">call('tradePay') 未实现</button>
+      <button id="btnBack" class="secondary">返回自测页</button>
+    </div>
+    <pre id="log" style="margin-top:10px">（尚无结果）</pre>
+  </div>
+
+  <div class="card">
+    <p class="muted" style="margin:0">
+      契约口径：坐标为 GCJ-02 浮点度数（≤6 位小数，禁止 ×10⁶）；未实现方法回
+      <code>{ code: -1, errorMsg: 'method not implemented' }</code>；定位失败回
+      <code>{ error: '1', ... }</code>。
+    </p>
+    <p class="muted" style="margin:6px 0 0">
+      完整用例见 <a href="test.html">内置自测页</a>。
+    </p>
+  </div>
+
+<script>
+(function () {
+  var mountStateEl = document.getElementById('mountState');
+  var keysEl = document.getElementById('keys');
+  var logEl = document.getElementById('log');
+  var lines = [];
+
+  function stamp() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function append(kind, text) {
+    lines.push('<span class="tag ' + kind + '">' + kind.toUpperCase() + '</span> [' + stamp() + '] ' + text);
+    logEl.innerHTML = lines.join('\n');
+  }
+  function bridgeReady() {
+    return !!(window.JSBridge && typeof window.JSBridge.call === 'function');
+  }
+
+  document.getElementById('btnSys').onclick = function () {
+    window.JSBridge.call('getSystemInfo', function (res) {
+      append(res && res.deviceId ? 'pass' : 'fail', 'getSystemInfo → ' + JSON.stringify(res));
+    });
+  };
+  document.getElementById('btnLoc').onclick = function () {
+    window.JSBridge.call('getCurrentLocation', {}, function (res) {
+      append(res && res.error === null ? 'pass' : 'info', 'getCurrentLocation → ' + JSON.stringify(res));
+    });
+  };
+  document.getElementById('btnNotImpl').onclick = function () {
+    window.JSBridge.call('tradePay', { orderStr: 'demo' }, function (res) {
+      append(res && res.code === -1 ? 'pass' : 'fail', 'tradePay（未实现）→ ' + JSON.stringify(res));
+    });
+  };
+  document.getElementById('btnBack').onclick = function () {
+    window.location.href = 'test.html';
+  };
+
+  function whenBridgeReady(timeoutMs) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function tick() {
+        if (window.loadJSBridge) { resolve(true); return; }
+        if (Date.now() - t0 > timeoutMs) { resolve(false); return; }
+        setTimeout(tick, 50);
+      })();
+    });
+  }
+
+  whenBridgeReady(8000).then(function (ok) {
+    if (!ok) {
+      mountStateEl.textContent = '❌ 8s 内未检测到 loader.js 注入';
+      append('fail', '未检测到 loader.js 注入');
+      return;
+    }
+    window.loadJSBridge(function () {
+      mountStateEl.textContent = '✅ window.JSBridge 已挂载（页面侧 loadJSBridge 调用）';
+      keysEl.textContent = (window.JSBridgeKeys || []).join(', ');
+      append('pass', '桥挂载完成，JSBridgeKeys=' + JSON.stringify(window.JSBridgeKeys));
+    });
+  });
+})();
+</script>
+</body>
+</html>

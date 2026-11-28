@@ -39,5 +39,7 @@ android {
 }
 
 dependencies {
-    // 当前无三方依赖：WebView / LocationManager / ClipboardManager / Intent 均为 framework API
+    // 运行时零三方依赖：WebView / LocationManager / ClipboardManager / Intent 均为 framework API
+    // testImplementation 仅测试期使用，不进 APK
+    testImplementation("junit:junit:4.13.2")
 }
