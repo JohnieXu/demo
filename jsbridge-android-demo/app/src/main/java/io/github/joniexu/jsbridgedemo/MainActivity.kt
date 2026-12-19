@@ -4,119 +4,89 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import android.os.Bundle
+import android.os.Looper
 import android.view.View
-import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
-import io.github.joniexu.jsbridgedemo.bridge.AmapJsBridge
+import android.widget.FrameLayout
 import io.github.joniexu.jsbridgedemo.bridge.BridgeConfig
 import io.github.joniexu.jsbridgedemo.location.AmapLocationProvider
 import io.github.joniexu.jsbridgedemo.location.LocationProvider
 import io.github.joniexu.jsbridgedemo.location.LocationTier
 import io.github.joniexu.jsbridgedemo.location.MockLocationProvider
 import io.github.joniexu.jsbridgedemo.location.SystemLocationProvider
+import io.github.joniexu.jsbridgedemo.window.WindowStack
 
 /**
- * WebView 容器：地址栏 + 域名白名单拦截 + loader.js 注入 + 定位档位切换。
+ * WebView 容器：地址栏 + 定位档位 + 状态栏 + 窗口栈宿主（开发方案 §3.2 / §3.3）。
  *
- * 职责边界（开发方案 §5.4 / §7 TASK-D01）：
- * - 页面加载受白名单约束（只管页面加载，不管 XHR）；
- * - 每次页面加载注入 loader.js（覆盖跳域名后的新文档）；
+ * 职责边界：
+ * - 按 EXTRA_ENTRY 决定根窗口默认 URL（自测页 / C 端联调登录页）；
+ * - 页面加载受白名单约束（只管主框架页面加载，不管 XHR）；
+ * - 每个窗口每次页面加载注入 loader.js（覆盖跳域名后的新文档）；
  * - loader.js 只定义 window.loadJSBridge，window.JSBridge 由页面侧调用完成挂载。
  */
 class MainActivity : Activity() {
 
-    private lateinit var webView: WebView
+    private lateinit var container: FrameLayout
     private lateinit var urlInput: EditText
     private lateinit var statusText: TextView
     private lateinit var locationSpinner: Spinner
+    private lateinit var stack: WindowStack
+    private lateinit var defaultUrl: String
 
     private var locationProvider: LocationProvider = MockLocationProvider()
-    private var loaderSource: String = ""
     private val statusLines: MutableList<String> = mutableListOf()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        webView = findViewById(R.id.webView)
-        urlInput = findViewById(R.id.urlInput)
-        statusText = findViewById(R.id.statusText)
-        locationSpinner = findViewById(R.id.locationTier)
-
-        loaderSource = runCatching {
+    private val loaderSource: String by lazy {
+        runCatching {
             assets.open("loader.js").bufferedReader().use { it.readText() }
         }.getOrElse {
             appendStatus("读取 loader.js 失败：${it.message}")
             ""
         }
-
-        setupWebView()
-        setupLocationTier()
-        setupActions()
-
-        appendStatus("就绪｜定位档位：${locationProvider.tier.label}")
-        loadUrl(DEFAULT_URL)
     }
 
-    private fun setupWebView() {
-        webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            // API 30+ 默认关闭 file 访问，内置自测页需要显式开启
-            allowFileAccess = true
-            javaScriptCanOpenWindowsAutomatically = false
-        }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        container = findViewById(R.id.windowContainer)
+        urlInput = findViewById(R.id.urlInput)
+        statusText = findViewById(R.id.statusText)
+        locationSpinner = findViewById(R.id.locationTier)
+
+        defaultUrl = BridgeConfig.defaultUrlFor(intent.getStringExtra(BridgeConfig.EXTRA_ENTRY))
+        urlInput.setText(defaultUrl)
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             WebView.setWebContentsDebuggingEnabled(true)
         }
 
-        webView.addJavascriptInterface(
-            AmapJsBridge(
-                activity = this,
-                locationProviderProvider = { locationProvider },
-                onTitleChanged = { title -> appendStatus("宿主标题已设置：$title") },
-                deliver = { callbackId, resultJson -> deliverCallback(callbackId, resultJson) }
-            ),
-            BridgeConfig.NATIVE_OBJECT
+        setupLocationTier()
+        setupActions()
+
+        stack = WindowStack(
+            activity = this,
+            container = container,
+            loaderSource = loaderSource,
+            locationProviderProvider = { locationProvider },
+            onStatus = { message -> appendStatus(message) },
+            onEmpty = {
+                // 根窗口 popWindow / 自动关窗后栈空 → 关闭容器回入口选择页
+                appendStatus("根窗口已关闭，返回入口选择页")
+                finish()
+            }
         )
 
-        webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                val url = request.url.toString()
-                return if (BridgeConfig.isAllowed(url, BuildConfig.DEBUG)) {
-                    appendStatus("放行跳转：${request.url.host}")
-                    false
-                } else {
-                    appendStatus("⛔ 已拦截非白名单域名：${request.url.host}")
-                    true
-                }
-            }
-
-            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
-                // 每次页面加载都注入（覆盖跳高德域名后的新文档）
-                injectLoader()
-                appendStatus("加载中：${url.take(80)}")
-            }
-
-            override fun onPageFinished(view: WebView, url: String) {
-                // 兜底重注入：loader.js 幂等，页面脚本先于 onPageStarted 注入时不会丢门面
-                injectLoader()
-                appendStatus("已加载：${url.take(80)}")
-                // 注入存活自检：每次页面加载（含跳域名后的新文档）都能读到 loadJSBridge
-                view.evaluateJavascript("({loader: typeof window.loadJSBridge, bridge: typeof window.JSBridge})") { result ->
-                    Log.d("JSBridge", "loader injected: $result @ $url")
-                }
-            }
-        }
+        appendStatus("就绪｜定位档位：${locationProvider.tier.label}")
+        stack.pushRoot(defaultUrl)
     }
 
     private fun setupLocationTier() {
@@ -141,17 +111,18 @@ class MainActivity : Activity() {
     }
 
     private fun setupActions() {
+        // 地址栏「加载」：重置为根窗口并加载（白名单校验不通过则不加载）
         findViewById<Button>(R.id.loadButton).setOnClickListener {
             loadUrl(urlInput.text.toString())
         }
-        findViewById<Button>(R.id.selfTestButton).setOnClickListener {
-            urlInput.setText(DEFAULT_URL)
-            loadUrl(DEFAULT_URL)
+        // 「重载默认页」：按入口默认 URL 重置
+        findViewById<Button>(R.id.reloadButton).setOnClickListener {
+            urlInput.setText(defaultUrl)
+            stack.reset(defaultUrl)
         }
-        // 联调预设：我方 H5 测试域名（白名单内），用于验证跨域跳转后的注入存活
-        findViewById<Button>(R.id.remoteH5Button).setOnClickListener {
-            urlInput.setText(REMOTE_H5_URL)
-            loadUrl(REMOTE_H5_URL)
+        // 「入口」：关闭容器回入口选择页
+        findViewById<Button>(R.id.entryButton).setOnClickListener {
+            finish()
         }
         findViewById<Button>(R.id.permissionButton).setOnClickListener {
             requestLocationPermission()
@@ -175,28 +146,12 @@ class MainActivity : Activity() {
             appendStatus("⛔ 地址不在白名单，未加载：${url.take(80)}")
             return
         }
-        webView.loadUrl(url)
-    }
-
-    /** 注入 loader.js（幂等）。 */
-    private fun injectLoader() {
-        if (loaderSource.isEmpty()) return
-        webView.evaluateJavascript(loaderSource, null)
-    }
-
-    /** 回调结果回传 JS：window.__jsbCallbacks[id](resultJson)。 */
-    private fun deliverCallback(callbackId: String, resultJson: String) {
-        val escapedId = callbackId.replace("\\", "\\\\").replace("'", "\\'")
-        val js = "(function(){var r=window.${BridgeConfig.CALLBACK_REGISTRY};" +
-            "if(r&&r['$escapedId']){r['$escapedId']($resultJson);}})();"
-        webView.evaluateJavascript(js, null)
+        stack.reset(url)
     }
 
     private fun requestLocationPermission() {
-        val granted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED ||
-            checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+        val granted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         if (granted) {
             appendStatus("定位权限已授予")
             return
@@ -214,21 +169,32 @@ class MainActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != REQUEST_LOCATION_PERMISSION) return
-        val granted = grantResults.isNotEmpty() &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
         appendStatus(if (granted) "定位权限已授予" else "定位权限被拒绝（定位调用将按失败回调）")
     }
 
     override fun onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack()
-        } else {
+        // 返回键：top 可后退 → goBack；栈 >1 → 弹栈；否则关闭容器
+        if (!stack.onBackPressed()) {
             super.onBackPressed()
         }
     }
 
-    /** 状态栏追加一行（最多保留 6 行）。 */
+    override fun onDestroy() {
+        // 释放全部 WebView，避免多窗口与 CDP 调试目标残留
+        if (::stack.isInitialized) {
+            stack.dispose()
+        }
+        locationProvider.release()
+        super.onDestroy()
+    }
+
+    /** 状态栏追加一行（最多保留 6 行）；shouldInterceptRequest 等后台线程回调时切主线程。 */
     private fun appendStatus(message: String) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            runOnUiThread { appendStatus(message) }
+            return
+        }
         statusLines.add(message)
         while (statusLines.size > MAX_STATUS_LINES) {
             statusLines.removeAt(0)
@@ -237,8 +203,6 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        private const val DEFAULT_URL = "file:///android_asset/test.html"
-        private const val REMOTE_H5_URL = "https://ts-h5.ourtour.com/"
         private const val REQUEST_LOCATION_PERMISSION = 1001
         private const val MAX_STATUS_LINES = 6
     }

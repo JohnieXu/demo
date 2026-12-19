@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>页面侧 loadJSBridge 最小参考实现</title>
+  <title>页面侧 loadJSBridge 最小参考实现（v2）</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 14px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -31,14 +31,14 @@
   </style>
 </head>
 <body>
-  <h1>页面侧 loadJSBridge 最小参考实现</h1>
-  <p class="muted">JSD-001｜给 H5 侧（我方专区 / 高德打车页面对接）与电信侧容器实现的接入参考</p>
+  <h1>页面侧 loadJSBridge 最小参考实现（v2）</h1>
+  <p class="muted">JSD-002｜给 H5 侧（我方专区 / 高德打车页面对接）与电信侧容器实现的接入参考</p>
 
   <div class="card">
     <h2>接入三步</h2>
     <div class="step"><b>①</b> 原生每次页面加载注入 <code>loader.js</code>（含跳域名后的新文档），它只定义 <code>window.loadJSBridge</code>。</div>
     <div class="step"><b>②</b> 页面侧主动调用 <code>window.loadJSBridge(main)</code> 完成挂载 —— 桥不会自动挂载。</div>
-    <div class="step"><b>③</b> 挂载后用 <code>window.JSBridge.call(method, params, cb)</code> 调用能力，异步结果一律经 <code>cb</code> 回传。</div>
+    <div class="step"><b>③</b> 挂载后用 <code>window.JSBridge.call(method, params, cb)</code> 调用能力，异步结果一律经 <code>cb</code> 回传；<code>window.JSBridgeKeys</code> 为已实现方法名数组（12 项）。</div>
   </div>
 
   <div class="card">
@@ -64,10 +64,22 @@ whenBridgeReady(8000).then(function (ok) {
   });
 });
 
-/** 3) 调用能力：回调必达（成功/失败/取消都会回调） */
-window.JSBridge.call('getSystemInfo', function (res) {
-  console.log('设备信息：', res);
-});</pre>
+/** 3) 调用能力：回调必达（成功/失败/取消都会回调），统一读 code + errorMessage */
+window.JSBridge.call('getCurrentLocation', {}, function (res) {
+  if (res.code === 0) { console.log('定位：', res.longitude, res.latitude, res.city); }
+});
+
+/** 4) H5 支付：pushWindow 新开中转页（微信传 Referer；支付宝无需 headers） */
+window.JSBridge.call('pushWindow', {
+  url: payUrl,                         // 后端下单返回，原样透传
+  title: '收银台',
+  headers: { Referer: referer },       // 仅首次加载附加
+  interceptUrls: ['weixin'],           // 默认 ["alipay","weixin","sms","tel"]；[] 不拦截
+  closeWhenLaunch: true                // 唤端成功后自动关闭中转页
+}, function (res) { console.log('开窗结果：', res.code, res.errorMessage); });
+
+/** 5) 首页面返回：直接关闭 WebView 回原生（不走 history.back） */
+window.JSBridge.call('popWindow');</pre>
   </div>
 
   <div class="card">
@@ -80,6 +92,8 @@ window.JSBridge.call('getSystemInfo', function (res) {
     <div class="row">
       <button id="btnSys">call('getSystemInfo')</button>
       <button id="btnLoc" class="secondary">call('getCurrentLocation')</button>
+      <button id="btnApp" class="secondary">call('getAppName')</button>
+      <button id="btnPush" class="secondary">pushWindow 开中转页</button>
       <button id="btnNotImpl" class="secondary">call('tradePay') 未实现</button>
       <button id="btnBack" class="secondary">返回自测页</button>
     </div>
@@ -88,12 +102,11 @@ window.JSBridge.call('getSystemInfo', function (res) {
 
   <div class="card">
     <p class="muted" style="margin:0">
-      契约口径：坐标为 GCJ-02 浮点度数（≤6 位小数，禁止 ×10⁶）；未实现方法回
-      <code>{ code: -1, errorMsg: 'method not implemented' }</code>；定位失败回
-      <code>{ error: '1', ... }</code>。
+      契约口径：坐标为 GCJ-02 浮点度数（≤6 位小数，禁止 ×10⁶）；统一错误键 <code>errorMessage</code>（code 0 成功 / -1 通用失败 / -2 取消 / -3 参数错误）；
+      未实现方法回 <code>{ code: -1, errorMessage: 'method not implemented' }</code>；定位失败回 <code>{ error: '1', ... }</code>。
     </p>
     <p class="muted" style="margin:6px 0 0">
-      完整用例见 <a href="test.html">内置自测页</a>。
+      完整用例见 <a href="test.html">内置自测页</a>；窗口语义验证见 <a href="pay-transit.html">支付中转模拟页</a>。
     </p>
   </div>
 
@@ -116,18 +129,39 @@ window.JSBridge.call('getSystemInfo', function (res) {
   function bridgeReady() {
     return !!(window.JSBridge && typeof window.JSBridge.call === 'function');
   }
+  function guard() { if (!bridgeReady()) { append('fail', 'window.JSBridge 未挂载'); return false; } return true; }
 
   document.getElementById('btnSys').onclick = function () {
+    if (!guard()) return;
     window.JSBridge.call('getSystemInfo', function (res) {
-      append(res && res.deviceId ? 'pass' : 'fail', 'getSystemInfo → ' + JSON.stringify(res));
+      append(res && res.code === 0 ? 'pass' : 'fail', 'getSystemInfo → ' + JSON.stringify(res));
     });
   };
   document.getElementById('btnLoc').onclick = function () {
+    if (!guard()) return;
     window.JSBridge.call('getCurrentLocation', {}, function (res) {
       append(res && res.error === null ? 'pass' : 'info', 'getCurrentLocation → ' + JSON.stringify(res));
     });
   };
+  document.getElementById('btnApp').onclick = function () {
+    if (!guard()) return;
+    window.JSBridge.call('getAppName', function (res) {
+      append(res && res.code === 0 ? 'pass' : 'fail', 'getAppName → ' + JSON.stringify(res));
+    });
+  };
+  document.getElementById('btnPush').onclick = function () {
+    if (!guard()) return;
+    // 经 DEBUG 虚拟 https 主机打开中转页（契约要求 pushWindow.url 为 http/https）
+    window.JSBridge.call('pushWindow', {
+      url: 'https://demo.local/pay-transit.html',
+      title: '收银台（模拟）',
+      headers: { Referer: 'https://ts-h5.ourtour.com/h5-wellness/' },
+      interceptUrls: ['weixin', 'alipay'],
+      closeWhenLaunch: true
+    }, function (res) { append(res && res.code === 0 ? 'pass' : 'fail', 'pushWindow（开窗即回调）→ ' + JSON.stringify(res)); });
+  };
   document.getElementById('btnNotImpl').onclick = function () {
+    if (!guard()) return;
     window.JSBridge.call('tradePay', { orderStr: 'demo' }, function (res) {
       append(res && res.code === -1 ? 'pass' : 'fail', 'tradePay（未实现）→ ' + JSON.stringify(res));
     });

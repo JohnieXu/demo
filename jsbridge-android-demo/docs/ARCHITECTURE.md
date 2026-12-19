@@ -1,74 +1,139 @@
 # jsbridge-android-demo 系统架构
 
 > owner: JohnieXu
-> updated: 2026-11-28
+> updated: 2026-12-19
 > related: AGENTS.md, docs/domains/
 >
 > 注：core 模板本应由 stack overlay 注入栈特化内容；当前无 `native` overlay（overlay 二期提供），
-> 本文件按 core 占位骨架 + JSD-001 开发方案手工填充，内容以实际代码为准。
+> 本文件按 core 占位骨架 + JSD-001 / JSD-002 开发方案手工填充，内容以实际代码为准。
 
 ## 项目概述
 
 电信 APP JSBridge 联调 Demo 的 Android 宿主：用最小可运行的原生 WebView 容器承载 `window.JSBridge`（方案 A 契约），
 让电信 APP 真实实现就绪前，我方 H5 与高德打车 H5 能先行完成桥链路联调验证，并产出可参考的实现。
 
+JSD-002 起提供**两套入口**（共用同一容器与 12 项桥能力）：① JSBridge 能力自测（内置自测页）；② 电信 H5 联调（C 端登录 → 去办理 → 我方 entry 真实链路）。
+支持**多窗口栈**（`pushWindow` / `popWindow` / `closeWhenLaunch`）与 **scheme 唤端拦截**（`interceptUrls`），用于验证 H5 支付的窗口语义。
+
 ## 技术栈
 
 - 平台：Android 原生（minSdk 24 / targetSdk 36 / compileSdk 36）
 - 语言：Kotlin 2.0.21，JVM target 11，JDK 17 构建
-- 构建：AGP 8.13.1 + Gradle 8.13（wrapper），无三方依赖
-- 测试/验证：内置自测页（`assets/test.html`）+ 模拟器实机验证，无自动化测试框架
+- 构建：AGP 8.13.1 + Gradle 8.13（wrapper），运行时零三方依赖；单测 classpath 含 `org.json`（test-only）
+- 测试/验证：JVM 单测（`BridgeParamsTest` / `JsResultTest` / `CoordinateConverterTest`）+ 内置自测页（自动 01~12 / 手动 13~18）+ 支付中转模拟页 + 联调清单；模拟器 / 真机实机验证，无自动化 UI 测试框架
 
 ## 目录职责
 
 ```
 app/src/main/java/io/github/joniexu/jsbridgedemo/
-  MainActivity.kt              # WebView 容器：地址栏、加载、白名单拦截、loader.js 注入、权限申请
+  HomeActivity.kt          # LAUNCHER：入口选择（① 自测 / ② 联调）+ 说明卡（凭据不入库）
+  MainActivity.kt          # 容器：地址栏 / 定位档位 / 状态栏 / 窗口栈宿主；返回键；onDestroy 释放
   bridge/
-    AmapJsBridge.kt            # @JavascriptInterface 原生通道（6 方法），结果统一回传 JS
-    JsResult.kt                # 回调结果封装：error 字段 + 数据载荷
+    BridgeConfig.kt        # 契约常量：12 方法集、默认唤端前缀、白名单、DEBUG 虚拟主机、入口 URL
+    BridgeParams.kt        # 入参解析（纯 Kotlin + org.json）：pushWindow / number / string / map / share
+    JsResult.kt            # 回调载荷：统一 errorMessage；定位 v2 形态；systemInfo / appName / authData
+    AmapJsBridge.kt        # 12 个 @JavascriptInterface（每窗口一个实例）；回调回发起窗口；UI 切主线程
+  window/
+    BridgeWindow.kt        # 窗口 = WebView + 专属桥实例 + InterceptPolicy；注入；导航拦截四段顺序；DEBUG 虚拟主机
+    WindowStack.kt         # 窗口栈：pushRoot / push / pop(notifyEmpty) / onBackPressed / reset / dispose
   location/
-    LocationProvider.kt        # 定位三档抽象（接口 + 结果模型）
-    SystemLocationProvider.kt  # 系统 LocationManager 定位 + WGS84→GCJ02 转换
-    MockLocationProvider.kt    # 固定坐标兜底（无权限/无定位源时）
-    CoordinateConverter.kt     # WGS84→GCJ02 公开算法实现
+    LocationProvider.kt    # 定位三档抽象（Success 增 city 默认空串）
+    SystemLocationProvider.kt / MockLocationProvider.kt / AmapLocationProvider.kt / CoordinateConverter.kt
 app/src/main/assets/
-  loader.js                    # JS 门面：loadJSBridge / JSBridge / JSBridgeKeys
-  test.html                    # 内置自测页
-docs/                          # 需求档案、架构、业务域、复盘
+  loader.js                # JS 门面：loadJSBridge / JSBridge / JSBridgeKeys（12 项）、errorMessage、超时兜底
+  test.html                # 自测页：自动 01~12 + 手动 13~18
+  pay-transit.html         # 支付中转模拟页：唤微信 / 唤支付宝 / 普通跳转 / popWindow
+  bridge-demo.html         # 页面侧 loadJSBridge 最小参考实现（v2）
+app/src/test/.../bridge/   # BridgeParamsTest（12）/ JsResultTest（7）；location/CoordinateConverterTest（6）
+tools/cdp-eval.ps1         # WebView CDP 求值助手（-UrlMatch 按 URL 选窗口）
+docs/                      # 需求档案、架构、业务域、复盘
 ```
 
 ## 架构拓扑
 
 ```mermaid
 graph TD
-  P[H5 页面 / 内置自测页] -->|window.JSBridge.call| L[loader.js 门面]
+  H[HomeActivity 入口选择] -->|EXTRA_ENTRY| M[MainActivity 容器]
+  M --> S[WindowStack]
+  S --> W1[BridgeWindow 根窗口: WebView + AmapJsBridge + 默认前缀]
+  S -->|pushWindow| W2[BridgeWindow 新窗口: 拦截策略按入参]
+  W1 -->|onPageStarted/Finished 注入| L[loader.js 门面]
+  W2 --> L
   L -->|__amapNative.method id, paramsJson| B[AmapJsBridge @JavascriptInterface]
-  B -->|主线程| R[能力实现: 定位/拨号/剪贴板/标题/关闭]
-  R -->|evaluateJavascript| C[window.__jsbCallbacks id]
-  C -->|resultJson| P
-  M[MainActivity WebView] -->|onPageStarted 注入| L
-  M -->|shouldOverrideUrlLoading| W[域名白名单校验]
+  B -->|能力实现| R[定位三档 / 拨号 / 剪贴板 / 标题 / 键盘 / 地图 / 分享 / 设备信息 / 窗口栈]
+  B -->|evaluateJavascript __jsbCallbacks id| P[发起窗口页面]
+  W2 -->|shouldOverrideUrlLoading: 前缀 → 白名单 → 其他 scheme| X[系统唤端 / 放行 / 拦截]
+  X -->|唤端成功 + closeWhenLaunch| S
 ```
+
+## 双入口
+
+| 入口 | `EXTRA_ENTRY` | 默认 URL | 用途 |
+| --- | --- | --- | --- |
+| ① JSBridge 能力自测 | `self_test` | `file:///android_asset/test.html` | 逐项验证 12 项桥能力与窗口语义 |
+| ② 电信 H5 联调 | `telecom_h5` | `http://101.132.149.149:9000/fjwelfare/#/login` | C 端登录 → 「疗休养（中旅）」去办理 → 我方 entry 真实链路 |
+
+两入口共用容器配置（能力集 / 白名单 / 定位档位）。C 端账号密码不入库，由人工输入。
+
+## 窗口栈与导航拦截
+
+- 一个窗口 = `WebView` + 绑定该 WebView 的 `AmapJsBridge` 实例 + `InterceptPolicy(prefixes, closeWhenLaunch)`；回调天然回到发起窗口。
+- 根窗口挂默认前缀 `["alipay","weixin","sms","tel"]`、`closeWhenLaunch=false`（容器级 `tel:` 等放行）；`pushWindow` 窗口按入参。
+- 导航拦截顺序（每窗口、仅主框架）：① 命中前缀 → 取消加载 + 异步唤端；② http/https → 白名单；③ 其他 scheme → 拦截记录。**前缀必须先于白名单**（scheme 无 host，否则被白名单先吞）。
+- 唤端成功且 `closeWhenLaunch=true` → 异步关闭本窗口一次（`autoClosed` 标志）；未安装 → Toast 并保留窗口。
+- 返回键：top `canGoBack` → `goBack`；栈 >1 → 弹栈；否则关闭容器。`popWindow` 直接关闭发起窗口；根窗口 → 关闭容器回入口页。
+- 程序化 `loadUrl()` 不经 `shouldOverrideUrlLoading`，故 `pushWindow.url` 在开窗前单独校验白名单。
+
+## 契约方法集（12 项）
+
+| 方法 | 来源 | 入参 | 回调 |
+| --- | --- | --- | --- |
+| `makePhoneCall` | v2 §4.1 | `{ number }` 或裸字符串 | `{ code, errorMessage }` |
+| `getCurrentLocation` | v2 §4.2 | `{}` | `{ error, longitude, latitude, city:'', coordType:'gcj02', code, errorMessage }` |
+| `pushWindow` | v2 §4.3 | `{ url, title?, headers?, interceptUrls?, closeWhenLaunch? }` | 开窗即回 `{ code, errorMessage }` |
+| `popWindow` | v2 §4.4 | 无 | 无需回调（传入 cb 时回 `{ code:0 }` 再关窗） |
+| `setClipboard` | v1 §4.3 | `{ text }` | `{ code, errorMessage }` |
+| `hideKeyboard` | v1 §4.4 | 无 | `{ code, errorMessage }` |
+| `openMapNavigation` | v1 §4.5 | `{ name?, latitude, longitude, coordType? }` | `{ code, errorMessage }` |
+| `getSystemInfo` | v1 §4.7 | 无（两参 / 三参兼容） | `{ deviceId, appVersion, systemVersion, model, code, errorMessage }` |
+| `getAppName` | v1 §4.8 | 无 | `{ code, errorMessage, data:{ appName:'fjdx' } }` |
+| `setTitle` | v1 §4.10.1 | `{ title }` | `{ code, errorMessage }` |
+| `openShare` | v1 §4.10.4 | `{ message, title?, actionUrl, icon? }` | `{ code, errorMessage }` |
+| `getAuthData` | v1 §4.10.6 | 无 | `{ authData:'demo-auth-data', code, errorMessage }`（demo 级） |
+
+未实现 / 未知方法（含 v1 `pay`、高德 `tradePay`）→ `{ code:-1, errorMessage:'method not implemented' }`，不进 `JSBridgeKeys`。
+
+## DEBUG 虚拟主机（JSD-002 D-16）
+
+契约要求 `pushWindow.url` 为 http/https，assets 的 `file://` 不能作为开窗目标。DEBUG 构建用 `shouldInterceptRequest` 把 `https://demo.local/<asset>` 映射到 `test.html` / `pay-transit.html` / `bridge-demo.html`（白名单 `BridgeConfig.VIRTUAL_ASSETS`），并记录真实请求头（`headers` 透传证据，脱敏：只记 key 与 `Referer`）。`demo.local` 仅在 `DEBUG_ONLY_HOSTS`，非 DEBUG 不可达。
 
 ## 外部依赖
 
-- 接口域：无后端接口（本工程为纯本地联调工具，JSD-001 Phase2 已豁免后端开发方案）。
-- SDK/端能力：Android `WebView`（`addJavascriptInterface`）、`LocationManager`、`ClipboardManager`、`Intent.ACTION_DIAL`。
-- 高德定位 SDK：**未接入**（key 未就绪；`LocationProvider` 预留 AmapProvider 档位，当前实现 System/Mock 两档）。
+- 接口域：无后端接口（纯本地联调工具，Phase2 已豁免后端开发方案）。
+- SDK/端能力：Android `WebView`（`addJavascriptInterface` / `shouldInterceptRequest`）、`LocationManager`、`ClipboardManager`、`Intent.ACTION_DIAL` / `ACTION_VIEW` / `ACTION_SEND`、`WindowInsetsController`。
+- 高德定位 SDK：**未接入**（`AmapLocationProvider` 反射预留，SDK/key 未就绪时明确降级）。
+- 契约文档（仓外）：h5-journey-monorepo《电信APP能力接入方案-对外v2.md》（基准）、《…-对外v1.md》（扩展方法）、《高德用车JsBrdige技术文档》。
 
 ## 质量门命令
 
 ```powershell
-# 编译（唯一硬门禁）
-$env:GRADLE_USER_HOME = "G:\gradle"; .\gradlew.bat :app:assembleDebug
-# 冒烟：安装 + 拉起 + 内置自测页逐项验证（runtime-smoke: none，无自动化执行器）
+# 编译 + 单测（唯一硬门禁）
+$env:GRADLE_USER_HOME = "G:\gradle"; .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
+
+# 安装与启动（LAUNCHER 为 HomeActivity）
+& "D:\Programs\Android\SDK\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk
+& "D:\Programs\Android\SDK\platform-tools\adb.exe" shell am start -n io.github.joniexu.jsbridgedemo/.HomeActivity
+
+# 冒烟：入口页 → ① 自测页「一键跑全部自动用例」+ 中转页唤端 / popWindow；② 联调入口按《JSD-002-联调清单.md》
 ```
+
+> 模拟器截图须带窗口（`-WindowStyle Hidden` 可用）；`-no-window` 无头模式下 `screencap` 为全黑。
 
 ## 关键约定
 
-- `loader.js` 只定义 `window.loadJSBridge`，**由页面侧调用**完成 `window.JSBridge` 挂载；原生侧不在注入末尾补调。
-- 原生通道方法集固定 5+1，新增 `@JavascriptInterface` 必须同步更新 `AGENTS.md` 与 `开发方案.md`。
-- 坐标回传统一 GCJ-02 浮点度数，禁止 ×10⁶。
-- 回调必达：任何分支（成功/失败/超时/取消）都必须回调一次。
-- 非白名单域名在 `shouldOverrideUrlLoading` 阶段拦截并提示，XHR 不做拦截。
+- `loader.js` 只定义 `window.loadJSBridge`，**由页面侧调用**完成 `window.JSBridge` 挂载；原生侧每窗口每文档注入。
+- 方法集固定 12 项；新增 `@JavascriptInterface` 必须同步更新 `AGENTS.md` 与开发方案。
+- 坐标回传统一 GCJ-02 浮点度数，禁止 ×10⁶；`city` 本次固定空串（JSD-002 D4）。
+- 回调必达且只达一次；统一键 `errorMessage`（`code` 0 / -1 / -2 / -3）。
+- `@JavascriptInterface` 与 `shouldInterceptRequest` 均在后台线程回调，任何 UI 更新必须切主线程（见 `docs/retro/`）。
+- 非白名单域名在主框架导航阶段拦截并提示，`pushWindow.url` 开窗前校验，XHR 不做拦截。

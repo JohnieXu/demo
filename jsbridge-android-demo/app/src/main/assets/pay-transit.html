@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>支付中转页（模拟）</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+           background: #f5f6f8; color: #1f2329; font-size: 13px; }
+    h1 { font-size: 16px; margin: 0 0 8px; }
+    h2 { font-size: 13px; margin: 0 0 6px; color: #2f6bff; }
+    .card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    code { background: #f2f4f7; padding: 1px 4px; border-radius: 3px; font-size: 12px; word-break: break-all; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button { flex: 1 1 46%; min-width: 140px; padding: 10px 6px; font-size: 12px; border: 0; border-radius: 6px; background: #2f6bff; color: #fff; }
+    button.secondary { background: #eef1f6; color: #1f2329; }
+    button.danger { background: #f5533d; }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; margin-right: 4px; }
+    .pass { background: #e6f7ea; color: #0a7d34; }
+    .fail { background: #fdecea; color: #b3261e; }
+    .info { background: #eaf1ff; color: #2f6bff; }
+    .muted { color: #8a9099; font-size: 11px; }
+    pre { white-space: pre-wrap; word-break: break-all; margin: 0; font-size: 11px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h1>支付中转页（模拟）</h1>
+  <p class="muted">由 <code>pushWindow</code> 新开的窗口 · 用来验证 <code>interceptUrls</code> / <code>closeWhenLaunch</code> / <code>popWindow</code> 的窗口语义（JSD-002）</p>
+
+  <div class="card">
+    <h2>本窗口信息</h2>
+    <div><span class="muted">当前 URL：</span><code id="curUrl">-</code></div>
+    <div style="margin-top:6px"><span class="muted">拦截配置：</span><span id="policy" class="tag info">-</span></div>
+    <div style="margin-top:6px"><span class="muted">自动关窗：</span><span id="autoClose" class="tag info">-</span></div>
+    <p class="muted" style="margin:8px 0 0">真实场景下，微信 / 支付宝页面会自行跳 scheme 唤端；本页用按钮模拟该跳转。未安装对应 APP 时应提示并保留本窗口；已安装且 closeWhenLaunch=true 时唤端后自动关窗。</p>
+  </div>
+
+  <div class="card">
+    <h2>模拟动作</h2>
+    <div class="row">
+      <button id="btnWeixin">唤起微信（weixin://）</button>
+      <button id="btnAlipay" class="secondary">唤起支付宝（alipays://）</button>
+      <button id="btnExample" class="secondary">普通跳转 example.com（白名单拦截）</button>
+      <button id="btnPop" class="danger">popWindow 关闭本窗</button>
+    </div>
+    <pre id="log" style="margin-top:10px">（尚无结果）</pre>
+  </div>
+
+  <div class="card">
+    <p class="muted" style="margin:0">契约：拦截命中 → 取消加载并交系统唤端；<code>closeWhenLaunch=true</code> 且唤端成功 → 自动关闭本窗口一次（回原收银台）；未安装 → Toast 提示并保留窗口。</p>
+  </div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var mode = params.get('mode');
+  var noIntercept = mode === 'none';
+  var autoClose = params.get('closeWhenLaunch') !== 'false' && !noIntercept;
+
+  document.getElementById('curUrl').textContent = location.href;
+  document.getElementById('policy').textContent = noIntercept ? 'interceptUrls=[]（不拦截，对照用例 18）' : 'interceptUrls=[weixin, alipay]（默认由自测页传入）';
+  document.getElementById('autoClose').textContent = autoClose ? 'closeWhenLaunch=true（唤端成功后自动关窗）' : 'closeWhenLaunch=false';
+
+  var logEl = document.getElementById('log');
+  var lines = [];
+  function append(kind, text) {
+    var tag = kind === 'pass' ? 'pass' : (kind === 'fail' ? 'fail' : 'info');
+    var d = new Date(); function p(n) { return (n < 10 ? '0' : '') + n; }
+    lines.push('<span class="tag ' + tag + '">' + kind.toUpperCase() + '</span> [' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + '] ' + text);
+    logEl.innerHTML = lines.join('\n');
+  }
+
+  document.getElementById('btnWeixin').onclick = function () {
+    append('info', 'location.href = weixin://wap/pay?prepayid=demo&noncestr=demo');
+    location.href = 'weixin://wap/pay?prepayid=demo&noncestr=demo';
+  };
+  document.getElementById('btnAlipay').onclick = function () {
+    append('info', 'location.href = alipays://platformapi/startapp?appId=20000067&url=demo');
+    location.href = 'alipays://platformapi/startapp?appId=20000067&url=demo';
+  };
+  document.getElementById('btnExample').onclick = function () {
+    append('info', 'location.href = https://example.com/（非白名单，应被宿主拦截，窗口保留）');
+    location.href = 'https://example.com/';
+  };
+  document.getElementById('btnPop').onclick = function () {
+    if (!(window.JSBridge && typeof window.JSBridge.call === 'function')) {
+      append('fail', 'window.JSBridge 未挂载（本页需在 demo 容器内经 pushWindow 打开）');
+      return;
+    }
+    append('info', 'JSBridge.call("popWindow") → 关闭本窗回到原页面');
+    window.JSBridge.call('popWindow', {}, function (r) { append('pass', 'popWindow 回调：' + JSON.stringify(r)); });
+  };
+
+  // 等待 loader.js 注入并挂载（popWindow 依赖桥）
+  var t0 = Date.now();
+  (function tick() {
+    if (window.loadJSBridge) {
+      window.loadJSBridge(function () { append('pass', '桥已挂载，JSBridgeKeys=' + JSON.stringify(window.JSBridgeKeys)); });
+      return;
+    }
+    if (Date.now() - t0 > 8000) { append('fail', '未检测到 loader.js 注入（8s 超时）'); return; }
+    setTimeout(tick, 50);
+  })();
+})();
+</script>
+</body>
+</html>

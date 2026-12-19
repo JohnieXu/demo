@@ -1,0 +1,48 @@
+# 宿主容器与安全 业务域
+
+> owner: JohnieXu
+> updated: 2026-12-19
+> related: ../../ARCHITECTURE.md, ./唤端拦截-interceptUrls.md
+>
+> 本文件是该业务域的**导航页**（≤100 行）。详细规则拆到同目录的叶子文档，每篇 ≤1000 行。
+
+## 域职责
+
+承载 H5 的 Android WebView 宿主行为：多窗口栈、页面导航放行（域名白名单）、scheme 唤端拦截、loader.js 注入时机与 `addJavascriptInterface` 暴露面控制。桥方法契约本身（方法集 / 入参 / 回调形态）见「JSBridge 通道」域。
+
+## 核心概念 / 术语
+
+| 术语 | 含义 |
+| --- | --- |
+| 域名白名单 | `BridgeConfig.PAGE_WHITELIST`，只管主框架页面加载，不管 XHR |
+| 拦截前缀 `interceptUrls` | `pushWindow` 入参，按 URL 前缀命中后取消加载并交系统唤端，见 `./唤端拦截-interceptUrls.md` |
+| `closeWhenLaunch` | 唤端成功后是否自动关闭本次 `pushWindow` 新开的 WebView（可选，默认 `false`） |
+| 窗口栈 | 单 Activity 内多个 WebView；一个窗口 = 一个 WebView + 一个绑定该 WebView 的原生桥实例 |
+| 联调放行 | 联调入口与自测入口共用同一白名单（JSD-002 决策），支付中转域名手工维护 |
+
+## 关键业务规则（索引）
+
+- 唤端拦截（`interceptUrls`）：前缀匹配、顺序先于白名单、按窗口独立配置、异步唤端 / 关窗 → 见 `./唤端拦截-interceptUrls.md`
+- 窗口栈 / 返回键 / `pushWindow` 白名单校验：见 `../../ARCHITECTURE.md`「窗口栈与导航拦截」与 `../../requirements/JSD-002/开发方案.md` §3.3–3.4
+- 白名单与注入时机：`bridge/BridgeConfig.kt`（三处校验）、`window/BridgeWindow.kt`（每窗口每文档注入）；历史口径见 `../../requirements/JSD-001/开发方案.md` §5.4
+
+## 边界与禁区
+
+- 白名单只管页面加载不管 XHR，接口域名无需配置。
+- 唤端成功 ≠ 支付成功；支付结果以 H5 回前台后查单为准，原生不回传支付结果、不解析支付参数。
+- 不得新增未登记的 `@JavascriptInterface`；暴露面依赖域名白名单（见 JSD-001 不支持能力清单「已识别风险」）。
+
+## 已知坑
+
+- 前缀拦截若排在白名单判断之后，`weixin://` 等 scheme URL 会先被白名单（非 http、无 host）吞掉，永远走不到唤端 → 见叶子文档「demo 实现约定」。
+
+## 相关代码入口（JSD-002）
+
+- `app/src/main/java/io/github/joniexu/jsbridgedemo/window/BridgeWindow.kt` — 导航拦截、注入、销毁、DEBUG 虚拟主机
+- `app/src/main/java/io/github/joniexu/jsbridgedemo/window/WindowStack.kt` — 窗口栈与返回键
+- `app/src/main/java/io/github/joniexu/jsbridgedemo/MainActivity.kt` — 容器编排、状态栏、`onDestroy` 释放
+- `app/src/main/java/io/github/joniexu/jsbridgedemo/bridge/BridgeConfig.kt` — 白名单 / 默认前缀 / DEBUG 主机
+
+## 相关接口
+
+- 无后端接口；契约为宿主原生能力，仓外真源：h5-journey-monorepo《电信APP能力接入方案-对外v2.md》§二 / §四 / §五。

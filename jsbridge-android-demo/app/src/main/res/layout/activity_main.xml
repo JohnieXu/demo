@@ -29,18 +29,18 @@
             android:text="@string/action_load" />
 
         <Button
-            android:id="@+id/remoteH5Button"
+            android:id="@+id/entryButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="0dp"
-            android:text="@string/action_remote_h5" />
+            android:text="@string/action_entry" />
 
         <Button
-            android:id="@+id/selfTestButton"
+            android:id="@+id/reloadButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="0dp"
-            android:text="@string/action_self_test" />
+            android:text="@string/action_reload" />
     </LinearLayout>
 
     <LinearLayout
@@ -81,8 +81,9 @@
         android:text="@string/status_init"
         android:textSize="11sp" />
 
-    <WebView
-        android:id="@+id/webView"
+    <!-- 窗口栈容器：每个窗口一个 WebView，按栈序叠加 -->
+    <FrameLayout
+        android:id="@+id/windowContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />

@@ -1,11 +1,21 @@
 # jsbridge-android-demo docs
 
-需求档案（定稿，unsop 产物）见 [`requirements/JSD-001/`](./requirements/JSD-001/)：
+需求档案（定稿，unsop 产物）：
 
-- `PRD.md` / `JSD-001-需求分析.md` — Phase1 输入（含后端资料准入清单与豁免记录）
-- `开发方案.md` — **定稿**（含 Phase2 准入门禁、TASK-D01~D05 人机拆分、排期、风险、评审记录）
-- `REASONING.md` / `进度.json` — 决策记录与任务进度
+- [`requirements/JSD-002/`](./requirements/JSD-002/)（2026-12-19，双入口 + 12 项桥能力 + 窗口栈 / 唤端拦截）
+  - `PRD.md` / `JSD-002-需求分析.md` — Phase1 输入（含后端资料准入清单与豁免记录）
+  - `开发方案.md` — **定稿**（Phase2 准入门禁、TASK-D06~D10 人机拆分、等价基线表、排期、风险、评审记录）
+  - `REASONING.md` / `进度.json` — 决策记录与任务进度
+  - `JSD-002-联调清单.md` — 电信 H5 联调入口的操作与验收清单
+  - `JSD-002-不支持能力清单.md` — 12 项支持 / `pay`·`tradePay` 不支持 / demo 级说明
+  - `JSD-002-编码完成报告.md` / `JSD-002-提测影响范围.md`（含 §八 集成验收结论）— Phase3
+  - `JSD-002-CodeReview过程.md` / `JSD-002-模块置信度清单.md` — Phase4（critical 0；高 15 / 低 0）
+  - `JSD-002-研发报告.md` / `JSD-002-人工干预汇总.md` / `JSD-002-知识资产候选清单.md` — Phase5（有条件通过）
+  - `assets/` — 模拟器冒烟截图与 logcat（真机证据待 `assets/device/`）
+- [`requirements/JSD-001/`](./requirements/JSD-001/)（2026-11-28，单入口 6 方法首版）
+  - `PRD.md` / `JSD-001-需求分析.md` / `开发方案.md` / `REASONING.md` / `进度.json` 及 Phase3~6 产物
 
+业务域：[`domains/README.md`](./domains/README.md)（宿主容器与安全 · 唤端拦截 interceptUrls）。
 构建与本机环境（**含 `GRADLE_USER_HOME` 等必踩坑**）见 [`BUILD.md`](./BUILD.md)。
 
-> 前身为 h5 侧《电信APP-JSBridge联调Demo-Android开发方案》（2026-11-28 评审通过后迁移并定稿，原文件不再保留）。
+> 契约真源在仓外（h5-journey-monorepo《电信APP能力接入方案-对外v2.md》），本仓只引用不复制。

@@ -1,0 +1,25 @@
+--------- beginning of main
+12-19 17:46:22.014  9432  9544 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 17:46:31.006  9432  9544 D JSBridge: popWindow
+12-19 17:46:31.008  9432  9432 D JSBridge: window destroyed
+12-19 17:46:43.278  9432  9432 D JSBridge: window destroyed
+12-19 18:38:25.265 10811 10929 D JSBridge: getSystemInfo {}
+12-19 18:38:25.277 10811 10929 D JSBridge: getCurrentLocation {}
+12-19 18:38:25.291 10811 10929 D JSBridge: setClipboard {text: <12 chars>}
+12-19 18:38:25.362 10811 10929 D JSBridge: setTitle {"title":"JSD-002 标题测试"}
+12-19 18:38:25.379 10811 10929 D JSBridge: getAppName
+12-19 18:38:25.407 10811 10929 D JSBridge: getAuthData
+12-19 18:38:25.429 10811 10929 D JSBridge: hideKeyboard
+12-19 18:38:25.439 10811 10929 D JSBridge: makePhoneCall {number: <present>}
+12-19 18:38:25.451 10811 10929 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 18:38:25.454 10811 10929 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 18:38:25.463 10811 10929 D JSBridge: pushWindow {headers: <true>, interceptUrls: <false>}
+12-19 18:38:25.466 10811 10929 D JSBridge: setClipboard {text: <0 chars>}
+12-19 18:38:25.469 10811 10929 D JSBridge: openMapNavigation {"latitude":"x","longitude":1}
+12-19 18:38:25.473 10811 10929 D JSBridge: openShare
+12-19 18:38:26.995 10811 10929 D JSBridge: pushWindow {headers: <true>, interceptUrls: <true>}
+12-19 18:38:49.625 10811 10929 D JSBridge: popWindow
+12-19 18:38:49.628 10811 10811 D JSBridge: window destroyed
+12-19 18:38:55.451 10811 10929 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 18:39:00.316 10811 10929 D JSBridge: popWindow
+12-19 18:39:00.319 10811 10811 D JSBridge: window destroyed

@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">JSBridge Demo</string>
+    <string name="home_title">JSBridge Demo（JSD-002）</string>
+    <string name="home_subtitle">两套入口共用同一容器与 12 项桥能力（v2 四项 + v1 八项扩展）</string>
+    <string name="home_entry_self_test">① JSBridge 能力自测（12 项）</string>
+    <string name="home_entry_telecom_h5">② 电信 H5 联调入口</string>
+    <string name="home_telecom_guide">联调步骤：C 端登录 → 点「疗休养（中旅）」的「去办理」→ 自动跳转我方 entry（线上测试环境）。\n账号密码不入库，见 h5 仓 docs/requirements/1004666/local/联调入口.md。\n支付全路径依赖 h5 仓落地 v2 pushWindow 适配（本期仅验证桥与窗口语义）。</string>
     <string name="url_hint">输入白名单域名地址</string>
     <string name="default_url">file:///android_asset/test.html</string>
     <string name="action_load">加载</string>
-    <string name="action_self_test">自测页</string>
-    <string name="action_remote_h5">我方H5</string>
+    <string name="action_entry">入口</string>
+    <string name="action_reload">重载默认页</string>
     <string name="action_request_permission">授予定位</string>
     <string name="label_location_tier">定位档位</string>
     <string name="status_init">就绪</string>

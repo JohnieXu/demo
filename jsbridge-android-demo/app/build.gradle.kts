@@ -42,4 +42,7 @@ dependencies {
     // 运行时零三方依赖：WebView / LocationManager / ClipboardManager / Intent 均为 framework API
     // testImplementation 仅测试期使用，不进 APK
     testImplementation("junit:junit:4.13.2")
+    // JVM 单测需要真实 org.json 实现（android.jar 中的 org.json 为 stub，直接调用会抛 "not mocked"）；
+    // 仅 test classpath，运行时仍使用 Android 自带 org.json（JSD-002 D-06）
+    testImplementation("org.json:json:20240303")
 }

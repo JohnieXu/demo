@@ -22,7 +22,9 @@ sealed class LocationResult {
     data class Success(
         val longitude: Double,
         val latitude: Double,
-        val source: String
+        val source: String,
+        /** 城市中文名（v2 §4.2 我方必需字段）；JSD-002 D4：本次不做逆地理，各档位默认空串。 */
+        val city: String = ""
     ) : LocationResult()
 
     data class Failure(

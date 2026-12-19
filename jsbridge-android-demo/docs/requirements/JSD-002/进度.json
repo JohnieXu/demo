@@ -1,0 +1,222 @@
+{
+  "requirementId": "JSD-002",
+  "updatedAt": "2026-12-19",
+  "humanOwner": "JohnieXu",
+  "phase1": {
+    "status": "COMPLETED",
+    "closedAt": "2026-12-19",
+    "artifacts": [
+      "docs/requirements/JSD-002/PRD.md",
+      "docs/requirements/JSD-002/JSD-002-需求分析.md"
+    ],
+    "grillRounds": 3,
+    "subplanOwnerConfirmed": {
+      "S0": "JohnieXu",
+      "confirmedAt": "2026-12-19"
+    }
+  },
+  "phase2": {
+    "status": "COMPLETED",
+    "updatedAt": "2026-12-19",
+    "artifacts": [
+      "docs/requirements/JSD-002/开发方案.md",
+      "docs/requirements/JSD-002/REASONING.md",
+      "docs/requirements/JSD-002/进度.json"
+    ],
+    "grillRounds": 1,
+    "decisions": "D-01 窗口模型 A；D-02 pushWindow.url 白名单（用户按推荐确认 2026-12-19）",
+    "review": "人工方案评审通过（JohnieXu，2026-12-19）；授权进入 Phase3",
+    "selfCheck": "PASS（2026-12-19）：unsop-validate-phase2-plan.mjs 16 项全部通过，错误 0 / 提示 0（含 --progress）"
+  },
+  "phase2Gate": {
+    "status": "READY",
+    "note": "Phase2 入口复核通过：两项资料 READY（后端开发方案豁免已记录；API 文档以契约文档充当）",
+    "apiDocument": {
+      "status": "READY",
+      "source": "《电信APP能力接入方案-对外v2.md》§二/§四 + 《…-对外v1.md》§4.3–4.10 + 《高德用车JsBrdige技术文档》（h5-journey-monorepo docs/requirements/1004666/）",
+      "evidence": "12 项方法的方法名/入参/回调/坐标口径已读取并落入开发方案 §3.5"
+    },
+    "backendDevelopmentPlan": {
+      "status": "READY",
+      "mode": "waiver",
+      "reason": "纯本地 Android 联调工具，无后端逻辑与后端接口改动；jsbridge 契约为宿主原生能力契约而非后端 API",
+      "confirmedAt": "2026-12-19"
+    },
+    "developmentTemplate": {
+      "status": "READY",
+      "mode": "exception",
+      "note": "unsop-core 0.2.1 缓存含 templates/ARCHITECTURE.md、domain-README.md 与 scripts/unsop-validate-phase2-plan.mjs，但无开发方案模板与 native overlay 模板；按 core 骨架 + JSD-001 先例结构编制，脚本自检替代"
+    }
+  },
+  "subplans": [
+    {
+      "subplanId": "S0",
+      "name": "JSBridge Demo 双入口改造（单方案，无拆分）",
+      "repo": "jsbridge-android-demo",
+      "repoRemote": "git@github.com:JohnieXu/demo.git（子目录 jsbridge-android-demo/，分支 next）",
+      "owner": "JohnieXu",
+      "status": "集成收口完成并已提交推送（Phase5，有条件通过）；真机冒烟待人工",
+      "plan": "开发方案.md"
+    }
+  ],
+  "schedule": {
+    "mode": "单负责人顺排",
+    "criticalPath": ["TASK-D06", "TASK-D07", "TASK-D08", "TASK-D09", "TASK-D10"],
+    "totalWorkdays": 3.5,
+    "actualNote": "Phase3 于 2026-12-19 单日完成（AI 编码 + 自测；人工真机冒烟待做）",
+    "externalWaits": [
+      "C 端 window.open 语义 / externalApp 拼接核实（联调首日）",
+      "真机微信安装确认（Phase3 冒烟）",
+      "支付中转域名确认（支付全路径联调前）"
+    ]
+  },
+  "tasks": [
+    {
+      "taskId": "TASK-D06",
+      "name": "入口与容器骨架",
+      "subplanId": "S0",
+      "layer": "app（入口 / 容器 / 窗口栈）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 0.5,
+      "aiWork": "HomeActivity 与布局、MainActivity EXTRA_ENTRY 与 FrameLayout 容器、BridgeWindow / WindowStack 骨架（注入 / 销毁 / 白名单段）、Manifest、BUILD.md 启动命令",
+      "humanWork": "安装走查；确认明文放行范围与入口文案",
+      "dependencies": [],
+      "acceptance": "AC-1：两入口可达、可回入口页；根窗口 popWindow 关闭容器回入口页；返回键根窗口 finish",
+      "evidence": "assets/entry-01-home.png、entry-02-selftest.png、entry-03-telecom-login.png；topResumedActivity 切换记录（Home↔Main）",
+      "status": "已完成（模拟器）；真机走查待人工"
+    },
+    {
+      "taskId": "TASK-D07",
+      "name": "桥能力集升级",
+      "subplanId": "S0",
+      "layer": "app（bridge 契约 / 解析 / 载荷）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 1,
+      "aiWork": "JsResult（errorMessage）、BridgeParams、AmapJsBridge 12 方法（每窗口实例）、BridgeConfig 方法集 / 默认前缀 / 白名单、LocationResult.Success.city",
+      "humanWork": "契约逐项复核（v2 四项 + v1 八项）",
+      "dependencies": ["TASK-D06"],
+      "acceptance": "AC-2 / AC-3 / AC-4 / AC-7 代码层；pushWindow.url 不在白名单回 code -1",
+      "evidence": "CDP 直调原生 13 项断言全部符合契约；BridgeParamsTest 13/13（Phase4 增补 F-2 用例）、JsResultTest 7/7",
+      "status": "已完成"
+    },
+    {
+      "taskId": "TASK-D08",
+      "name": "导航拦截与白名单",
+      "subplanId": "S0",
+      "layer": "app（window 导航拦截）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 0.5,
+      "aiWork": "BridgeWindow WebViewClient 四段顺序、InterceptPolicy、autoClosed、异步唤端 / 关窗、失败 Toast、状态栏窗口栈与 headers、返回键接入；DEBUG 虚拟主机（D-16）",
+      "humanWork": "真机微信安装确认；唤端结果判定",
+      "dependencies": ["TASK-D07"],
+      "acceptance": "AC-5（唤端命中 / [] 不拦截 / 自动关窗一次 / popWindow 回自测页 / 返回键逐层）、AC-6（根窗口 tel: 兜底）、AC-8（example.com 拦截）",
+      "evidence": "assets/window-01-pushwindow-headers.png、window-02-launch-fail-kept.png、window-03-tel-dialer.png、window-05-example-blocked.png、window-06-load-blocked.png、window-07-load-allowed.png；自测轮 1 崩溃已修复（retro）",
+      "status": "已完成（模拟器失败口径 + tel: 成功口径）；真机微信成功口径待人工"
+    },
+    {
+      "taskId": "TASK-D09",
+      "name": "JS 门面与验证页",
+      "subplanId": "S0",
+      "layer": "app（assets：loader.js / 自测页 / 中转页 / 参考页）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 0.5,
+      "aiWork": "loader.js 12 方法与 errorMessage / 超时；test.html 新用例 01~18；pay-transit.html 四动作；bridge-demo.html 同步 v2",
+      "humanWork": "页面走查（UI 待核对清单）；按钮分组确认",
+      "dependencies": ["TASK-D07", "TASK-D08"],
+      "acceptance": "AC-2 / AC-5 页面层；一键自动用例 01~12 全 PASS；手动项可触发",
+      "evidence": "assets/smoke-01-auto-12pass-transit.png（自动 12/12）、smoke-02-transit-weixin.png、smoke-03-transit-none.png、smoke-04-selftest-log.png、manual-01~04（拨号 / 地图 / 分享 / tel）",
+      "status": "已完成（模拟器）"
+    },
+    {
+      "taskId": "TASK-D10",
+      "name": "单测、文档同步与冒烟",
+      "subplanId": "S0",
+      "layer": "test / docs / 冒烟",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 1,
+      "aiWork": "testImplementation org.json、BridgeParamsTest / JsResultTest、AGENTS / ARCHITECTURE / README / HANDOFF / BUILD / 不支持能力清单 / 联调清单 / domains / retro、模拟器证据整理",
+      "humanWork": "真机与 C 端账号；联调清单 4 项操作与留证；文档核对；提交",
+      "dependencies": ["TASK-D06", "TASK-D07", "TASK-D08", "TASK-D09"],
+      "acceptance": "AC-9（联调 4/4 留证）、AC-10（两命令通过 + 文档一致）；全部 AC 回归",
+      "evidence": "assembleDebug ✅；testDebugUnitTest 25/25 ✅；assets/ 17 张截图 + logcat-jsbridge.txt；文档已同步",
+      "status": "部分完成：单测 / 文档 / 模拟器冒烟已完成；AC-9 联调清单与真机证据待人工"
+    }
+  ],
+  "phase3": {
+    "status": "COMPLETED（AI 侧；Phase4 复核通过）",
+    "mode": "小需求：按 TASK 复述→编码→自测，全部完成后一次合并 checkpoint",
+    "confidenceThreshold": 0.8,
+    "basis": "demo 工具，无资金 / 合规 / 隐私敏感面；支付仅窗口语义，不上调",
+    "selfTestRounds": "D08 轮 1 崩溃（后台线程更新 View）→ 自动修正 1 轮后通过；其余 TASK 首轮通过",
+    "minimalDecisions": [
+      "D-16 DEBUG 虚拟主机 demo.local：契约要求 pushWindow.url 为 http/https，assets file:// 不能开窗",
+      "WindowStack.reset/dispose 弹空不触发关容器（避免「加载 / 重载默认页」误关）；MainActivity.onDestroy 释放全部 WebView",
+      "tools/cdp-eval.ps1 增 -UrlMatch（多窗口按 URL 选目标）",
+      "test-only org.json（JVM 单测需要真实实现，运行时仍用 Android 自带）"
+    ],
+    "artifacts": [
+      "docs/requirements/JSD-002/JSD-002-编码完成报告.md",
+      "docs/requirements/JSD-002/JSD-002-提测影响范围.md",
+      "docs/requirements/JSD-002/JSD-002-联调清单.md",
+      "docs/requirements/JSD-002/JSD-002-不支持能力清单.md",
+      "docs/requirements/JSD-002/assets/*"
+    ]
+  },
+  "phase4": {
+    "status": "COMPLETED",
+    "threshold": 0.8,
+    "standard": "AGENTS.md 全局规范段 §4–§6（L1，同步自 unsop-core/standards/global-standards.md）+ 本仓项目约束；无 docs/review-standard.md、无 review MCP → 逐条手工自查",
+    "artifacts": [
+      "docs/requirements/JSD-002/JSD-002-CodeReview过程.md",
+      "docs/requirements/JSD-002/JSD-002-模块置信度清单.md"
+    ],
+    "findings": "F-1 销毁后迟到回调（warning，已修复：destroyed 守卫）/ F-2 URL 严格解析误判（warning，已修复：scheme 前缀 + 单测）/ F-3 定位 provider 异常击穿（warning，已修复：try/catch 失败回调）/ F-4 cdp-eval 关闭噪音（info）/ F-5 基线表补超时码行（info）/ F-6 中转页提示推断（info，记录）；critical 0",
+    "recheck": "assembleDebug ✅；testDebugUnitTest 26/26 ✅；模拟器回归 12/12 ✅；logcat 无 FATAL",
+    "confidence": { "high": 15, "low": 0, "lowest": "window/BridgeWindow.kt 0.81（真机微信成功口径待人工）" },
+    "pendingHuman": "全局规范 §5 AI 代码人工确认清单 5 项；真机 sign-off（AC-9 / A-5）"
+  },
+  "phase5": {
+    "status": "COMPLETED",
+    "conclusion": "有条件通过（核心链路模拟器端到端真实通过；AC-9 联调清单 / 真机冒烟 / A-5 / UI 走查 / §5 人工确认待人工；支付全路径依赖 h5 仓 v2 pushWindow）",
+    "phase6": "不适用（Stack Overlay.runtime-smoke: none）；仓库质量门③真机冒烟与联调清单为人工后续",
+    "metrics": {
+      "sourceLinesAddedOrChanged": 1622,
+      "sourceLinesDeleted": 474,
+      "testLines": 228,
+      "unitTests": "26/26",
+      "selfTestAuto": "12/12",
+      "aiCodePercent": 100,
+      "humanDecisionRounds": "5 轮 16 项",
+      "confidence": "高 15 / 低 0（阈值 0.8）"
+    },
+    "artifacts": [
+      "docs/requirements/JSD-002/JSD-002-研发报告.md",
+      "docs/requirements/JSD-002/JSD-002-人工干预汇总.md",
+      "docs/requirements/JSD-002/JSD-002-知识资产候选清单.md",
+      "docs/requirements/JSD-002/JSD-002-提测影响范围.md（§八 集成验收结论）"
+    ],
+    "delivery": "已提交并推送至仓库默认分支 next（2026-12-19，范围仅 jsbridge-android-demo/）；§5 人工确认清单与真机冒烟仍待人工（见人工干预汇总 §三）"
+  },
+  "humanInterventions": [
+    {
+      "at": "2026-12-19",
+      "round": "Plan / PRD / Phase1",
+      "summary": "D1–D9、A-1~A-7（见需求分析 §12）"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase2 grill 第 1 轮",
+      "summary": "2 题（窗口模型 / pushWindow.url 白名单）按推荐 → D-01 / D-02"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase3",
+      "summary": "无人工干预；模块内最小决策 4 项已记录于 phase3.minimalDecisions 与编码完成报告"
+    }
+  ]
+}

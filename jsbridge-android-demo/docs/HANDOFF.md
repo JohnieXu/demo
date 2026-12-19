@@ -1,10 +1,26 @@
-# JSD-001 交接说明（HANDOFF）
+# 交接说明（HANDOFF）
 
-> 写给接手会话：本文是 JSD-001（电信 APP JSBridge 联调 Demo）的**当前状态入口**。
-> 读完本文 + `requirements/JSD-001/JSD-001-研发报告.md` 即可掌握全部上下文，无需重走任何阶段。
-> 更新时间：2026-11-28 ｜ 最近更新：**真机（Redmi K30）冒烟完成**，新增页面侧参考实现与坐标转换单测
+> 写给接手会话：本文是本仓需求的**当前状态入口**（JSD-002 为当前需求，JSD-001 为前序）。
+> JSD-002 读本文 §〇 + `requirements/JSD-002/{PRD,开发方案,JSD-002-编码完成报告}.md`；JSD-001 读 §一~§七 + `requirements/JSD-001/`。
+> 更新时间：2026-12-19 ｜ 最近更新：**JSD-002 Phase5 收口（有条件通过）；Phase4 critical 0，置信度高 15 / 低 0**
 
-## 一、现状（2026-11-28 Phase5 收口后）
+## 〇、JSD-002 现状（2026-12-19，Phase5 收口完成·有条件通过·已提交推送 next）
+
+- **产物**：`requirements/JSD-002/` 下 PRD / 需求分析 / 开发方案 / REASONING / 进度.json / 编码完成报告 / 提测影响范围 / 联调清单 / 不支持能力清单 / assets（模拟器 17 张截图 + logcat）。
+- **代码**（仅本仓改动）：
+  - 双入口：`HomeActivity`（LAUNCHER）→ `MainActivity` 容器（`EXTRA_ENTRY`：① 自测页 / ② C 端联调登录页）；
+  - 桥能力 12 项：`bridge/{BridgeConfig,BridgeParams,JsResult,AmapJsBridge}.kt`，统一 `errorMessage`，定位 v2 形态（`city:''` / `coordType` / `code`），`pushWindow` / `popWindow` 窗口语义；
+  - 窗口栈与唤端拦截：`window/{BridgeWindow,WindowStack}.kt`（前缀拦截先于白名单、按窗口配置、根窗口默认前缀、异步唤端 / 自动关窗）；
+  - 页面：`assets/{loader.js,test.html,pay-transit.html,bridge-demo.html}`；
+  - 单测：`BridgeParamsTest`（12）/ `JsResultTest`（7）/ `CoordinateConverterTest`（6）。
+- **验证**：`assembleDebug` ✅；`:app:testDebugUnitTest` 25/25 ✅；模拟器自测页自动用例 **12/12 PASS**，中转页唤端失败 / `[]` 不拦截 / 自动关窗（`tel:` 成功路径）/ `popWindow` 均通过；13~16 手动项（拨号 / 地图 / 分享 / 根窗口 `tel:`）均成功调起。
+- **文档已同步**：`AGENTS.md`（12 项契约 / 窗口语义 / 白名单 / 目录 / 安全）、`ARCHITECTURE.md`、`README.md`、`BUILD.md`、`docs/domains/宿主容器与安全/*`、`docs/retro/*`。
+- **模块内最小决策（已记录，待 Phase4 复核）**：D-16 DEBUG 虚拟主机 `demo.local`（契约要求 `pushWindow.url` 为 http/https）；`WindowStack.reset/dispose` 不触发关容器；`onDestroy` 释放全部 WebView；`tools/cdp-eval.ps1` 增 `-UrlMatch`；test-only `org.json`。
+- **运行时事实**：WebView 会把 `loadUrl(url, headers)` 附加的自定义 `Referer` 精简为 origin（微信 H5 支付校验域名，预期满足，联调核实）；`shouldInterceptRequest` / `@JavascriptInterface` 在后台线程回调，UI 更新必须切主线程（已修复一次崩溃，见 retro）。
+- **Phase4 / Phase5**：代码审查 critical 0、warning 3 已修复（销毁后回调守卫 / URL 宽松校验 / 定位 provider 异常兜底）；置信度高 15 / 低 0（阈值 0.8）；集成验收**有条件通过**（`JSD-002-研发报告.md`、`JSD-002-人工干预汇总.md`、`JSD-002-知识资产候选清单.md`）。
+- **仍待人工**：全局规范 §5 AI 代码人工确认 5 项（记录于 `JSD-002-人工干预汇总.md` §三）；真机（Redmi K30）冒烟；AC-9 联调清单 4 项留证（含 A-5 真机微信安装核实）；UI 走查；TBD-1 支付中转域名补白；TBD-2 C 端 `window.open` / `externalApp` 核实（联调首日）。代码与文档已提交推送 `next`（仅 `jsbridge-android-demo/`）。
+
+## 一、JSD-001 现状（2026-11-28 Phase5 收口后）
 
 - **Phase1~Phase5 全部完成**：PRD / 需求分析 / 开发方案 / REASONING / 进度.json / 编码完成报告 / 提测影响范围 / CodeReview 过程 / 模块置信度清单 / 人工干预汇总 / 研发报告 / 不支持能力清单 / 验证截图，产物齐备。
 - **代码已落地并验证**：`jsbridge-android-demo/` 下为可编译可运行的 Android 工程（Kotlin，minSdk 24）；

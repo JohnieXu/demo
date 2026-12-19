@@ -1,7 +1,7 @@
 # jsbridge-android-demo（电信 APP JSBridge 联调 Demo）Agent 规则
 
 > owner: JohnieXu
-> updated: 2026-11-28
+> updated: 2026-12-19
 > 本文件是本仓库 AI 规则的**唯一真源**。
 
 <!-- global:start 由 standards/global-standards.md 同步，勿手工修改 -->
@@ -168,28 +168,31 @@ docs/
   & "D:\Programs\Android\SDK\platform-tools\adb.exe" shell am start -n io.github.joniexu.jsbridgedemo/.MainActivity
   & "D:\Programs\Android\SDK\platform-tools\adb.exe" shell screencap -p /sdcard/s.png
   ```
-- 目录结构：
+- 目录结构（JSD-002 起）：
   ```
   jsbridge-android-demo/
     app/src/main/java/io/github/joniexu/jsbridgedemo/
-      MainActivity.kt            # WebView 容器：URL 输入、域名白名单拦截、loader.js 注入
+      HomeActivity.kt           # LAUNCHER：入口选择（① 能力自测 / ② 电信 H5 联调）
+      MainActivity.kt           # WebView 容器：地址栏 / 定位档位 / 状态栏 / 窗口栈宿主
       bridge/
-        AmapJsBridge.kt          # @JavascriptInterface 原生通道（6 方法），回调必达
-        JsResult.kt              # 回调结果封装（error / data）
-      location/
-        LocationProvider.kt      # 定位三档抽象接口
-        SystemLocationProvider.kt# 系统 LocationManager + WGS84→GCJ02 转换
-        MockLocationProvider.kt  # 固定坐标兜底
-        CoordinateConverter.kt   # WGS84→GCJ02 公开算法
+        BridgeConfig.kt         # 契约常量：12 方法集、默认唤端前缀、白名单、DEBUG 虚拟主机
+        BridgeParams.kt         # 入参解析（纯 Kotlin + org.json，JVM 单测）
+        JsResult.kt             # 回调载荷（统一 errorMessage；定位 v2 形态）
+        AmapJsBridge.kt         # @JavascriptInterface 原生通道（12 方法，每窗口一个实例），回调必达
+      window/
+        BridgeWindow.kt         # 一个窗口 = WebView + 专属桥实例 + 拦截策略；导航拦截顺序；注入
+        WindowStack.kt          # 窗口栈：push / pop / 返回键 / 重置 / 释放
+      location/                 # 定位三档（不变）：LocationProvider / System / Mock / Amap(降级) / CoordinateConverter
     app/src/main/assets/
-      loader.js                  # JS 门面：window.loadJSBridge / window.JSBridge / JSBridgeKeys
-      test.html                  # 内置自测页（逐项调用 + 结果展示，SMOKE-01~11）
-      bridge-demo.html           # 页面侧 loadJSBridge 最小参考实现（给 H5 侧 / 电信侧照抄）
-    app/src/test/java/io/github/joniexu/jsbridgedemo/location/
-      CoordinateConverterTest.kt # WGS84→GCJ-02 转换数值验证（独立实现交叉核对）
+      loader.js                 # JS 门面：window.loadJSBridge / window.JSBridge / JSBridgeKeys（12 项）
+      test.html                 # 内置自测页：自动用例 01~12 + 手动 13~18
+      pay-transit.html          # 支付中转模拟页（pushWindow 新窗口内验证唤端 / 自动关窗 / popWindow）
+      bridge-demo.html          # 页面侧 loadJSBridge 最小参考实现（v2，给 H5 侧 / 电信侧照抄）
+    app/src/test/java/io/github/joniexu/jsbridgedemo/
+      bridge/BridgeParamsTest.kt, bridge/JsResultTest.kt, location/CoordinateConverterTest.kt
     tools/
-      cdp-eval.ps1               # 真机 WebView 远程调试求值助手（配合 adb forward）
-    docs/                        # 需求档案、架构、业务域、复盘
+      cdp-eval.ps1              # WebView 远程调试求值助手（-UrlMatch 可按 URL 选窗口）
+    docs/                       # 需求档案、架构、业务域、复盘
   ```
 
 ## 二、本仓库特有规范 / 对全局的覆盖
@@ -202,20 +205,25 @@ docs/
 ### JSBridge 契约（方案 A，安全硬要求）
 
 1. **协议**：`window.JSBridge.call(method, params, cb)`；`window.JSBridgeKeys` 暴露已实现方法名。
-2. **回调必达**：成功/失败/取消一律回调，**禁止静默**；失败用 `{ "error": "1" }` 表达。
-3. **注入**：`loader.js` 只定义 `window.loadJSBridge`，由**页面侧调用**完成挂载；原生侧每次 `onPageStarted` 注入 `loader.js`（覆盖跳域名后的新文档）。
-4. **方法集（5+1，仅此 6 个）**：`getCurrentLocation`、`getSystemInfo`、`makePhoneCall`、`setClipboard`、`setTitle`、`popWindow`。**不做** `tradePay` / `openShare` / `pushWindow` / `getAuthData` / `openMapNavigation` / `hideKeyboard`。
-5. **坐标口径**：浮点度数（Number）、**GCJ-02**、≤6 位小数为精度上限非定长、**禁止 ×10⁶ 整型**；系统定位 WGS-84 必须转换后再回传。
+2. **回调必达**：成功/失败/取消一律回调且只回调一次，**禁止静默**；统一键 `errorMessage`（`code`：`0` 成功 / `-1` 通用失败 / `-2` 用户取消或拒绝授权 / `-3` 参数错误）；定位失败额外用 `{ "error": "1" }` 表达。
+3. **注入**：`loader.js` 只定义 `window.loadJSBridge`，由**页面侧调用**完成挂载；原生侧每个窗口、每次 `onPageStarted` 注入 `loader.js`（覆盖跳域名后的新文档）。
+4. **方法集（12 个，仅此 12 个；JSD-002）**：v2 四项 `makePhoneCall` / `getCurrentLocation` / `pushWindow` / `popWindow` + v1 八项扩展 `setClipboard` / `hideKeyboard` / `openMapNavigation` / `getSystemInfo` / `getAppName` / `setTitle` / `openShare` / `getAuthData`。**不接入** v1 支付 `pay` 与高德 `tradePay`（调用回 `method not implemented`）。契约真源以 v2 为基准，扩展方法按 v1；冲突与命名以 v2 为准。
+5. **坐标口径**：浮点度数（Number）、**GCJ-02**、≤6 位小数为精度上限非定长、**禁止 ×10⁶ 整型**；系统定位 WGS-84 必须转换后再回传；定位回调固定携带 `city`（JSD-002 本次为空串）/ `coordType:'gcj02'` / `code`。
+6. **窗口语义**：`pushWindow` 开窗即回调，`url` 必须为 http/https 且过白名单；`headers` 仅首次加载附加；`popWindow` **直接关闭发起调用的窗口**（根窗口关闭容器），不用 `goBack()` 代替；返回键按「top 可后退 → 栈 → 关闭容器」。
+7. **唤端拦截**：`interceptUrls` 前缀匹配**先于**白名单判断（否则 scheme 被白名单先吞）；按窗口独立配置，根窗口挂默认前缀 `["alipay","weixin","sms","tel"]`；唤端与自动关窗均异步执行，同一窗口只自动关一次；未安装目标 APP 时提示并保留窗口。规则详见 `docs/domains/宿主容器与安全/唤端拦截-interceptUrls.md`。
 
 ### 域名白名单（安全）
 
-- 白名单：`ts-h5.ourtour.com`、`callcenter-test.ctgbs.com`、`pre-hailing.amap.com`、`dache1.amap.com`、`uri.amap.com`、`file:///android_asset/`
-- `shouldOverrideUrlLoading` 拦截非白名单域名；URL 输入框同样校验。白名单**只管页面加载，不管 XHR**。
+- 白名单：`ts-h5.ourtour.com`、`pre-h5.ourtour.com`、`pro-h5.ourtour.com`、`callcenter-test.ctgbs.com`、`callcenter.ctgbs.com`、`101.132.149.149`（C 端联调登录页，按 host 匹配端口不限）、`pre-hailing.amap.com`、`dache1.amap.com`、`uri.amap.com`、`file:///android_asset/`；支付中转域名待双方确认后补充（`BridgeConfig.PAGE_WHITELIST` 留有 TODO）。
+- DEBUG 构建额外放行：`es.amap.com`（高德环境能力测试页）、`demo.local`（自测用虚拟 https 主机，`shouldInterceptRequest` 映射到 assets，仅 DEBUG）。
+- 三处校验：URL 输入框、`pushWindow.url`（程序化 `loadUrl` 不经 `shouldOverrideUrlLoading`）、主框架 http(s) 导航。白名单**只管页面加载，不管 XHR**。
 
 ### 密钥与安全
 
 - **高德定位 SDK key 不入库**（`local.properties` / 环境变量注入；当前工程未接入高德 SDK，见 `docs/ARCHITECTURE.md`）。
-- `addJavascriptInterface` 暴露面仅限白名单页面；不得新增未登记的 `@JavascriptInterface` 方法。
+- `addJavascriptInterface` 暴露面仅限白名单页面（每窗口一个 `__amapNative` 实例）；不得新增未登记的 `@JavascriptInterface` 方法。
+- **凭据不入库**：C 端联调账号密码由人工输入，不写入代码 / 文档；日志脱敏（号码只记存在、剪贴板只记长度、支付参数不落日志、`headers` 只记 key 与 `Referer`）。
+- **明文 http 例外**：C 端登录页为 http，demo 开启 `usesCleartextTraffic="true"`（非生产例外，生产实现应改用 network security config 限定域名）。
 - 本工程是 **demo，非生产**：无混淆、无加固、无发布流程。
 
 ### 与全局规范的差异
@@ -239,5 +247,5 @@ docs/
 - 系统架构见 `docs/ARCHITECTURE.md`
 - 历史坑见 `docs/retro/`
 - 需求档案见 `docs/requirements/`（每个需求号一个目录）
-- 契约真源（仓外，只引用不复制）：`h5-journey-monorepo` 的《电信APP能力接入方案-对外.md》§二/§四 与《高德用车JsBrdige技术文档》
+- 契约真源（仓外，只引用不复制）：`h5-journey-monorepo` 的《电信APP能力接入方案-对外v2.md》§二/§四/§五（基准）与《…-对外v1.md》扩展方法、《高德用车JsBrdige技术文档》；仓内分析见 `docs/domains/宿主容器与安全/唤端拦截-interceptUrls.md`
 - 团队知识库：通过 knowledge adapter 检索（`knowledge-adapter: local`，读取本仓 `docs/` 下的规范与产物）

@@ -30,6 +30,9 @@ $env:GRADLE_USER_HOME = "G:\gradle"      # ← 缺这行就会重新下载 Gradl
 
 > Android Studio 内部构建不受影响（IDE 自己解析并使用该用户级变量）。
 > CI / 脚本构建请显式传入 `GRADLE_USER_HOME`。
+>
+> **模拟器截图**：`-no-window` 无头模式下 `adb shell screencap` 为全黑（JSD-002 实测）；取证请用带窗口的方式启动（上例的隐藏 / 最小化窗口均可），不要加 `-no-window`。
+> **DEBUG 虚拟主机**：自测页 / 中转页经 `https://demo.local/<asset>` 加载（原生 `shouldInterceptRequest` 映射到 assets，仅 DEBUG），因契约要求 `pushWindow.url` 为 http/https，`file:///android_asset/` 不能作为开窗目标。
 
 **症状 → 原因对照**：
 
@@ -66,7 +69,7 @@ Start-Process "D:\Programs\Android\SDK\emulator\emulator.exe" -ArgumentList "-av
 # 设备安装与启动
 adb devices -l
 adb install -r app\build\outputs\apk\debug\app-debug.apk
-adb shell am start -n io.github.joniexu.jsbridgedemo/.MainActivity
+adb shell am start -n io.github.joniexu.jsbridgedemo/.HomeActivity
 
 # 取证
 adb shell screencap -p /sdcard/s.png
@@ -88,6 +91,8 @@ pwsh -NoProfile -File tools\cdp-eval.ps1 -Expression "document.getElementById('b
 
 > `tools/cdp-eval.ps1` 是会话期沉淀的调试助手（经 `adb forward` 的 CDP 通道在真机 WebView 里执行 JS 并回传结果）。
 > 需先 `WebView.setWebContentsDebuggingEnabled(true)`（工程内已开启）。
+> JSD-002 起支持 `-UrlMatch <子串>`：多窗口（窗口栈）场景下按 URL 选择目标 WebView，未命中回退到第一个 page。
+> 目标列表偶发 `The response ended prematurely`（WebView devtools `/json` 单连接特性）时重试即可；目标窗口被 `popWindow` 关闭时 `CloseAsync` 报远端未完成握手可忽略。
 
 ## 四、真机连不上时的排查顺序
 

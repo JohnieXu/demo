@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>JSBridge 自测页</title>
+  <title>JSBridge 自测页（JSD-002）</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 12px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -11,7 +11,7 @@
     h1 { font-size: 16px; margin: 0 0 8px; }
     .card { background: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
     .row { display: flex; flex-wrap: wrap; gap: 6px; }
-    button { flex: 1 1 46%; min-width: 120px; padding: 9px 6px; font-size: 12px; border: 0; border-radius: 6px;
+    button { flex: 1 1 30%; min-width: 100px; padding: 9px 6px; font-size: 12px; border: 0; border-radius: 6px;
              background: #2f6bff; color: #fff; cursor: pointer; }
     button.secondary { background: #eef1f6; color: #1f2329; }
     button.danger { background: #f5533d; }
@@ -27,7 +27,7 @@
 </head>
 <body>
   <div class="card">
-    <h1>JSBridge 自测页（JSD-001）</h1>
+    <h1>JSBridge 自测页（JSD-002）</h1>
     <div class="muted" id="mountState">等待 loader.js 注入…</div>
     <div style="margin-top:6px">
       <span class="muted">JSBridgeKeys：</span><span id="keys" class="tag info">-</span>
@@ -35,31 +35,61 @@
   </div>
 
   <div class="card">
+    <h1 style="font-size:14px">自动用例（01~12）</h1>
     <div class="row">
       <button id="btnRunAll">一键跑全部自动用例</button>
-      <button id="btnKeys" class="secondary">SMOKE-01 能力探测</button>
-      <button id="btnSysInfo" class="secondary">SMOKE-02 设备信息</button>
-      <button id="btnLocation" class="secondary">SMOKE-03 实时定位</button>
-      <button id="btnClipboard" class="secondary">SMOKE-05 复制文本</button>
-      <button id="btnTitle" class="secondary">SMOKE-06 设置标题</button>
-      <button id="btnNotImpl" class="secondary">SMOKE-08 未实现方法</button>
-      <button id="btnBadParam" class="secondary">SMOKE-09 非法参数</button>
-      <button id="btnBlock" class="secondary">SMOKE-11 白名单拦截</button>
-      <button id="btnPhone" class="secondary">SMOKE-04 拨号（手动）</button>
-      <button id="btnPop" class="danger">SMOKE-07 关闭宿主（手动）</button>
+      <button id="btn01" class="secondary">01 能力探测</button>
+      <button id="btn02" class="secondary">02 设备信息</button>
+      <button id="btn03" class="secondary">03 定位形态</button>
+      <button id="btn04" class="secondary">04 复制文本</button>
+      <button id="btn05" class="secondary">05 设置标题</button>
+      <button id="btn06" class="secondary">06 宿主 APP 名称</button>
+      <button id="btn07" class="secondary">07 登录数据（demo 级）</button>
+      <button id="btn08" class="secondary">08 隐藏软键盘</button>
+      <button id="btn09" class="secondary">09 未实现方法</button>
+      <button id="btn10" class="secondary">10 非法参数</button>
+      <button id="btn11" class="secondary">11 白名单拦截</button>
+      <button id="btn12" class="secondary">12 pushWindow 开窗</button>
     </div>
+    <p class="muted" style="margin:8px 0 0">12 开窗后会在新窗口打开支付中转模拟页：请点「唤起微信 / 唤起支付宝」验证拦截与唤端，点「popWindow」回到本页；本页窗口保留。</p>
+  </div>
+
+  <div class="card">
+    <h1 style="font-size:14px">手动用例（13~18，需人工确认）</h1>
+    <div class="row">
+      <button id="btn13" class="secondary">13 拨号</button>
+      <button id="btn14" class="secondary">14 根窗口 tel: 兜底</button>
+      <button id="btn15" class="secondary">15 地图导航</button>
+      <button id="btn16" class="secondary">16 分享</button>
+      <button id="btn18" class="secondary">18 pushWindow([]) 对照</button>
+      <button id="btn17" class="danger">17 popWindow 关闭容器</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">18 以 interceptUrls=[] 开窗作对照：中转页里「唤起微信」不会被拦截唤端。</p>
   </div>
 
   <div class="card">
     <h1 style="font-size:14px">执行结果</h1>
+    <div id="summary" class="muted">自动用例：未运行</div>
     <pre id="log">（尚无结果）</pre>
+  </div>
+
+  <div class="card">
+    <p class="muted" style="margin:0">
+      页面侧接入参考：<a href="bridge-demo.html">bridge-demo.html</a> —— 最小纯 HTML 的 <code>loadJSBridge(main)</code> 挂载实现（给 H5 侧 / 电信侧照抄）
+    </p>
   </div>
 
 <script>
 (function () {
+  var EXPECTED = ['getCurrentLocation', 'getAppName', 'getAuthData', 'hideKeyboard', 'makePhoneCall',
+                  'openMapNavigation', 'openShare', 'popWindow', 'pushWindow', 'setClipboard', 'setTitle', 'getSystemInfo'];
+  // DEBUG 虚拟 https 主机：契约要求 pushWindow.url 为 http/https，由原生 shouldInterceptRequest 映射到 assets（JSD-002 D-16）
+  var VIRTUAL = 'https://demo.local';
+
   var logEl = document.getElementById('log');
   var keysEl = document.getElementById('keys');
   var mountStateEl = document.getElementById('mountState');
+  var summaryEl = document.getElementById('summary');
   var lines = [];
   var passCount = 0;
   var failCount = 0;
@@ -76,181 +106,196 @@
     logEl.innerHTML = lines.join('\n');
   }
 
-  function result(res) {
-    return JSON.stringify(res);
-  }
-
   function bridgeReady() {
     return !!(window.JSBridge && typeof window.JSBridge.call === 'function');
   }
 
-  /** SMOKE-01 能力探测 */
-  function caseKeys() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-01 失败：window.JSBridge 未挂载'); return; }
-    var keys = window.JSBridgeKeys || [];
-    keysEl.textContent = keys.length ? keys.join(', ') : '（空）';
-    var expect = ['getCurrentLocation', 'getSystemInfo', 'makePhoneCall', 'setClipboard', 'setTitle', 'popWindow'];
-    var missing = expect.filter(function (k) { return keys.indexOf(k) === -1; });
-    var leaked = keys.filter(function (k) { return expect.indexOf(k) === -1; });
-    if (missing.length || leaked.length) {
-      append('fail', 'SMOKE-01 未通过：缺失=' + JSON.stringify(missing) + ' 多余=' + JSON.stringify(leaked));
-    } else {
-      append('pass', 'SMOKE-01 通过：JSBridgeKeys=' + result(keys));
-    }
-  }
-
-  /** SMOKE-02 设备信息 */
-  function caseSysInfo() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-02 失败：window.JSBridge 未挂载'); return; }
-    window.JSBridge.call('getSystemInfo', function (res) {
-      var ok = res && typeof res.deviceId === 'string' && typeof res.appVersion === 'string' &&
-               typeof res.systemVersion === 'string' && typeof res.model === 'string';
-      append(ok ? 'pass' : 'fail', 'SMOKE-02 ' + (ok ? '通过' : '未通过') + '：' + result(res));
-    });
-  }
-
-  /** SMOKE-03 实时定位（成功或失败都必须回调） */
-  function caseLocation() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-03 失败：window.JSBridge 未挂载'); return; }
-    var t0 = Date.now();
-    window.JSBridge.call('getCurrentLocation', {}, function (res) {
-      var cost = Date.now() - t0;
-      var ok = !!res && (res.error === null || res.error === '1');
-      if (ok && res.error === null) {
-        var lon = res.longitude, lat = res.latitude;
-        var isFloatDegree = typeof lon === 'number' && typeof lat === 'number' &&
-          Math.abs(lon) <= 180 && Math.abs(lat) <= 90;
-        var notScaled = !(Math.abs(lon) > 1000 || Math.abs(lat) > 1000);
-        var decimalsOk = decimals(lon) <= 6 && decimals(lat) <= 6;
-        ok = isFloatDegree && notScaled && decimalsOk;
-        append(ok ? 'pass' : 'fail', 'SMOKE-03 ' + (ok ? '通过' : '未通过') +
-          '（' + cost + 'ms）：' + result(res) + '｜口径=浮点度数且≤6位小数:' + (isFloatDegree && notScaled && decimalsOk));
-      } else {
-        // 契约要求：定位失败必须是 error = "1" 形态
-        var shapeOk = res.error === '1';
-        append(shapeOk ? 'pass' : 'fail', 'SMOKE-03 ' + (shapeOk ? '通过' : '未通过（失败形态不符合契约 error=1）') +
-          '（失败分支回调必达，' + cost + 'ms）：' + result(res));
+  /** 页面侧 Promise 封装：桥回调 + JS 兜底超时（仅自测页用） */
+  function pcall(method, params, timeoutMs) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) { done = true; resolve({ code: -1, errorMessage: 'page harness timeout: ' + method }); }
+      }, timeoutMs || 6000);
+      try {
+        window.JSBridge.call(method, params, function (res) {
+          if (!done) { done = true; clearTimeout(timer); resolve(res); }
+        });
+      } catch (e) {
+        if (!done) { done = true; clearTimeout(timer); resolve({ code: -1, errorMessage: 'page harness error: ' + e }); }
       }
     });
   }
 
-  function decimals(v) {
-    if (typeof v !== 'number') return 99;
-    var s = String(v);
-    var i = s.indexOf('.');
-    return i === -1 ? 0 : s.length - i - 1;
+  /** 成功形态：code=0 且带 errorMessage 键（统一命名），且不存在旧键 errorMsg */
+  function isCodeOk(res) {
+    return !!res && res.code === 0 && ('errorMessage' in res) && res.errorMessage === null && !('errorMsg' in res);
   }
 
-  /** SMOKE-05 复制文本 */
-  function caseClipboard() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-05 失败：window.JSBridge 未挂载'); return; }
-    var text = 'JSBridge-Demo-' + Date.now();
-    window.JSBridge.call('setClipboard', { text: text }, function (res) {
-      var ok = !!res && res.code === 0;
-      append(ok ? 'pass' : 'fail', 'SMOKE-05 ' + (ok ? '通过' : '未通过') + '：' + result(res) + '｜写入=' + text);
-    });
+  function isFail(res, code, message) {
+    return !!res && res.code === code && (!message || res.errorMessage === message) && !('errorMsg' in res);
   }
 
-  /** SMOKE-06 设置标题 */
-  function caseTitle() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-06 失败：window.JSBridge 未挂载'); return; }
-    window.JSBridge.call('setTitle', { title: 'JSBridge 标题测试' }, function (res) {
-      var ok = !!res && res.code === 0;
-      append(ok ? 'pass' : 'fail', 'SMOKE-06 ' + (ok ? '通过' : '未通过') + '：' + result(res));
-    });
+  var autoCases = [
+    { id: '01', name: '能力探测', run: async function () {
+        var keys = window.JSBridgeKeys || [];
+        keysEl.textContent = keys.join(', ');
+        var missing = EXPECTED.filter(function (k) { return keys.indexOf(k) < 0; });
+        var leaked = keys.filter(function (k) { return EXPECTED.indexOf(k) < 0; });
+        var ok = keys.length === 12 && missing.length === 0 && leaked.length === 0;
+        return { ok: ok, detail: 'JSBridgeKeys=' + JSON.stringify(keys) + (missing.length ? ' 缺失=' + JSON.stringify(missing) : '') + (leaked.length ? ' 多余=' + JSON.stringify(leaked) : '') };
+      } },
+    { id: '02', name: '设备信息', run: async function () {
+        var r = await pcall('getSystemInfo');
+        var ok = isCodeOk(r) && typeof r.deviceId === 'string' && typeof r.appVersion === 'string' &&
+                 typeof r.systemVersion === 'string' && typeof r.model === 'string';
+        return { ok: ok, detail: JSON.stringify(r) };
+      } },
+    { id: '03', name: '定位形态', run: async function () {
+        var r = await pcall('getCurrentLocation', {}, 5000);
+        var ok = !!r && r.error === null && typeof r.longitude === 'number' && typeof r.latitude === 'number' &&
+                 r.city === '' && r.coordType === 'gcj02' && r.code === 0 && r.errorMessage === null && !('errorMsg' in r);
+        return { ok: ok, detail: JSON.stringify(r) };
+      } },
+    { id: '04', name: '复制文本', run: async function () {
+        var r = await pcall('setClipboard', { text: 'JSD-002 复制测试' });
+        return { ok: isCodeOk(r), detail: JSON.stringify(r) };
+      } },
+    { id: '05', name: '设置标题', run: async function () {
+        var r = await pcall('setTitle', { title: 'JSD-002 标题测试' });
+        return { ok: isCodeOk(r), detail: JSON.stringify(r) };
+      } },
+    { id: '06', name: '宿主 APP 名称', run: async function () {
+        var r = await pcall('getAppName');
+        var ok = isCodeOk(r) && !!r.data && r.data.appName === 'fjdx';
+        return { ok: ok, detail: JSON.stringify(r) };
+      } },
+    { id: '07', name: '登录数据（demo 级）', run: async function () {
+        var r = await pcall('getAuthData');
+        var ok = isCodeOk(r) && typeof r.authData === 'string' && r.authData.length > 0;
+        return { ok: ok, detail: JSON.stringify(r) };
+      } },
+    { id: '08', name: '隐藏软键盘', run: async function () {
+        var r = await pcall('hideKeyboard');
+        return { ok: isCodeOk(r), detail: JSON.stringify(r) };
+      } },
+    { id: '09', name: '未实现方法', run: async function () {
+        var a = await pcall('pay', { type: 2, info: {} });
+        var b = await pcall('tradePay', { orderStr: 'demo' });
+        var c = await pcall('unknownMethod');
+        var ok = isFail(a, -1, 'method not implemented') && isFail(b, -1, 'method not implemented') && isFail(c, -1, 'method not implemented');
+        return { ok: ok, detail: 'pay=' + JSON.stringify(a) + ' tradePay=' + JSON.stringify(b) + ' unknown=' + JSON.stringify(c) };
+      } },
+    { id: '10', name: '非法参数', run: async function () {
+        var rs = [];
+        rs.push(await pcall('makePhoneCall', {}));
+        rs.push(await pcall('pushWindow', {}));
+        rs.push(await pcall('pushWindow', { url: VIRTUAL + '/pay-transit.html', interceptUrls: 'weixin' }));
+        rs.push(await pcall('pushWindow', { url: VIRTUAL + '/pay-transit.html', headers: 'x' }));
+        rs.push(await pcall('setClipboard', {}));
+        rs.push(await pcall('openMapNavigation', { latitude: 'x', longitude: 1 }));
+        rs.push(await pcall('openShare', { message: 'hi' }));
+        var ok = rs.every(function (r) { return isFail(r, -3); });
+        return { ok: ok, detail: rs.map(function (r) { return r.code + ':' + r.errorMessage; }).join(' | ') };
+      } },
+    { id: '11', name: '白名单拦截', run: function () {
+        return new Promise(function (resolve) {
+          var before = location.href;
+          setTimeout(function () {
+            var still = location.href === before;
+            resolve({ ok: still, detail: still ? '非白名单跳转被宿主拦截，页面仍在 ' + location.href : '页面已离开：' + location.href });
+          }, 1500);
+          try { location.href = 'https://example.com'; } catch (e) { resolve({ ok: false, detail: '跳转异常 ' + e }); }
+        });
+      } },
+    { id: '12', name: 'pushWindow 开窗', run: async function () {
+        var r = await pcall('pushWindow', {
+          url: VIRTUAL + '/pay-transit.html',
+          title: '收银台（模拟）',
+          headers: { Referer: 'https://ts-h5.ourtour.com/h5-wellness/' },
+          interceptUrls: ['weixin', 'alipay'],
+          closeWhenLaunch: true
+        });
+        return { ok: isCodeOk(r), detail: '开窗回调=' + JSON.stringify(r) + '（新窗口栈 +1；请在支付中转页继续验证唤端 / popWindow）' };
+      } }
+  ];
+
+  function findCase(id) { for (var i = 0; i < autoCases.length; i++) { if (autoCases[i].id === id) return autoCases[i]; } return null; }
+
+  async function runCase(c) {
+    if (!bridgeReady()) { append('fail', c.id + ' ' + c.name + '：window.JSBridge 未挂载'); failCount++; return false; }
+    var result;
+    try { result = await c.run(); } catch (e) { result = { ok: false, detail: '异常 ' + e }; }
+    if (result.ok) { passCount++; } else { failCount++; }
+    append(result.ok ? 'pass' : 'fail', c.id + ' ' + c.name + ' ' + (result.ok ? '通过' : '未通过') + '：' + result.detail);
+    return result.ok;
   }
 
-  /** SMOKE-08 未实现方法：必须回调明确错误，禁止静默 */
-  function caseNotImplemented() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-08 失败：window.JSBridge 未挂载'); return; }
-    var called = false;
-    window.JSBridge.call('tradePay', { orderStr: 'x' }, function (res) {
-      called = true;
-      var ok = !!res && res.code === -1 && res.errorMsg === 'method not implemented';
-      append(ok ? 'pass' : 'fail', 'SMOKE-08 ' + (ok ? '通过' : '未通过') + '：' + result(res));
-    });
-    setTimeout(function () {
-      if (!called) { append('fail', 'SMOKE-08 未通过：未实现方法被静默，无回调'); }
-    }, 800);
-  }
-
-  /** SMOKE-09 非法参数：应回调错误而不是崩溃 */
-  function caseBadParam() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-09 失败：window.JSBridge 未挂载'); return; }
-    window.JSBridge.call('makePhoneCall', {}, function (res) {
-      var ok = !!res && typeof res.code !== 'undefined' && res.code !== 0;
-      append(ok ? 'pass' : 'fail', 'SMOKE-09 ' + (ok ? '通过' : '未通过') + '：' + result(res));
-    });
-  }
-
-  /** SMOKE-04 拨号（手动：会调起系统拨号盘离开当前页） */
-  function casePhone() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-04 失败：window.JSBridge 未挂载'); return; }
-    append('info', 'SMOKE-04 执行中：调起系统拨号盘（需人工确认）');
-    window.JSBridge.call('makePhoneCall', { number: '400-600-8888' }, function (res) {
-      append(res && res.code === 0 ? 'pass' : 'fail', 'SMOKE-04 结果：' + result(res));
-    });
-  }
-
-  /** SMOKE-07 关闭宿主（手动：会结束当前 WebView） */
-  function casePop() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-07 失败：window.JSBridge 未挂载'); return; }
-    append('info', 'SMOKE-07 执行中：关闭宿主');
-    window.JSBridge.call('popWindow', function (res) {
-      append('pass', 'SMOKE-07 结果：' + result(res));
-    });
-  }
-
-  /** SMOKE-11 白名单拦截：非白名单域名跳转应被宿主拦截，页面不离开 */
-  function caseBlockNonWhitelist() {
-    if (!bridgeReady()) { append('fail', 'SMOKE-11 失败：window.JSBridge 未挂载'); return; }
-    append('info', 'SMOKE-11 执行中：尝试跳转非白名单域名 https://example.com');
-    window.__navAttempted = true;
-    window.__navBefore = document.location.href;
-    setTimeout(function () {
-      if (document.location.href !== window.__navBefore) {
-        append('fail', 'SMOKE-11 未通过：页面已离开，拦截未生效（' + document.location.href + '）');
-        return;
-      }
-      append('pass', 'SMOKE-11 通过：非白名单域名跳转被宿主拦截，页面仍在 ' + document.location.href);
-    }, 1500);
-    try {
-      window.location.href = 'https://example.com';
-    } catch (e) {
-      append('fail', 'SMOKE-11 未通过：跳转异常 ' + e);
+  async function runAutoCases() {
+    passCount = 0; failCount = 0;
+    summaryEl.textContent = '自动用例：执行中…';
+    append('info', '开始执行自动用例 01~12');
+    for (var i = 0; i < autoCases.length; i++) {
+      await runCase(autoCases[i]);
+      summaryEl.textContent = '自动用例：执行中（' + (i + 1) + '/12）';
     }
+    summaryEl.textContent = '自动用例：通过 ' + passCount + ' / 未通过 ' + failCount + '（共 12）';
+    append('info', '自动用例执行结束：通过 ' + passCount + ' / 未通过 ' + failCount);
   }
 
-  function runAutoCases() {
-    append('info', '开始执行自动用例');
-    caseKeys();
-    caseSysInfo();
-    caseLocation();
-    caseClipboard();
-    caseTitle();
-    caseNotImplemented();
-    caseBadParam();
-    setTimeout(function () {
-      append('info', '自动用例执行结束（通过 ' + passCount + ' / 未通过 ' + failCount + '）');
-    }, 3000);
+  // ---------- 手动用例 ----------
+  async function manual(id, name, fn) {
+    if (!bridgeReady()) { append('fail', id + ' ' + name + '：window.JSBridge 未挂载'); return; }
+    append('info', id + ' ' + name + '：执行中（需人工确认）');
+    try { await fn(); } catch (e) { append('fail', id + ' ' + name + '：异常 ' + e); }
   }
 
   document.getElementById('btnRunAll').onclick = runAutoCases;
-  document.getElementById('btnKeys').onclick = caseKeys;
-  document.getElementById('btnSysInfo').onclick = caseSysInfo;
-  document.getElementById('btnLocation').onclick = caseLocation;
-  document.getElementById('btnClipboard').onclick = caseClipboard;
-  document.getElementById('btnTitle').onclick = caseTitle;
-  document.getElementById('btnNotImpl').onclick = caseNotImplemented;
-  document.getElementById('btnBadParam').onclick = caseBadParam;
-  document.getElementById('btnBlock').onclick = caseBlockNonWhitelist;
-  document.getElementById('btnPhone').onclick = casePhone;
-  document.getElementById('btnPop').onclick = casePop;
+  autoCases.forEach(function (c) {
+    document.getElementById('btn' + c.id).onclick = async function () {
+      passCount = 0; failCount = 0;
+      await runCase(c);
+      summaryEl.textContent = '单用例 ' + c.id + '：' + (failCount ? '未通过' : '通过');
+    };
+  });
+  document.getElementById('btn13').onclick = function () {
+    manual('13', '拨号', async function () {
+      var r = await pcall('makePhoneCall', { number: '400-600-8888' });
+      append(r && r.code === 0 ? 'pass' : 'fail', '13 拨号结果：' + JSON.stringify(r));
+    });
+  };
+  document.getElementById('btn14').onclick = function () {
+    manual('14', '根窗口 tel: 兜底', async function () {
+      append('info', '14 执行：location.href = tel:10086（根窗口挂默认前缀，应直接唤起系统拨号盘）');
+      location.href = 'tel:10086';
+    });
+  };
+  document.getElementById('btn15').onclick = function () {
+    manual('15', '地图导航', async function () {
+      var r = await pcall('openMapNavigation', { name: '厦门市人民政府', latitude: 24.4798, longitude: 118.0894, coordType: 'gcj02' });
+      append(r && r.code === 0 ? 'pass' : 'fail', '15 地图导航结果：' + JSON.stringify(r));
+    });
+  };
+  document.getElementById('btn16').onclick = function () {
+    manual('16', '分享', async function () {
+      var r = await pcall('openShare', { title: 'JSD-002 分享测试', message: '来自 JSBridge Demo 的分享', actionUrl: 'https://ts-h5.ourtour.com/' });
+      append(r && r.code === 0 ? 'pass' : 'fail', '16 分享结果：' + JSON.stringify(r));
+    });
+  };
+  document.getElementById('btn18').onclick = function () {
+    manual('18', 'pushWindow([]) 对照', async function () {
+      var r = await pcall('pushWindow', { url: VIRTUAL + '/pay-transit.html?mode=none', title: '对照：interceptUrls=[]', interceptUrls: [] });
+      append(r && r.code === 0 ? 'pass' : 'fail', '18 开窗回调：' + JSON.stringify(r) + '（中转页里唤起微信不会被拦截）');
+    });
+  };
+  document.getElementById('btn17').onclick = function () {
+    manual('17', 'popWindow 关闭容器', async function () {
+      append('info', '17 执行：根窗口 popWindow → 关闭容器回入口选择页');
+      window.JSBridge.call('popWindow', {}, function (r) { append('pass', '17 popWindow 回调：' + JSON.stringify(r)); });
+    });
+  };
 
-  /**
-   * 等待 loader.js 注入（原生侧 onPageStarted 注入与页面脚本存在竞态，
-   * 真实业务页面同样需要处理；此处用轮询等待 loadJSBridge 出现）。
-   */
+  /** 等待 loader.js 注入（原生 onPageStarted 注入与页面脚本存在竞态，真实页面同样需处理）。 */
   function waitForBridge(timeoutMs) {
     return new Promise(function (resolve) {
       var t0 = Date.now();
@@ -272,17 +317,10 @@
     window.loadJSBridge(function () {
       mountStateEl.textContent = '✅ window.JSBridge 已挂载（页面侧 loadJSBridge 调用）';
       append('pass', '桥挂载完成：window.JSBridge 可用');
-      caseKeys();
-      setTimeout(runAutoCases, 300);
+      runCase(autoCases[0]);
     });
   });
 })();
 </script>
-
-  <div class="card">
-    <p class="muted" style="margin:0">
-      页面侧接入参考：<a href="bridge-demo.html">bridge-demo.html</a> —— 最小纯 HTML 的 <code>loadJSBridge(main)</code> 挂载实现（给 H5 侧 / 电信侧照抄）
-    </p>
-  </div>
 </body>
 </html>
