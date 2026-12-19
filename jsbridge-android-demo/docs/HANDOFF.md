@@ -10,7 +10,7 @@
 - **产物**：`requirements/JSD-004/` 下 PRD v1 / 需求分析 / 开发方案（基线表 14 行）/ REASONING / 进度.json / 编码完成报告 / 冒烟执行报告 / 提测影响范围（含 §八）/ CodeReview 过程 / 模块置信度清单 / 研发报告 / 人工干预汇总 / 知识资产候选清单 / assets（模拟器 7 + dump；真机 38）。
 - **代码**（仅本仓，app 修改 7 / 新增 23 + 测试 1 / 删除 1）：`HomeActivity.kt` + `activity_home.xml`（主次卡片 / 可折叠说明）、`MainActivity.kt`（胶囊 FAB / 数字徽标 / 面板头部与四卡 / `UrlDisplay` 副标题 / `renderLog` 改 `scrollTo`）+ `activity_main.xml` + `dialog_debug_panel.xml`、`ui/UrlDisplay.kt` + `UrlDisplayTest`、`themes.xml`（状态栏两属性）、10 个 vector 图标 / 7 个 shape / `item_tier*` / `colors.xml`、`strings.xml`；`bridge/*` `window/*` `location/*` `log/StatusLog.kt` `assets/*` `build.gradle.kts` 零 diff。
 - **验证**：单测 **51/51**；`assembleDebug`（APK 8.13MB，零新增依赖）；JSD-003 AC-1~26 **26/26** + 本期 AC-1~19 **19/19**；自测页 12/12；手动 13~18；联调桥层 4/4；真机 WebView 2305/2400、模拟器 `[0,63][1080,2337]`；FATAL 0。
-- **运行时事实 / 沉淀**：① 面板内层 `fullScroll` 取焦点会把小屏面板顶部顶出 → 改 `scrollTo`（retro + 域已知坑）；② AI 会话脚本注意（.NET CWD / 数组优先级 / `$pid`）入 `BUILD.md`；③ 入口页 / FAB / 面板 / 状态栏描述同步 `AGENTS.md` / `ARCHITECTURE.md`。
+- **运行时事实 / 沉淀**：① 面板内层 `fullScroll` 取焦点会把小屏面板顶部顶出 → 改 `scrollTo`（retro + 域已知坑）；② AI 会话脚本注意（.NET CWD / 数组优先级 / `$pid`）入 `BUILD.md`；③ 入口页 / FAB / 面板 / 状态栏描述同步 `AGENTS.md` / `ARCHITECTURE.md`；④ 发布后修复（2026-12-20 用户实测）：开面板不自动弹软键盘 + 日志区改 `NestedScrollView` 独立滚动（可选中移除，见域 README 已知坑 / retro 合集坑 5~6）。
 - **已裁决**（2026-12-19）：AC-19 四项走查差异接受；K-1~K-4 确认；已提交推送 `next`（范围仅 `jsbridge-android-demo/`）。**待人工**：§5 AI 代码清单 5 项；联调首日 C 端真实链路复核。
 - **Phase6**：不适用（`runtime-smoke: none`）。
 ## 〇b、JSD-003 现状（2026-12-19，Phase5 收口·有条件通过·**已提交推送 next**）

@@ -42,6 +42,7 @@
 - 该 WebView 对 JS 触发的导航 `canGoBack()` 可能返回 false、`goBack()` no-op（后退列表却有条目）→ 返回键判定用 `copyBackForwardList().currentIndex > 0`、执行用 `history.back()` → `../../retro/2026-12-19-webview-返回键canGoBack不可靠改用history.back.md`。
 - Android 15+（API 35+）强制 edge-to-edge，WebView 会压到状态栏下 → 根布局 `fitsSystemWindows`；「WebView 占满」须在 API 35+ 模拟器用 dump 复核 → `../../retro/2026-12-19-api35-edge-to-edge强制需fitsSystemWindows.md`。
 - 调试面板（BottomSheet 内 `NestedScrollView` + 日志 `ScrollView`）在内层用 `fullScroll()` 会把焦点交给可选中文本，小屏（内容超屏）开面板时顶部「返回入口」被顶出窗口 → 日志滚底用不取焦点的 `scrollTo()`；面板改动须在 `Small_Phone` 走查 → `../../retro/2026-12-19-bottomsheet-nestedscrollview-焦点滚动顶出头部.md`（JSD-004）。
+- 滚动容器嵌套内外都用 `NestedScrollView`（内层普通 `ScrollView` 会被外层抢滚动）；日志文本不用 `textIsSelectable`（吞拖动）；开面板不自动弹软键盘 → `../../retro/2026-12-19-material容器UI坑合集.md` 坑 5 / 坑 6（JSD-004）。
 
 ## 相关代码入口（JSD-002 / JSD-003）
 

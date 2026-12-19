@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import android.view.MotionEvent
+import android.view.WindowManager
 import android.view.View
 import android.view.ViewConfiguration
 import android.webkit.WebView
@@ -16,12 +17,12 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.NestedScrollView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -57,7 +58,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var logCount: TextView
     private lateinit var panelSubtitle: TextView
     private lateinit var logText: TextView
-    private lateinit var logScroll: ScrollView
+    private lateinit var logScroll: NestedScrollView
     private lateinit var swNavBar: MaterialSwitch
     private lateinit var stack: WindowStack
     private lateinit var defaultUrl: String
@@ -125,6 +126,8 @@ class MainActivity : AppCompatActivity() {
 
         dialog = BottomSheetDialog(this).apply { setContentView(panel) }
         dialog.setOnDismissListener { renderBadge() }
+        // JSD-004 体验修正：开面板不自动聚焦地址输入框、不自动弹软键盘；点输入框仍可正常输入
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
 
         panel.findViewById<Button>(R.id.btnLoad).setOnClickListener {
             loadUrl(urlInput.text.toString())

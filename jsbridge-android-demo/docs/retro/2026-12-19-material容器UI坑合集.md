@@ -1,6 +1,6 @@
-# Material 容器 UI 坑合集（JSD-003）
+# Material 容器 UI 坑合集（JSD-003 / JSD-004）
 
-> 需求：JSD-003 ｜ 日期：2026-12-19 ｜ 阶段：Phase3 U04 / U05 自测 ｜ 严重度：功能缺陷 ×2、视觉缺陷 ×1、实现陷阱 ×1
+> 需求：JSD-003 / JSD-004 ｜ 日期：2026-12-19 ｜ 阶段：Phase3 自测（JSD-003 U04 / U05；JSD-004 发布后体验修复）｜ 严重度：功能缺陷 ×2、视觉缺陷 ×1、实现陷阱 ×1、UX 缺陷 ×2
 > 关联：`docs/ARCHITECTURE.md`「窗口栈与导航拦截」、`requirements/JSD-003/JSD-003-冒烟执行报告.md` §4
 
 > 一坑一档原则下本可拆 4 篇；因均为「AndroidX Material 容器 UI」同类实现陷阱且已在代码注释就地标注，合档沉淀（K-6，用户 2026-12-19 裁决沉淀）。
@@ -31,3 +31,14 @@
 ## 验证
 
 `assets/device/phase3-u04-01-title-bar.png`（坑 1 修复后）、`phase3-u05-13-tier-permission.png`（坑 2 修复后无多余「切换档位」日志）、`phase3-u05-10-badge-unread.png`（坑 3 修复后徽标可见）；`BUILD.md`「调试面板驱动」记录坑 4。
+## 坑 5（JSD-004）：面板根换 `NestedScrollView` 后，内层日志 `ScrollView` 被外层抢滚动
+
+- **现象**：调试面板根改为 `NestedScrollView` 后，日志区（普通 `ScrollView`）无法独立滚动——在日志区内拖动，滚的是整个面板，日志看不全。
+- **根因**：普通 `ScrollView` 不实现 `NestedScrollingChild` 嵌套滚动协议，手势被支持该协议的外层 `NestedScrollView` 抢走。
+- **规则**：滚动容器嵌套时**内外都用 `NestedScrollView`**（支持嵌套滚动协议，到边后平滑交接给外层）。
+
+## 坑 6（JSD-004）：`TextView.textIsSelectable=true` 会吞掉拖动手势——滚动容器内「可选中文本」无法拖动滚动
+
+- **现象**：日志区改为 `NestedScrollView` 后，在日志文本上拖动仍不滚动（触摸被 `TextView` 自己消费）。
+- **根因**：`setTextIsSelectable(true)` 会把 `TextView` 设为 `clickable / focusableInTouchMode`，`onTouchEvent` 消费全部移动事件，父容器拿不到拖动。
+- **规则**：滚动容器内的日志类文本**不要用 `textIsSelectable`**（复制走复制按钮）；另：开面板不自动弹软键盘 = 对话框窗口设 `SOFT_INPUT_STATE_ALWAYS_HIDDEN` + 根容器 `descendantFocusability="beforeDescendants"` + `focusableInTouchMode="true"`（首焦点给根容器，用户点输入框才弹键盘）。

@@ -6,7 +6,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:focusableInTouchMode="true">
+    android:focusableInTouchMode="true"
+    android:descendantFocusability="beforeDescendants">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -321,7 +322,7 @@
                             app:iconTint="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
-                    <ScrollView
+                    <androidx.core.widget.NestedScrollView
                         android:id="@+id/logScroll"
                         android:layout_width="match_parent"
                         android:layout_height="170dp"
@@ -334,10 +335,9 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:padding="10dp"
-                            android:textIsSelectable="true"
                             android:textSize="11sp"
                             android:textColor="?attr/colorOnSurface" />
-                    </ScrollView>
+                    </androidx.core.widget.NestedScrollView>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
