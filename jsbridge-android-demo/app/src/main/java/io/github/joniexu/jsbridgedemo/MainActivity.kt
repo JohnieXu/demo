@@ -121,11 +121,27 @@ class MainActivity : AppCompatActivity() {
         panelSubtitle = panel.findViewById(R.id.panelSubtitle)
         logText = panel.findViewById(R.id.logText)
         logScroll = panel.findViewById(R.id.logScroll)
-        // 日志区禁用嵌套滚动上报（构造后代码设置；勿写 XML 属性——androidx.core 1.16+ NestedScrollView 构造器有 NPE 风险）：
-        // 面板根 NestedScrollView 会截断日志区的嵌套链并以「根」名义转发（嵌套 target=根），面板不超高时根无上滚空间，
-        // Behavior 据此判定内容到边界而拖拽整个面板（真机实证 preScroll consumed=dy 全量消费、日志区零滚动）。
-        // 禁用后日志区滑动不进嵌套协商 → 独立滚动、面板不被拽走；日志区外下滑仍由根容器正常拖拽面板（AC-15 / 用户实测反馈，material 1.14）
+        // 日志区独立滚动（material 1.14 + 外层 NestedScrollView）：
+        // 1) 禁用嵌套滚动上报（构造后代码设置，勿写 XML 属性——androidx.core 1.16+ 构造器有 NPE 风险），
+        //    避免被外层 NestedScrollView 以「根」名义转发到 BottomSheetBehavior 而拖走面板；
+        // 2) 仅禁用嵌套滚动还不够：外层 NestedScrollView.onInterceptTouchEvent 见 getNestedScrollAxes()==0
+        //    会在 ACTION_MOVE 时抢走手势（Redmi K30 真机实证仍拖走整个面板、日志零滚动）。
+        //    因此在日志区可滚动时，ACTION_DOWN 主动 requestDisallowInterceptTouchEvent(true) 锁定手势归属；
+        //    日志区外及日志未溢出时，仍由外层容器 / Behavior 正常滚动与拖拽面板。
         logScroll.isNestedScrollingEnabled = false
+        logScroll.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    if (v.canScrollVertically(-1) || v.canScrollVertically(1)) {
+                        v.parent?.requestDisallowInterceptTouchEvent(true)
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
+                }
+            }
+            false
+        }
         swNavBar = panel.findViewById(R.id.swNavBar)
         urlInput.setText(defaultUrl)
 
