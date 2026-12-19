@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- JSD-004：主色容器卡上的标签底色 = M3 基线 onPrimaryContainer(#21005D) 10% 透明（主色沿用默认，demo 固定浅色主题） -->
+    <color name="jsb_chip_on_primary_container">#1A21005D</color>
+</resources>

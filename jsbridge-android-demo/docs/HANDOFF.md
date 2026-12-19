@@ -1,10 +1,19 @@
 # 交接说明（HANDOFF）
 
-> 写给接手会话：本文是本仓需求的**当前状态入口**（JSD-003 为当前需求，JSD-002 / JSD-001 为前序）。
-> JSD-003 读本文 §〇 + `requirements/JSD-003/{PRD,开发方案,JSD-003-研发报告}.md`；JSD-002 读 §〇b + `requirements/JSD-002/{PRD,开发方案,JSD-002-研发报告}.md`；JSD-001 读 §一~§七 + `requirements/JSD-001/`。
-> 更新时间：2026-12-19 ｜ 最近更新：**JSD-003 Phase5 收口（有条件通过）；Phase4 critical 0，置信度高 10 / 低 0；真机 + 模拟器冒烟完成**
+> 写给接手会话：本文是本仓需求的**当前状态入口**（JSD-004 为当前需求，JSD-003 / JSD-002 / JSD-001 为前序）。
+> JSD-004 读本文 §〇 + `requirements/JSD-004/{PRD,开发方案,JSD-004-研发报告}.md`；JSD-003 读 §〇b + `requirements/JSD-003/{PRD,开发方案,JSD-003-研发报告}.md`；JSD-002 读 §〇c + `requirements/JSD-002/{PRD,开发方案,JSD-002-研发报告}.md`；JSD-001 读 §一~§七 + `requirements/JSD-001/`。
+> 更新时间：2026-12-19 ｜ 最近更新：**JSD-004 Phase5 收口（通过）；Phase4 critical 0，置信度高 7 / 低 0；真机 + 模拟器 + Small_Phone 冒烟完成；已提交推送 next**
 
-## 〇、JSD-003 现状（2026-12-19，Phase5 收口·有条件通过·**已提交推送 next**）
+## 〇、JSD-004 现状（2026-12-19，Phase5 收口·通过·**已提交推送 next**）
+
+- **需求**：入口选择页与调试面板 UI 重设计——入口页「主次卡片」、胶囊 FAB「调试」+ 数字未读、面板「头部 + 地址 / 定位 / 窗口 / 日志四卡」、状态栏 surface 同色；Material 3 对齐、功能等价（桥 / 窗口栈 / 白名单 / 注入 / `StatusLog` / 页面资源 / 导航栏语义零改动）。
+- **产物**：`requirements/JSD-004/` 下 PRD v1 / 需求分析 / 开发方案（基线表 14 行）/ REASONING / 进度.json / 编码完成报告 / 冒烟执行报告 / 提测影响范围（含 §八）/ CodeReview 过程 / 模块置信度清单 / 研发报告 / 人工干预汇总 / 知识资产候选清单 / assets（模拟器 7 + dump；真机 38）。
+- **代码**（仅本仓，app 修改 7 / 新增 23 + 测试 1 / 删除 1）：`HomeActivity.kt` + `activity_home.xml`（主次卡片 / 可折叠说明）、`MainActivity.kt`（胶囊 FAB / 数字徽标 / 面板头部与四卡 / `UrlDisplay` 副标题 / `renderLog` 改 `scrollTo`）+ `activity_main.xml` + `dialog_debug_panel.xml`、`ui/UrlDisplay.kt` + `UrlDisplayTest`、`themes.xml`（状态栏两属性）、10 个 vector 图标 / 7 个 shape / `item_tier*` / `colors.xml`、`strings.xml`；`bridge/*` `window/*` `location/*` `log/StatusLog.kt` `assets/*` `build.gradle.kts` 零 diff。
+- **验证**：单测 **51/51**；`assembleDebug`（APK 8.13MB，零新增依赖）；JSD-003 AC-1~26 **26/26** + 本期 AC-1~19 **19/19**；自测页 12/12；手动 13~18；联调桥层 4/4；真机 WebView 2305/2400、模拟器 `[0,63][1080,2337]`；FATAL 0。
+- **运行时事实 / 沉淀**：① 面板内层 `fullScroll` 取焦点会把小屏面板顶部顶出 → 改 `scrollTo`（retro + 域已知坑）；② AI 会话脚本注意（.NET CWD / 数组优先级 / `$pid`）入 `BUILD.md`；③ 入口页 / FAB / 面板 / 状态栏描述同步 `AGENTS.md` / `ARCHITECTURE.md`。
+- **已裁决**（2026-12-19）：AC-19 四项走查差异接受；K-1~K-4 确认；已提交推送 `next`（范围仅 `jsbridge-android-demo/`）。**待人工**：§5 AI 代码清单 5 项；联调首日 C 端真实链路复核。
+- **Phase6**：不适用（`runtime-smoke: none`）。
+## 〇b、JSD-003 现状（2026-12-19，Phase5 收口·有条件通过·**已提交推送 next**）
 
 - **需求**：容器页调试区弹层化（WebView 全屏 + FAB + Material BottomSheet 调试面板）+ `pushWindow` 窗口原生导航栏（中旅同构 `title` / `hideBar=1` / `h5Title=1` 五级规则）；引入 AndroidX Material 1.14.0。
 - **产物**：`requirements/JSD-003/` 下 PRD v2 / 需求分析 / 开发方案 / REASONING / 进度.json / 编码完成报告 / 提测影响范围（含 §八 集成验收）/ 冒烟执行报告 / CodeReview 过程 / 模块置信度清单 / 研发报告 / 人工干预汇总 / 知识资产候选清单 / assets（模拟器 3 + dump；真机 45 + logcat + AC-1 测量记录）。
@@ -14,7 +23,7 @@
 - **待人工**：§5 AI 代码清单 5 项；UI 观感（面板按钮折两行 / FAB 形态）；联调首日 C 端真实链路复核；TBD-2 电信侧 `hideBar` / `h5Title` 口径。已裁决：UI 观感两项本次不改；K-5 / K-6 已沉淀（`domains/宿主容器与安全/窗口导航栏-hideBar-h5Title.md` + `retro/…material容器UI坑合集.md`）；已提交推送 `next`（范围仅 `jsbridge-android-demo/`）。
 - **Phase6**：不适用（`runtime-smoke: none`）。
 
-## 〇b、JSD-002 现状（2026-12-19，Phase5 收口·已提交推送 next·真机冒烟完成）
+## 〇c、JSD-002 现状（2026-12-19，Phase5 收口·已提交推送 next·真机冒烟完成）
 
 - **产物**：`requirements/JSD-002/` 下 PRD / 需求分析 / 开发方案 / REASONING / 进度.json / 编码完成报告 / 提测影响范围 / 联调清单 / 不支持能力清单 / assets（模拟器 17 张截图 + logcat）。
 - **代码**（仅本仓改动）：
@@ -46,6 +55,7 @@
 
 ## 二、已定决策（勿重开）
 
+> JSD-004 新增（勿重开）：入口页「主次卡片」+ 可折叠说明；胶囊 FAB「调试」+ 数字未读；面板「头部 + 地址 / 定位 / 窗口 / 日志」四卡（「系统」拆为窗口 + 日志工具栏）；状态栏 surface + 深色图标、主色沿用 M3 默认；副标题前缀按栈深「根窗口 / 窗口 N」。详见 ``requirements/JSD-004/PRD.md`` 决策记录与 ``REASONING.md``。
 > JSD-003 新增（勿重开）：导航栏五级规则与中旅 ``title`` / ``hideBar`` / ``h5Title`` 口径（PRD D9~D13）；返回键「可后退」用后退列表 + ``history.back()``；API 35+ ``fitsSystemWindows``；Material 1.14.0；日志 200 行 + 时间戳 + logcat 同步。详见 ``requirements/JSD-003/PRD.md`` 决策记录与 ``REASONING.md``。
 
 1. **契约 = 方案 A**：`window.JSBridge.call(name, params, cb)`；回调必达；`JSBridgeKeys` 能力探测；loader.js 只定义 `window.loadJSBridge`，由**页面侧调用**完成挂载。

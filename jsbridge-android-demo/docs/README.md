@@ -2,6 +2,12 @@
 
 需求档案（定稿，unsop 产物）：
 
+- [`requirements/JSD-004/`](./requirements/JSD-004/)（2026-12-19，入口选择页与调试面板 UI 重设计：Material 3 对齐 · 功能等价）
+  - `PRD.md` / `JSD-004-需求分析.md` — Phase1 输入（含后端资料准入清单与豁免记录）
+  - `开发方案.md` — **定稿**（Phase2 准入门禁、等价重构基线表 14 行 + 允许变化清单、TASK-V01~V05、排期、风险、评审记录）；`REASONING.md` / `进度.json`
+  - `JSD-004-编码完成报告.md` / `JSD-004-冒烟执行报告.md` / `JSD-004-提测影响范围.md` — Phase3（回归 JSD-003 AC-1~26 + 本期 AC-1~19；真机 Redmi K30 + 模拟器 API 36 + Small_Phone，`assets/`）
+  - `JSD-004-CodeReview过程.md` / `JSD-004-模块置信度清单.md` — Phase4（critical 0；置信度高 7 / 低 0）
+  - `JSD-004-研发报告.md` / `JSD-004-人工干预汇总.md` / `JSD-004-知识资产候选清单.md` — Phase5（集成验收：有条件通过；`runtime-smoke: none`，Phase6 不适用）
 - [`requirements/JSD-003/`](./requirements/JSD-003/)（2026-12-19，容器页调试区弹层化 + pushWindow 导航栏）
   - `PRD.md` / `JSD-003-需求分析.md` — Phase1 输入（含后端资料准入清单与豁免记录）
   - `开发方案.md` — **定稿**（Phase2 准入门禁、TASK-U01~U07、等价基线表、排期、风险、评审记录）

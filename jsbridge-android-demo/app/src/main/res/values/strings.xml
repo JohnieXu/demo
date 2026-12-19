@@ -1,25 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">JSBridge Demo</string>
-    <string name="home_title">JSBridge Demo（JSD-003）</string>
-    <string name="home_subtitle">两套入口共用同一容器与 12 项桥能力（v2 四项 + v1 八项扩展）</string>
-    <string name="home_entry_self_test">① JSBridge 能力自测（12 项）</string>
-    <string name="home_entry_telecom_h5">② 电信 H5 联调入口</string>
-    <string name="home_telecom_guide">联调步骤：C 端登录 → 点「疗休养（中旅）」的「去办理」→ 自动跳转我方 entry（线上测试环境）。\n账号密码不入库，见 h5 仓 docs/requirements/1004666/local/联调入口.md。\n支付全路径依赖 h5 仓落地 v2 pushWindow 适配（本期仅验证桥与窗口语义）。</string>
+
+    <!-- JSD-004 入口选择页（主次卡片）：标题不再带需求号 -->
+    <string name="home_eyebrow">电信 APP · 宿主联调工具</string>
+    <string name="home_title">JSBridge Demo</string>
+    <string name="home_subtitle">两套入口共用同一容器与 12 项桥能力（v2 四项 + v1 八项）</string>
+    <string name="home_entry_self_test">JSBridge 能力自测</string>
+    <string name="home_entry_self_test_desc">内置自测页，逐项验证 12 项桥能力与窗口语义</string>
+    <string name="home_chip_self_internal">内置页</string>
+    <string name="home_chip_self_noaccount">无需账号</string>
+    <string name="home_chip_self_cases">自动 01–12 · 手动 13–22</string>
+    <string name="home_entry_telecom_h5">电信 H5 联调</string>
+    <string name="home_entry_telecom_desc">C 端登录 → 去办理 → 我方 entry 真实链路</string>
+    <string name="home_chip_telecom_env">线上测试环境</string>
+    <string name="home_chip_telecom_account">需 C 端账号</string>
+    <!-- 联调说明卡：文案口径沿用 JSD-002（原 home_telecom_guide），仅拆分结构 -->
+    <string name="guide_title">联调说明</string>
+    <string name="guide_summary">3 步 · 账号密码不入库</string>
+    <string name="guide_step_1">1. C 端登录（账号密码人工输入，不入库）</string>
+    <string name="guide_step_2">2. 点「疗休养（中旅）」的「去办理」</string>
+    <string name="guide_step_3">3. 自动跳转我方 entry（线上测试环境）</string>
+    <string name="guide_note_1">账号密码见 h5 仓 docs/requirements/1004666/local/联调入口.md</string>
+    <string name="guide_note_2">支付全路径依赖 h5 仓落地 v2 pushWindow 适配（本期仅验证桥与窗口语义）</string>
+    <string name="home_footer">debug 构建 · 仅用于联调，非生产</string>
+
+    <!-- 调试面板 / FAB（JSD-003 建立；JSD-004 按「分区卡片」调整：头部 + 地址 / 定位 / 窗口 / 日志四卡，FAB 胶囊 + 数字未读） -->
     <string name="url_hint">输入白名单域名地址</string>
     <string name="default_url">file:///android_asset/test.html</string>
     <string name="action_load">加载</string>
-    <string name="action_entry">返回入口选择页</string>
+    <string name="action_entry">返回入口</string>
     <string name="action_reload">重载默认页</string>
-    <string name="action_request_permission">授予定位</string>
+    <string name="action_request_permission">授予定位权限</string>
     <string name="label_location_tier">定位档位</string>
     <string name="status_init">就绪</string>
-    <!-- JSD-003 调试面板 / FAB -->
     <string name="fab_debug_desc">打开调试面板</string>
+    <string name="fab_debug_label">调试</string>
+    <string name="fab_badge_desc">%1$d 条未读日志</string>
     <string name="panel_title">调试面板</string>
+    <string name="panel_subtitle_fmt">%1$s · %2$s</string>
+    <string name="panel_window_root">根窗口</string>
+    <string name="panel_window_n">窗口 %1$d</string>
     <string name="panel_section_address">地址</string>
+    <string name="panel_section_log">日志</string>
+    <string name="hint_tier">仅 system 档需要定位权限；切换即生效</string>
+    <string name="hint_nav_bar">仅影响之后新开的窗口；根窗口永不显示</string>
     <string name="log_empty">（暂无日志）</string>
-    <string name="log_title_fmt">日志（%1$d / %2$d 行）</string>
+    <string name="log_count_fmt">%1$d / %2$d</string>
     <string name="copied_fmt">已复制 %1$d 行</string>
     <string name="copy_failed">复制失败</string>
     <string name="action_clear_log">清空日志</string>

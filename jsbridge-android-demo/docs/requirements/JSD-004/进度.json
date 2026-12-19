@@ -1,0 +1,248 @@
+{
+  "requirementId": "JSD-004",
+  "updatedAt": "2026-12-19",
+  "humanOwner": "JohnieXu",
+  "phase1": {
+    "status": "COMPLETED",
+    "closedAt": "2026-12-19",
+    "artifacts": [
+      "docs/requirements/JSD-004/PRD.md",
+      "docs/requirements/JSD-004/JSD-004-需求分析.md"
+    ],
+    "prdGrillRounds": 3,
+    "grillRounds": 0,
+    "grillNote": "PRD 阶段 unsop-grill-me 三轮（设计对齐 / 视觉选型 / 决策闭合）均按推荐；Phase1 以已确认结论重算 COT 五问 frontier，无新增取舍类决策点，A-1~A-9 为显式事实性 / 实现性假设（需求分析 §1）",
+    "subplanOwnerConfirmed": {
+      "S0": "JohnieXu",
+      "confirmedAt": "2026-12-19"
+    },
+    "humanReview": "用户「无误，进入phase2」（2026-12-19）"
+  },
+  "phase2Gate": {
+    "status": "READY",
+    "note": "Phase2 入口复核通过：后端开发方案与 API 文档均以用户确认的豁免原因记为 READY（本需求无后端逻辑与接口改动）；开发模板沿用 JSD-003 exception 口径",
+    "apiDocument": {
+      "status": "READY",
+      "mode": "waiver",
+      "reason": "本需求不新增、不修改任何接口调用；jsbridge 12 方法契约保持 JSD-003 基线不变，且为宿主原生能力契约而非后端 API",
+      "confirmedAt": "2026-12-19"
+    },
+    "backendDevelopmentPlan": {
+      "status": "READY",
+      "mode": "waiver",
+      "reason": "纯本地 Android 联调 demo 的入口页 / 容器调试面板 UI 壳重构，无后端逻辑与后端接口改动；jsbridge 契约为宿主原生能力契约而非后端 API",
+      "confirmedAt": "2026-12-19"
+    },
+    "developmentTemplate": {
+      "status": "READY",
+      "mode": "exception",
+      "note": "unsop-core 0.2.1 缓存含 templates/ARCHITECTURE.md、domain-README.md 与 scripts/unsop-validate-phase2-plan.mjs，无开发方案模板与 native overlay 模板；沿用 JSD-003 先例：按 core 骨架 + JSD-003 开发方案结构编制，脚本自检替代"
+    }
+  },
+  "subplans": [
+    {
+      "subplanId": "S0",
+      "name": "入口选择页与调试面板 UI 重设计（单方案，无拆分）",
+      "repo": "jsbridge-android-demo",
+      "repoRemote": "git@github.com:JohnieXu/demo.git（子目录 jsbridge-android-demo/，分支 next）",
+      "owner": "JohnieXu",
+      "status": "Phase5 收口完成（通过）；已提交推送 next；待人工：§5 AI 代码清单勾选、联调首日 C 端真实链路复核",
+      "plan": "开发方案.md"
+    }
+  ],
+  "phase2": {
+    "status": "COMPLETED",
+    "updatedAt": "2026-12-19",
+    "artifacts": [
+      "docs/requirements/JSD-004/开发方案.md",
+      "docs/requirements/JSD-004/REASONING.md",
+      "docs/requirements/JSD-004/进度.json"
+    ],
+    "grillRounds": 1,
+    "decisions": "D-01 档位控件沿用 Spinner + M3 item 样式；D-02 图标手写 24dp vector（TBD-1 / TBD-2，用户按推荐确认 2026-12-19）；D-03~D-11 为方案内选型 / 细化（见 REASONING.md §2）",
+    "review": "人工方案评审通过（JohnieXu，2026-12-19「方案通过」）；Phase3 / 4 / 5 均经用户显式授权（do phase3 / do phase4 / do phase5）",
+    "selfCheck": "PASS（2026-12-19）：unsop-validate-phase2-plan.mjs 17 项全部通过，错误 0 / 提示 0（含 --progress；首轮补 §11.1 验收标准映射后复检）"
+  },
+  "schedule": {
+    "mode": "单负责人顺排",
+    "criticalPath": ["TASK-V01", "TASK-V02", "TASK-V03", "TASK-V04", "TASK-V05"],
+    "totalWorkdays": 5,
+    "externalWaits": [
+      "真机 USB 调试授权（TASK-V05）",
+      "C 端联调账号人工输入（TASK-V05，不入库）"
+    ]
+  },
+  "tasks": [
+    {
+      "taskId": "TASK-V01",
+      "name": "主题与资源基座：状态栏 + 矢量图标 + 数字徽标背景",
+      "subplanId": "S0",
+      "layer": "app（主题 / 资源）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 0.5,
+      "aiWork": "themes.xml 加 statusBarColor=colorSurface + windowLightStatusBar；新建 10 个 24dp vector 图标；bg_badge_count.xml；构建验证；模拟器两页状态栏截图",
+      "humanWork": "确认深色状态栏图标在两页可读；确认 build.gradle.kts 零改动",
+      "dependencies": [],
+      "acceptance": "AC-14（状态栏部分）；AC-16（构建部分）",
+      "evidence": "assets/device/jsd004-v01-home-statusbar.png（真机状态栏 surface + 深色图标）；assembleDebug ✅；build.gradle.kts 零 diff；10 个 vector + bg_badge_count 新增",
+      "status": "已完成（真机截图）"
+    },
+    {
+      "taskId": "TASK-V02",
+      "name": "入口选择页「主次卡片」",
+      "subplanId": "S0",
+      "layer": "app（入口页 UI）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 1,
+      "aiWork": "activity_home.xml 重写（页眉 / 标题 / 副标题 / 主卡 / 次卡 / 可折叠说明卡 / 页脚）；strings.xml 入口页文案拆分；HomeActivity.kt 卡片点击与折叠；模拟器两态截图",
+      "humanWork": "对照设计稿「主次卡片」走查层级与文案；确认说明文案口径未变",
+      "dependencies": ["TASK-V01"],
+      "acceptance": "AC-1 / AC-2 / AC-3；AC-19（入口页部分）",
+      "evidence": "assets/device/jsd004-v02-home-collapsed.png、jsd004-v02-home-guide-expanded.png、jsd004-v02-entry1-selftest.png、jsd004-v02-entry2-telecom.png；dumpsys 返回键 → HomeActivity；F-2 标签两行修正",
+      "status": "已完成（真机走查）"
+    },
+    {
+      "taskId": "TASK-V03",
+      "name": "FAB 胶囊 + 调试面板「分区卡片」",
+      "subplanId": "S0",
+      "layer": "app（容器页 UI 编排）+ ui（纯函数）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 1.5,
+      "aiWork": "activity_main.xml FAB 改 MaterialButton 胶囊 + TextView 数字徽标（去 alpha）；dialog_debug_panel.xml 重写（头部 + 四卡）；item_tier* / bg_spinner_field / bg_log；MainActivity.kt 重绑 + panelSubtitle + 计数；新建 ui/UrlDisplay.kt + UrlDisplayTest；strings.xml 面板文案；删除 bg_badge.xml；模拟器多态截图",
+      "humanWork": "真机走查面板四卡 / FAB 手感与数字徽标 / 键盘顶起体验；对照设计稿「分区卡片」",
+      "dependencies": ["TASK-V01", "TASK-V02"],
+      "acceptance": "AC-4~AC-13、AC-15；AC-19（容器页 / 面板部分）；UrlDisplayTest 全绿",
+      "evidence": "assets/device/jsd004-v03-*.png（面板开 / 拦截 / 档位 / 总闸 / 清空 / 复制 Toast / 键盘 / 拖动贴边 / 副标题窗口 N）；UrlDisplayTest 5/5；F-1 格式串崩溃修正；F-3 fullScroll→scrollTo",
+      "status": "已完成（真机 + Small_Phone）"
+    },
+    {
+      "taskId": "TASK-V04",
+      "name": "文档同步",
+      "subplanId": "S0",
+      "layer": "docs",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 0.5,
+      "aiWork": "ARCHITECTURE.md / AGENTS.md / docs/domains/宿主容器与安全/README.md / docs/README.md / JSD-002-联调清单.md 五处改写与交叉核对",
+      "humanWork": "核对 AGENTS / ARCHITECTURE 措辞",
+      "dependencies": ["TASK-V02", "TASK-V03"],
+      "acceptance": "AC-18：五处文档与代码一致",
+      "evidence": "ARCHITECTURE.md / AGENTS.md / docs/domains/宿主容器与安全/README.md / docs/README.md / JSD-002-联调清单.md 五处改写；rg 复核无旧措辞残留；F-4 脚本误操作已还原",
+      "status": "已完成"
+    },
+    {
+      "taskId": "TASK-V05",
+      "name": "回归与真机取证",
+      "subplanId": "S0",
+      "layer": "assets / 测试 / 证据",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 1.5,
+      "aiWork": "单测 + 构建全量；模拟器（Medium_Phone_API_36.1 + Small_Phone）冒烟；真机 adb + CDP（JSD-003 AC-1~26：导航栏四档 / setTitle / wm size 测量 / logcat）；本期 AC-1~19 走查用例；JSD-004-冒烟执行报告.md；回写 JSD-002 联调清单；回填开发方案 §6 基线表",
+      "humanWork": "真机连接与 USB 授权；C 端联调账号输入（不入库）；联调清单 ①~④ 人工确认；UI 走查签字（AC-19）",
+      "dependencies": ["TASK-V01", "TASK-V02", "TASK-V03", "TASK-V04"],
+      "acceptance": "AC-14（测量）、AC-16 / AC-17；JSD-003 AC-1~26 全部通过或按口径记录",
+      "evidence": "JSD-004-冒烟执行报告.md（JSD-003 AC 26/26 + 本期 AC 19/19）；assets/emulator-*（API 36 + dump）；assets/smallphone-*（360dp）；assets/device/jsd004-v05-*（导航栏四档 / 总闸 / 自动用例 / 手动项 / 联调清单）；单测 51/51",
+      "status": "已完成（真机 + 模拟器）"
+    }
+  ],
+  "phase3": {
+    "status": "COMPLETED",
+    "mode": "小需求：按 TASK 复述→编码→自测，V01~V05 连续执行，一次合并 checkpoint（用户「do phase3」授权）",
+    "confidenceThreshold": 0.8,
+    "basis": "demo 工具，无资金 / 合规 / 隐私敏感面；UI 壳重构，核心验证项零改动（基线表 14 行已回填）；阈值沿用 JSD-003 不上调",
+    "artifactsList": ["docs/requirements/JSD-004/JSD-004-编码完成报告.md","docs/requirements/JSD-004/JSD-004-提测影响范围.md","docs/requirements/JSD-004/JSD-004-冒烟执行报告.md","docs/requirements/JSD-004/assets/*"],
+    "minimalDecisions": [
+      "V02：主卡三标签单行在 393dp 超宽 → 按设计稿拆两行；Chip 用 android:checkable（无 app:checkable）；MaterialCardView 用内置涟漪（去掉手动 foreground）",
+      "V03：Spinner 自定义背景丢系统箭头 → 装饰性 ImageView 补箭头（不拦截触摸）；档位文案沿用 LocationTier.label（等价不改）；徽标溢出用 clipChildren=false；TextInputLayout 保留浮动提示",
+      "V03（缺陷修正 F-1）：strings.xml 批量替换被 shell 引号吃掉 $d → 开面板崩溃，修正格式串",
+      "V05（缺陷修正 F-3）：Small_Phone 面板头部被顶出窗口，根因为日志区 ScrollView.fullScroll 取焦点触发外层 NestedScrollView.scrollToChild → 改为不取焦点的 scrollTo；maxHeight / 全局布局监听两次尝试实测无效已移除",
+      "V05：拨号盘截图含个人通话记录 → 不入证据，改用 dumpsys 结论",
+      "V04：PowerShell 脚本两次误操作（.NET CWD 不随 Set-Location；数组逗号优先级）→ h5 仓还原 + 两份文档 git checkout 后重做"
+    ],
+    "selfTestRounds": "V03 轮 1 开面板崩溃（F-1）→ 修正 1 轮；V02 轮 1 标签裁切（F-2）→ 修正 1 轮；V05 Small_Phone 轮 1~3 头部不可见 → 第 3 轮定位根因修正（F-3）复测通过；其余 TASK 首轮通过"
+  },
+  "realDeviceSmoke": {
+    "status": "COMPLETED",
+    "device": "Redmi K30 (phoenix) / Android 12 (SDK 31) / MIUI / 1080x2400@440 + 模拟器 Medium_Phone_API_36.1（API 36）+ Small_Phone（API 36，720x1280@320）",
+    "result": "JSD-003 AC-1~AC-26 26/26；JSD-004 AC-1~AC-19 19/19（AC-19 四项走查差异待人工确认）；自测页 12/12；手动 13~18；联调清单 ①~④；FATAL 0",
+    "measurement": "真机 CDP innerHeight 838×2.75=2305 + 状态栏 95 = 2400；模拟器 dump WebView [0,63][1080,2337] + CDP 866×2.625=2273；详见 JSD-004-冒烟执行报告.md §4"
+  },
+  "phase4": {
+    "status": "COMPLETED",
+    "threshold": 0.8,
+    "standard": "AGENTS.md 全局规范段 §4–§6（L1）+ 本仓契约关键约定 / 安全基线 + 等价重构门禁 §6；无 docs/review-standard.md、无 review MCP、无 native overlay → 逐条手工自查（knowledge adapter: local）",
+    "artifacts": ["docs/requirements/JSD-004/JSD-004-CodeReview过程.md","docs/requirements/JSD-004/JSD-004-模块置信度清单.md"],
+    "findings": "R-01 死代码 panelScroll / R-02 Spinner 无 contentDescription / R-03 layer-list 多余嵌套 / R-04 focusableInTouchMode 缺注释，均 info 且已修复复测；R-05 Chip 描边 / R-06 硬编码 chip 色为观察项待人工；critical 0 / warning 0",
+    "recheck": "assembleDebug ✅；testDebugUnitTest 51/51 ✅；真机开面板 / 切档位 / 返回键复测 ✅（assets/device/phase4-01-panel-after-review.png，FATAL 0）",
+    "confidence": { "high": 7, "low": 0, "lowest": "MainActivity.kt 0.85" },
+    "pendingHuman": "全局规范 §5 AI 代码人工确认清单 5 项；AC-19 四项走查差异确认"
+  },
+  "phase5": {
+    "status": "COMPLETED",
+    "conclusion": "通过（核心链路真机 + 模拟器 + Small_Phone 真实通过：JSD-003 AC 26/26、本期 AC 19/19；AC-19 四项设计稿差异已人工接受 2026-12-19；外部跟进：C 端真实链路联调首日复核（沿用 e5f587e 口径）、授权弹窗形态沿用 JSD-003 证据）",
+    "phase6": "不适用（Stack Overlay.runtime-smoke: none）；仓库质量门③冒烟已在 Phase3 完成，本阶段为 SOP 终点",
+    "changeClosure": "M-1~M-5 / R-01~R-04 / D-08 均为模块内部或既定细化；无共享契约 / 跨 TASK / 跨项目变化；无阻塞 TASK（研发报告 §二）",
+    "metrics": {
+      "trackedFiles": "15（+895 / −207，含文档）",
+      "appFiles": "新增 23（2 Kotlin + 10 vector + 7 shape + 3 布局 + 1 colors）+ 测试 1；修改 7；删除 1",
+      "coreDiff": "bridge/* / window/* / location/* / log/StatusLog.kt / assets/* / build.gradle.kts = 0",
+      "unitTests": "51/51（新增 UrlDisplayTest 5/5）",
+      "acceptance": "JSD-003 AC-1~AC-26 26/26；JSD-004 AC-1~AC-19 19/19（AC-19 差异待人工）",
+      "devices": "Redmi K30 + Medium_Phone_API_36.1 + Small_Phone（360dp）；截图 45（真机 38 / 模拟器 7）",
+      "aiCodePercent": 100,
+      "humanDecisionRounds": "5 轮 11 题（全部按推荐）+ 阶段授权 5 次；编码 / 评审阶段人工裁决 0",
+      "confidence": "高 7 / 低 0（阈值 0.8）",
+      "apk": "8.13MB（零新增依赖）"
+    },
+    "artifacts": [
+      "docs/requirements/JSD-004/JSD-004-研发报告.md",
+      "docs/requirements/JSD-004/JSD-004-人工干预汇总.md",
+      "docs/requirements/JSD-004/JSD-004-知识资产候选清单.md",
+      "docs/requirements/JSD-004/JSD-004-提测影响范围.md（§八 集成验收结论）",
+      "docs/HANDOFF.md §〇",
+      "docs/README.md"
+    ],
+    "delivery": "已提交推送至 next（2026-12-19，用户授权「按你的建议执行」；范围仅 jsbridge-android-demo/，Conventional Commits scope jsbridge；未混入仓内 lynx-demo 等既有改动）"
+  },
+  "humanInterventions": [
+    {
+      "at": "2026-12-19",
+      "round": "PRD grill 第 1~3 轮",
+      "summary": "设计对齐 3 题 / 视觉选型 3 题 / 决策闭合 3 题 → 均按推荐；PRD D1~D13（见 PRD 评审确认）"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "PRD v1 评审 / Phase1",
+      "summary": "「PRD通过」→ Phase1 需求分析产出 →「无误，进入phase2」"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase2 grill 第 1 轮",
+      "summary": "2 题（TBD-1 档位控件沿用 Spinner / TBD-2 图标手写 vector）按推荐 → D-01 / D-02；frontier 清空"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase2 人工方案评审",
+      "summary": "用户「方案通过」→ 开发方案定稿；分层验证：文档结构 PASS / 内容复核 PASS / 接口联调不适用（豁免）/ 视觉与运行端待 Phase3"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase3",
+      "summary": "用户「do phase3」连续执行 V01~V05；6 项模块内最小决策（进度 phase3.minimalDecisions）；无决策 checkpoint；待人工：AC-19 走查差异 4 项确认"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase4",
+      "summary": "用户「do phase4」；4 项 info 自修自测（R-01~R-04），无需人工裁决；置信度高 7 / 低 0（阈值 0.8）；§5 清单与 AC-19 差异待人工"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase5",
+      "summary": "用户「do phase5」→ 集成验收「有条件通过」；用户「按你的建议执行」→ AC-19 四项差异接受 / K-1~K-4 确认 / 提交推送授权；结论转「通过」"
+    }
+  ]
+}

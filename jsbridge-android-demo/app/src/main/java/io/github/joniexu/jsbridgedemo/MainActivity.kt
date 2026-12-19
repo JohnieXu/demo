@@ -24,7 +24,6 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.materialswitch.MaterialSwitch
 import io.github.joniexu.jsbridgedemo.bridge.BridgeConfig
 import io.github.joniexu.jsbridgedemo.location.AmapLocationProvider
@@ -33,11 +32,12 @@ import io.github.joniexu.jsbridgedemo.location.LocationTier
 import io.github.joniexu.jsbridgedemo.location.MockLocationProvider
 import io.github.joniexu.jsbridgedemo.location.SystemLocationProvider
 import io.github.joniexu.jsbridgedemo.log.StatusLog
+import io.github.joniexu.jsbridgedemo.ui.UrlDisplay
 import io.github.joniexu.jsbridgedemo.window.WindowStack
 import kotlin.math.abs
 
 /**
- * WebView 容器（JSD-003 开发方案 §3.3 / §3.4 / §3.5 / §3.7）：WebView 占满 + FAB + BottomSheet 调试面板。
+ * WebView 容器（JSD-003 开发方案 §3.3 / §3.4 / §3.5 / §3.7；JSD-004 开发方案 §3.4 / §3.5）：WebView 占满 + 胶囊 FAB「调试」（数字未读）+ BottomSheet 调试面板（头部 + 地址 / 定位 / 窗口 / 日志四卡）。
  *
  * 职责边界：
  * - 按 EXTRA_ENTRY 决定根窗口默认 URL（自测页 / C 端联调登录页）；
@@ -50,11 +50,12 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var container: FrameLayout
     private lateinit var fabWrap: View
-    private lateinit var fabBadge: View
+    private lateinit var fabBadge: TextView
     private lateinit var dialog: BottomSheetDialog
     private lateinit var urlInput: EditText
     private lateinit var locationSpinner: Spinner
-    private lateinit var logTitle: TextView
+    private lateinit var logCount: TextView
+    private lateinit var panelSubtitle: TextView
     private lateinit var logText: TextView
     private lateinit var logScroll: ScrollView
     private lateinit var swNavBar: MaterialSwitch
@@ -115,7 +116,8 @@ class MainActivity : AppCompatActivity() {
         val panel = layoutInflater.inflate(R.layout.dialog_debug_panel, null)
         urlInput = panel.findViewById(R.id.urlInput)
         locationSpinner = panel.findViewById(R.id.locationTier)
-        logTitle = panel.findViewById(R.id.logTitle)
+        logCount = panel.findViewById(R.id.logCount)
+        panelSubtitle = panel.findViewById(R.id.panelSubtitle)
         logText = panel.findViewById(R.id.logText)
         logScroll = panel.findViewById(R.id.logScroll)
         swNavBar = panel.findViewById(R.id.swNavBar)
@@ -131,6 +133,7 @@ class MainActivity : AppCompatActivity() {
             urlInput.setText(defaultUrl)
             dialog.dismiss()
             stack.reset(defaultUrl)
+            panelSubtitle.text = panelSubtitleFor(defaultUrl)
         }
         panel.findViewById<Button>(R.id.btnEntry).setOnClickListener {
             dialog.dismiss()
@@ -157,7 +160,9 @@ class MainActivity : AppCompatActivity() {
 
     /** 打开面板：URL 预填当前顶层窗口地址；同步档位与总闸；刷新日志；未读清零。 */
     private fun openPanel() {
-        urlInput.setText(stack.top?.webView?.url?.takeIf { it.isNotBlank() } ?: defaultUrl)
+        val topUrl = stack.top?.webView?.url?.takeIf { it.isNotBlank() } ?: defaultUrl
+        urlInput.setText(topUrl)
+        panelSubtitle.text = panelSubtitleFor(topUrl)
         // 同步控件状态时临时摘掉 listener：避免 setSelection / setChecked 触发「切换档位」（会重建 provider、注销进行中的定位监听）与总闸日志
         val tierListener = locationSpinner.onItemSelectedListener
         locationSpinner.onItemSelectedListener = null
@@ -175,14 +180,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderLog() {
         val lines = statusLog.snapshot()
-        logTitle.text = getString(R.string.log_title_fmt, lines.size, StatusLog.DEFAULT_CAPACITY)
+        logCount.text = getString(R.string.log_count_fmt, lines.size, StatusLog.DEFAULT_CAPACITY)
         logText.text = if (lines.isEmpty()) getString(R.string.log_empty) else lines.joinToString("\n")
-        logScroll.post { logScroll.fullScroll(View.FOCUS_DOWN) }
+        // 用 scrollTo 而非 fullScroll：fullScroll 会把焦点交给可选中的日志文本，触发外层 NestedScrollView.scrollToChild，
+        // 小屏（面板超屏）上会把面板顶部顶出窗口（JSD-004 AC-15 实测）；滚到底的行为不变
+        logScroll.post { logScroll.scrollTo(0, logScroll.getChildAt(0)?.bottom ?: 0) }
     }
 
+    /** FAB 数字未读：面板关闭且 unreadCount > 0 时显示数字胶囊（JSD-004，形态由 JSD-003 红点改为数字）。 */
     private fun renderBadge() {
-        val unread = statusLog.unreadCount > 0 && !dialog.isShowing
-        fabBadge.visibility = if (unread) View.VISIBLE else View.GONE
+        val count = statusLog.unreadCount
+        val show = count > 0 && !dialog.isShowing
+        fabBadge.text = count.toString()
+        fabBadge.contentDescription = getString(R.string.fab_badge_desc, count)
+        fabBadge.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private fun copyLog() {
@@ -202,7 +213,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupLocationTier() {
         val tiers = LocationTier.values()
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, tiers.map { it.label })
+        // JSD-004：item 布局换成 M3 风格（D-01 沿用 Spinner 与异步守卫，行为不变）
+        val adapter = ArrayAdapter(this, R.layout.item_tier, tiers.map { it.label }).also {
+            it.setDropDownViewResource(R.layout.item_tier_dropdown)
+        }
         locationSpinner.adapter = adapter
         locationSpinner.setSelection(tiers.indexOf(locationProvider.tier))
         locationSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -225,7 +239,7 @@ class MainActivity : AppCompatActivity() {
 
     /** FAB：按下 / 移动拖动容器（限制在父布局内），位移小于 touchSlop 视为点击；松手吸附左右边。 */
     private fun setupFab() {
-        val fab = findViewById<FloatingActionButton>(R.id.fabDebug)
+        val fab = findViewById<View>(R.id.fabDebug)
         val slop = ViewConfiguration.get(this).scaledTouchSlop
         var downRawX = 0f
         var downRawY = 0f
@@ -305,6 +319,18 @@ class MainActivity : AppCompatActivity() {
         }
         dialog.dismiss()
         stack.reset(url)
+        panelSubtitle.text = panelSubtitleFor(url)
+    }
+
+    /** 面板副标题：按栈深显示「根窗口」/「窗口 N」+ 当前 URL 简写（开发方案 D-08：多窗口时顶层并非根窗口）。 */
+    private fun panelSubtitleFor(url: String?): String {
+        val prefix = if (!::stack.isInitialized || stack.size <= 1) {
+            getString(R.string.panel_window_root)
+        } else {
+            getString(R.string.panel_window_n, stack.size)
+        }
+        val shown = UrlDisplay.short(url ?: defaultUrl).ifEmpty { defaultUrl }
+        return getString(R.string.panel_subtitle_fmt, prefix, shown)
     }
 
     private fun requestLocationPermission() {

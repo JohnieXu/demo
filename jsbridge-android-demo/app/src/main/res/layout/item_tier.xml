@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JSD-004：定位档位 Spinner 选中项（M3 风格，替代 android.R.layout.simple_spinner_dropdown_item） -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:gravity="center_vertical"
+    android:minHeight="40dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
+    android:singleLine="true"
+    android:textAppearance="?attr/textAppearanceBodyMedium"
+    android:textColor="?attr/colorOnSurface" />

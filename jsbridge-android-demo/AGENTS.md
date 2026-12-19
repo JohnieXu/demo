@@ -144,7 +144,7 @@ docs/
   - 构建：**AGP 8.13.1** + **Gradle 8.13**（wrapper，`gradle/wrapper/`）
   - JDK：**17**（Temurin 17.0.17），`compileOptions`/`kotlinOptions` 均 target 11
   - SDK：`compileSdk 36` / `minSdk 24` / `targetSdk 36`
-  - 三方依赖：**UI 层 AndroidX Material 1.14.0**（JSD-003：BottomSheet / Toolbar / FAB / Switch；传递 appcompat 1.7.0 / core 1.16.0）；**桥能力层无三方依赖**（WebView / LocationManager / ClipboardManager / Intent 均为 framework API，定位走系统 `LocationManager` + 自实现 WGS84→GCJ02 转换）；高德 SDK 未接入
+  - 三方依赖：**UI 层 AndroidX Material 1.14.0**（JSD-003：BottomSheet / Toolbar 导航栏 / Switch；JSD-004：MaterialCardView / Chip / MaterialButton 胶囊 FAB / TextInputLayout / IconButton；传递 appcompat 1.7.0 / core 1.16.0）；**桥能力层无三方依赖**（WebView / LocationManager / ClipboardManager / Intent 均为 framework API，定位走系统 `LocationManager` + 自实现 WGS84→GCJ02 转换）；高德 SDK 未接入
 - 运行环境：
   - Android SDK：`D:\Programs\Android\SDK`（写入 `local.properties`，**不入库**）
   - `GRADLE_USER_HOME`：`G:\gradle`（**命令行构建必须显式设置**，否则会退化到 `C:\Users\<user>\.gradle` 重新下载 Gradle 发行版）
@@ -172,9 +172,10 @@ docs/
   ```
   jsbridge-android-demo/
     app/src/main/java/io/github/joniexu/jsbridgedemo/
-      HomeActivity.kt           # LAUNCHER：入口选择（① 能力自测 / ② 电信 H5 联调）
-      MainActivity.kt           # WebView 容器：全屏窗口栈宿主 + FAB + BottomSheet 调试面板（地址 / 定位 / 系统 / 日志）；返回键；onDestroy 释放
+      HomeActivity.kt           # LAUNCHER：入口选择「主次卡片」（① 能力自测 / ② 电信 H5 联调）+ 可折叠联调说明卡（JSD-004）
+      MainActivity.kt           # WebView 容器：全屏窗口栈宿主 + 胶囊 FAB「调试」（数字未读）+ BottomSheet 调试面板（头部「返回入口」+ 地址 / 定位 / 窗口 / 日志四卡；JSD-004）；返回键；onDestroy 释放
       log/StatusLog.kt          # 调试日志：环形 200 行 + 时间戳 + 未读计数 + 同步 logcat（JSD-003）
+      ui/UrlDisplay.kt          # 面板副标题 URL 简写（纯 Kotlin + JVM 单测，JSD-004）
       bridge/
         BridgeConfig.kt         # 契约常量：12 方法集、默认唤端前缀、白名单、DEBUG 虚拟主机
         BridgeParams.kt         # 入参解析（纯 Kotlin + org.json，JVM 单测）

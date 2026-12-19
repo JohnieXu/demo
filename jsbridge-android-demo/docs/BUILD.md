@@ -73,6 +73,7 @@ $env:GRADLE_USER_HOME = "G:\gradle"
 Start-Process "D:\Programs\Android\SDK\emulator\emulator.exe" -ArgumentList "-avd","Medium_Phone_API_36.1","-no-snapshot-save" -WindowStyle Minimized
 # 注意（JSD-003 实测）：由一次性命令派生的 emulator.exe 会随该命令结束被回收——AI 会话中请在长驻会话里直接运行
 #   emulator.exe（-no-snapshot-load 冷启约 30s），adb 操作另开会话；真机 + 模拟器同时在线时所有 adb 命令带 -s <serial>
+# AI 会话脚本注意（JSD-004 实测）：PowerShell 里 [System.IO.File]::ReadAllText / WriteAllText 不跟随 Set-Location（相对路径按进程 CWD 解析，会误写到别的仓库）→ 一律用绝对路径或先设 [Environment]::CurrentDirectory；数组字面量里逗号优先级高于 +，拼接式替换改用 here-string 单对替换；$pid 是只读自动变量，取应用 pid 用别的变量名
 
 # 设备安装与启动
 adb devices -l

@@ -26,9 +26,10 @@ JSD-002 起提供**两套入口**（共用同一容器与 12 项桥能力）：�
 
 ```
 app/src/main/java/io/github/joniexu/jsbridgedemo/
-  HomeActivity.kt          # LAUNCHER：入口选择（① 自测 / ② 联调）+ 说明卡（凭据不入库）
-  MainActivity.kt          # 容器：全屏窗口栈宿主 + FAB + BottomSheet 调试面板（地址 / 定位 / 系统 / 日志）；返回键；onDestroy 释放
+  HomeActivity.kt          # LAUNCHER：入口选择「主次卡片」（① 自测 / ② 联调，各带描述与标签）+ 可折叠联调说明卡（凭据不入库；JSD-004）
+  MainActivity.kt          # 容器：全屏窗口栈宿主 + 胶囊 FAB「调试」（数字未读）+ BottomSheet 调试面板（头部「返回入口」+ 地址 / 定位 / 窗口 / 日志四卡；JSD-004）；返回键；onDestroy 释放
   log/StatusLog.kt         # 调试日志：环形 200 行 + 时间戳 + 未读 + 同步 logcat（JSD-003）
+  ui/UrlDisplay.kt         # 面板副标题 URL 简写：去协议 / asset 前缀缩写 / 去尾斜杠（纯 Kotlin，JVM 单测；JSD-004）
   bridge/
     BridgeConfig.kt        # 契约常量：12 方法集、默认唤端前缀、白名单、DEBUG 虚拟主机、入口 URL
     BridgeParams.kt        # 入参解析（纯 Kotlin + org.json）：pushWindow / number / string / map / share
@@ -55,7 +56,7 @@ docs/                      # 需求档案、架构、业务域、复盘
 
 ```mermaid
 graph TD
-  H[HomeActivity 入口选择] -->|EXTRA_ENTRY| M[MainActivity 容器]
+  H[HomeActivity 入口选择：主次卡片] -->|EXTRA_ENTRY| M[MainActivity 容器：胶囊 FAB + 面板]
   M --> S[WindowStack]
   S --> W1[BridgeWindow 根窗口: WebView + AmapJsBridge + 默认前缀]
   S -->|pushWindow| W2[BridgeWindow 新窗口: 拦截策略按入参]
@@ -127,7 +128,7 @@ $env:GRADLE_USER_HOME = "G:\gradle"; .\gradlew.bat :app:assembleDebug :app:testD
 & "D:\Programs\Android\SDK\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk
 & "D:\Programs\Android\SDK\platform-tools\adb.exe" shell am start -n io.github.joniexu.jsbridgedemo/.HomeActivity
 
-# 冒烟：入口页 → ① 自测页「一键跑全部自动用例」+ 中转页唤端 / popWindow；② 联调入口按《JSD-002-联调清单.md》；调试能力经 FAB → 调试面板（地址 / 定位 / 系统 / 日志）
+# 冒烟：入口页 → ① 自测页「一键跑全部自动用例」+ 中转页唤端 / popWindow；② 联调入口按《JSD-002-联调清单.md》；调试能力经胶囊 FAB「调试」→ 调试面板（头部「返回入口」+ 地址 / 定位 / 窗口 / 日志四卡）
 # WebView 占满测量（JSD-003 AC-1）：MIUI 上 uiautomator dump 对本 app 不可用 → CDP 读 window.innerHeight × devicePixelRatio 对比 adb shell wm size（减状态栏 insets）；模拟器另补 dump
 ```
 
@@ -142,3 +143,4 @@ $env:GRADLE_USER_HOME = "G:\gradle"; .\gradlew.bat :app:assembleDebug :app:testD
 - `@JavascriptInterface` 与 `shouldInterceptRequest` 均在后台线程回调，任何 UI 更新必须切主线程（见 `docs/retro/`）。
 - 非白名单域名在主框架导航阶段拦截并提示，`pushWindow.url` 开窗前校验，XHR 不做拦截。
 - Android 15+（API 35+，targetSdk 36）强制 edge-to-edge：两页根布局 `fitsSystemWindows="true"`，保证 WebView 在状态栏下 → 导航栏上（JSD-003 真机 / 模拟器实测见 `requirements/JSD-003/assets/device/ac1-measurement.md`）。
+- 状态栏（JSD-004）：`AppTheme` 设 `android:statusBarColor="?attr/colorSurface"` + `android:windowLightStatusBar="true"`，两页状态栏与页面 surface 同色、深色图标（JSD-003 的紫色来自 Material3 Light 继承链 `colorPrimaryDark = colorPrimary`）；主色沿用 M3 默认，不自定义 token、零新增依赖。

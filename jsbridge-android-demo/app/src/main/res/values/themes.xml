@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- JSD-003：Material3 日间无 ActionBar（根窗口 / 容器均不展示系统 ActionBar；窗口导航栏由每个 BridgeWindow 自带 MaterialToolbar） -->
-    <style name="AppTheme" parent="Theme.Material3.Light.NoActionBar" />
+    <!-- JSD-004：状态栏与页面 surface 同色 + 深色图标。JSD-003 的紫色来自 Material3 Light 继承链 colorPrimaryDark = ?attr/colorPrimary；
+         Android 15+ edge-to-edge 下 statusBarColor 被系统忽略、状态栏透出根布局 surface（fitsSystemWindows 不变），windowLightStatusBar 仍生效 -->
+    <style name="AppTheme" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>

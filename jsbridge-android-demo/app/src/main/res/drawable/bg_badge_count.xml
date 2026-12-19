@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JSD-004：FAB 数字未读胶囊（替代 JSD-003 的 10dp 圆点 bg_badge） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/colorError" />
+    <corners android:radius="999dp" />
+</shape>

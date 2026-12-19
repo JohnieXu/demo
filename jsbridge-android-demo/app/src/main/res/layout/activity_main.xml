@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- JSD-003：WebView 占满可用区域；常驻调试区全部移入 BottomSheet 面板，入口为可拖动贴边的 FAB。
+<!-- JSD-003：WebView 占满可用区域；调试能力全部在 BottomSheet 面板，入口为可拖动贴边的 FAB。
+     JSD-004：FAB 改为胶囊「调试」（MaterialButton TonalButton.Icon，不透明）+ 数字未读（TextView），拖动 / 贴边仍作用于 fabWrap 容器。
      fitsSystemWindows：Android 15+（API 35+，targetSdk 36）强制 edge-to-edge，需按 insets 留出状态栏 / 导航栏（PRD：不做沉浸式）；旧系统无副作用 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipChildren="false"
     android:fitsSystemWindows="true">
 
     <!-- 窗口栈容器：每个窗口一个 rootView（Toolbar 可选 + WebView），按栈序叠加 -->
@@ -13,31 +15,55 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- FAB 容器：拖动 / 贴边作用于整个容器，徽标随之移动 -->
+    <!-- FAB 容器：拖动 / 贴边作用于整个容器，徽标随之移动；clipChildren=false 让徽标可以压在胶囊右上角外侧 -->
     <FrameLayout
         android:id="@+id/fabWrap"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
-        android:alpha="0.6">
+        android:clipChildren="false">
 
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/fabDebug"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/fab_debug_desc"
-            app:fabSize="mini"
-            app:srcCompat="@drawable/ic_tune_24" />
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="40dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="14dp"
+            android:text="@string/fab_debug_label"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorPrimary"
+            app:backgroundTint="?attr/colorSurfaceContainerHigh"
+            app:cornerRadius="20dp"
+            app:elevation="3dp"
+            app:icon="@drawable/ic_tune_24"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconTint="?attr/colorPrimary" />
 
-        <View
+        <TextView
             android:id="@+id/fabBadge"
-            android:layout_width="10dp"
-            android:layout_height="10dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="top|end"
-            android:layout_margin="6dp"
-            android:background="@drawable/bg_badge"
+            android:layout_marginTop="-6dp"
+            android:layout_marginEnd="-6dp"
+            android:background="@drawable/bg_badge_count"
+            android:contentDescription="@string/fab_badge_desc"
             android:elevation="8dp"
+            android:gravity="center"
+            android:minWidth="18dp"
+            android:minHeight="18dp"
+            android:paddingStart="5dp"
+            android:paddingEnd="5dp"
+            android:textColor="?attr/colorOnError"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
             android:visibility="gone" />
     </FrameLayout>
 </FrameLayout>

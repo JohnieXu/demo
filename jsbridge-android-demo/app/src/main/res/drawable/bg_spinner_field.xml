@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JSD-004：面板定位档位下拉字段（圆角 + 描边） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/colorSurface" />
+    <stroke android:width="1.5dp" android:color="?attr/colorOutlineVariant" />
+    <corners android:radius="10dp" />
+</shape>
