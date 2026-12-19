@@ -1,10 +1,20 @@
 # 交接说明（HANDOFF）
 
-> 写给接手会话：本文是本仓需求的**当前状态入口**（JSD-002 为当前需求，JSD-001 为前序）。
-> JSD-002 读本文 §〇 + `requirements/JSD-002/{PRD,开发方案,JSD-002-编码完成报告}.md`；JSD-001 读 §一~§七 + `requirements/JSD-001/`。
-> 更新时间：2026-12-19 ｜ 最近更新：**JSD-002 Phase5 收口（有条件通过）；Phase4 critical 0，置信度高 15 / 低 0**
+> 写给接手会话：本文是本仓需求的**当前状态入口**（JSD-003 为当前需求，JSD-002 / JSD-001 为前序）。
+> JSD-003 读本文 §〇 + `requirements/JSD-003/{PRD,开发方案,JSD-003-研发报告}.md`；JSD-002 读 §〇b + `requirements/JSD-002/{PRD,开发方案,JSD-002-研发报告}.md`；JSD-001 读 §一~§七 + `requirements/JSD-001/`。
+> 更新时间：2026-12-19 ｜ 最近更新：**JSD-003 Phase5 收口（有条件通过）；Phase4 critical 0，置信度高 10 / 低 0；真机 + 模拟器冒烟完成**
 
-## 〇、JSD-002 现状（2026-12-19，Phase5 收口·已提交推送 next·真机冒烟完成）
+## 〇、JSD-003 现状（2026-12-19，Phase5 收口·有条件通过·**已提交推送 next**）
+
+- **需求**：容器页调试区弹层化（WebView 全屏 + FAB + Material BottomSheet 调试面板）+ `pushWindow` 窗口原生导航栏（中旅同构 `title` / `hideBar=1` / `h5Title=1` 五级规则）；引入 AndroidX Material 1.14.0。
+- **产物**：`requirements/JSD-003/` 下 PRD v2 / 需求分析 / 开发方案 / REASONING / 进度.json / 编码完成报告 / 提测影响范围（含 §八 集成验收）/ 冒烟执行报告 / CodeReview 过程 / 模块置信度清单 / 研发报告 / 人工干预汇总 / 知识资产候选清单 / assets（模拟器 3 + dump；真机 45 + logcat + AC-1 测量记录）。
+- **代码**（仅本仓，37 文件变更 / 新增）：`log/StatusLog.kt`、`window/NavBarPolicy.kt`、`window/{BridgeWindow,WindowStack}.kt`（rootView / 总闸 / 返回键）、`MainActivity.kt` 重写（全屏 + FAB + 面板）、`res/layout/{activity_main,dialog_debug_panel}.xml`、`themes.xml`、3 drawable、`strings.xml`、`assets/test.html`（手动 19~22）、`StatusLogTest` / `NavBarPolicyTest`；桥 12 方法契约 / `BridgeConfig` / `BridgeParams` / `JsResult` / `location/*` / `loader.js` **零改动**（`setTitle` 仅写入目标改为窗口导航栏）。
+- **验证**：单测 **46/46**；`assembleDebug` 无警告（APK 7.7MB）；自动用例 12/12（真机 + 模拟器）；手动 13~22；导航栏四档 / 返回键 / `setTitle` / 总闸；面板 14 项；联调桥层 4/4；**AC-1~AC-26 26/26**；FATAL 0。WebView 占满：真机 2305/2400（状态栏 95）、模拟器容器 [0,63][1080,2337]。
+- **运行时事实 / 沉淀**：① 该 WebView 对 JS 导航 `canGoBack()` 可能 false、`goBack()` no-op → 返回键改用后退列表 + `history.back()`（retro）；② API 35+ 强制 edge-to-edge → 根布局 `fitsSystemWindows`（retro）；③ 导航栏规则入 `AGENTS.md` 契约关键约定 8；④ 面板驱动 / ESC / 模拟器长驻会话入 `BUILD.md`。
+- **待人工**：§5 AI 代码清单 5 项；UI 观感（面板按钮折两行 / FAB 形态）；联调首日 C 端真实链路复核；TBD-2 电信侧 `hideBar` / `h5Title` 口径。已裁决：UI 观感两项本次不改；K-5 / K-6 已沉淀（`domains/宿主容器与安全/窗口导航栏-hideBar-h5Title.md` + `retro/…material容器UI坑合集.md`）；已提交推送 `next`（范围仅 `jsbridge-android-demo/`）。
+- **Phase6**：不适用（`runtime-smoke: none`）。
+
+## 〇b、JSD-002 现状（2026-12-19，Phase5 收口·已提交推送 next·真机冒烟完成）
 
 - **产物**：`requirements/JSD-002/` 下 PRD / 需求分析 / 开发方案 / REASONING / 进度.json / 编码完成报告 / 提测影响范围 / 联调清单 / 不支持能力清单 / assets（模拟器 17 张截图 + logcat）。
 - **代码**（仅本仓改动）：
@@ -35,6 +45,8 @@
 - **仍未完成（已显式登记，非遗漏）**：高德 SDK/key 接入、真机 GPS 境内定点路径（算法正确性已由单测覆盖）、高德侧真实联调、h5 侧 `loadJSBridge` 对齐（h5 仓 TASK-C08）。
 
 ## 二、已定决策（勿重开）
+
+> JSD-003 新增（勿重开）：导航栏五级规则与中旅 ``title`` / ``hideBar`` / ``h5Title`` 口径（PRD D9~D13）；返回键「可后退」用后退列表 + ``history.back()``；API 35+ ``fitsSystemWindows``；Material 1.14.0；日志 200 行 + 时间戳 + logcat 同步。详见 ``requirements/JSD-003/PRD.md`` 决策记录与 ``REASONING.md``。
 
 1. **契约 = 方案 A**：`window.JSBridge.call(name, params, cb)`；回调必达；`JSBridgeKeys` 能力探测；loader.js 只定义 `window.loadJSBridge`，由**页面侧调用**完成挂载。
 2. **方法集 = 5+1**：`getCurrentLocation` / `getSystemInfo` / `makePhoneCall` / `setClipboard` / `setTitle` / `popWindow`；**不做** tradePay / openShare / pushWindow / getAuthData / openMapNavigation / hideKeyboard（清单见 `不支持能力清单.md`）。

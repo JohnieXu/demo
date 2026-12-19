@@ -3,18 +3,23 @@ package io.github.joniexu.jsbridgedemo.window
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.view.Gravity
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.Toast
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.color.MaterialColors
 import io.github.joniexu.jsbridgedemo.BuildConfig
+import io.github.joniexu.jsbridgedemo.R
 import io.github.joniexu.jsbridgedemo.bridge.AmapJsBridge
 import io.github.joniexu.jsbridgedemo.bridge.BridgeConfig
 import io.github.joniexu.jsbridgedemo.location.LocationProvider
@@ -28,7 +33,9 @@ import io.github.joniexu.jsbridgedemo.location.LocationProvider
  *   ① 主框架 → 命中 interceptPrefixes → 取消加载 + 异步唤端（closeWhenLaunch 成功后异步关窗一次）；
  *   ② http/https → 白名单放行 / 拦截；
  *   ③ 其余 scheme → 拦截并记录；
- * - pop 时 removeView + destroy，避免多 WebView 内存累积。
+ * - pop 时 removeView + destroy，避免多 WebView 内存累积；
+ * - JSD-003：根布局 rootView = MaterialToolbar（可选，仅返回键 + 标题）+ WebView；是否建栏由 NavBarPolicy 决定
+ *   （根窗口永不建栏；pushWindow 窗口按 title / hideBar=1 / h5Title=1 五级规则），导航栏返回键与系统返回键同语义。
  */
 class BridgeWindow(
     private val activity: Activity,
@@ -40,12 +47,24 @@ class BridgeWindow(
     val title: String?,
     val headers: Map<String, String>,
     val interceptPrefixes: List<String>,
-    val closeWhenLaunch: Boolean
+    val closeWhenLaunch: Boolean,
+    val isRoot: Boolean = false
 ) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
     val webView: WebView = WebView(activity)
+
+    /** 导航栏决策（JSD-003）：根窗口永不建栏；pushWindow 窗口按 NavBarPolicy 五级规则（PRD 流程 7）。 */
+    val navSpec: NavBarPolicy.NavBarSpec =
+        if (isRoot) NavBarPolicy.NavBarSpec(false, null, false, "根窗口")
+        else NavBarPolicy.resolve(stack.masterNavBarEnabled, title, initialUrl)
+
+    /** 导航栏（有栏窗口才有）；声明在 rootView 之前：rootView 初始化即调用 buildRootView() 赋值本字段（CodeReview F-3）。 */
+    private var toolbar: MaterialToolbar? = null
+
+    /** 窗口根布局：MaterialToolbar（可选）+ WebView；WindowStack 以此为单位 add / remove。 */
+    val rootView: LinearLayout = buildRootView()
 
     /** 回调经本窗口 WebView 的 evaluateJavascript 回传 → 天然回到发起窗口。 */
     val bridge: AmapJsBridge = AmapJsBridge(
@@ -73,11 +92,6 @@ class BridgeWindow(
             allowFileAccess = true
             javaScriptCanOpenWindowsAutomatically = false
         }
-        webView.layoutParams = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            Gravity.TOP
-        )
         webView.addJavascriptInterface(bridge, BridgeConfig.NATIVE_OBJECT)
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -141,6 +155,57 @@ class BridgeWindow(
                 onStatus("已加载：${url.take(80)}")
             }
         }
+    }
+
+    /** 构建根布局：有栏时顶部 MaterialToolbar（仅返回键 + 标题），下方 WebView 占满剩余。 */
+    private fun buildRootView(): LinearLayout = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        )
+        if (navSpec.show) {
+            toolbar = MaterialToolbar(activity).apply {
+                // LinearLayout 默认 addView 为 WRAP_CONTENT：必须显式占满宽度，否则右侧透出下层窗口
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                // 显式不透明主题色背景，避免透出下层 WebView
+                setBackgroundColor(
+                    MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, Color.WHITE)
+                )
+                title = navSpec.title ?: ""
+                setNavigationIcon(R.drawable.ic_arrow_back_24)
+                navigationContentDescription = activity.getString(R.string.nav_back)
+                setNavigationOnClickListener {
+                    // 与系统返回键同一语义（PRD D11）：可后退 → 页面侧 history.back()（经 stack.onBackPressed）；否则关闭当前窗口
+                    if (!stack.onBackPressed()) activity.finish()
+                }
+            }.also { addView(it) }
+            if (navSpec.followPageTitle) {
+                // h5Title=1 模式持续跟随网页标题（含 SPA 路由切换；PRD D8）
+                webView.webChromeClient = object : WebChromeClient() {
+                    override fun onReceivedTitle(view: WebView, title: String?) {
+                        toolbar?.title = title ?: ""
+                    }
+                }
+            }
+        }
+        // JSD-003：WebView 占导航栏以下全部区域（根布局竖向 weight=1）；在 addView 前设置，不依赖 init 顺序
+        webView.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            0,
+            1f
+        )
+        addView(webView)
+    }
+
+    /** 更新本窗口导航栏标题（setTitle 桥）；无栏窗口返回 false（调用方仅记日志，不造栏）。 */
+    fun setNavBarTitle(title: String): Boolean {
+        val bar = toolbar ?: return false
+        bar.title = title
+        return true
     }
 
     /** 首次加载：headers 仅本次附加（契约 §4.3，后续跳转不主动追加）。 */

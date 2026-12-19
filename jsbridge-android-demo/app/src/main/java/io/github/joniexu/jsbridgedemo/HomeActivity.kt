@@ -1,6 +1,6 @@
 package io.github.joniexu.jsbridgedemo
 
-import android.app.Activity
+import androidx.appcompat.app.AppCompatActivity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
@@ -13,7 +13,7 @@ import io.github.joniexu.jsbridgedemo.bridge.BridgeConfig
  * ② 电信 H5 联调：C 端联调登录页 → 「疗休养（中旅）」去办理 → 我方 entry 真实链路。
  *    账号密码不入库（AGENTS.md §6），由人工输入。
  */
-class HomeActivity : Activity() {
+class HomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

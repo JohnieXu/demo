@@ -19,7 +19,7 @@ JSD-002 起提供**两套入口**（共用同一容器与 12 项桥能力）：�
 
 - 平台：Android 原生（minSdk 24 / targetSdk 36 / compileSdk 36）
 - 语言：Kotlin 2.0.21，JVM target 11，JDK 17 构建
-- 构建：AGP 8.13.1 + Gradle 8.13（wrapper），运行时零三方依赖；单测 classpath 含 `org.json`（test-only）
+- 构建：AGP 8.13.1 + Gradle 8.13（wrapper），UI 层依赖 AndroidX Material 1.14.0（传递 appcompat 1.7.0 / core 1.16.0；桥能力层仍全为 framework API）；单测 classpath 含 `org.json`（test-only）
 - 测试/验证：JVM 单测（`BridgeParamsTest` / `JsResultTest` / `CoordinateConverterTest`）+ 内置自测页（自动 01~12 / 手动 13~18）+ 支付中转模拟页 + 联调清单；模拟器 / 真机实机验证，无自动化 UI 测试框架
 
 ## 目录职责
@@ -27,15 +27,17 @@ JSD-002 起提供**两套入口**（共用同一容器与 12 项桥能力）：�
 ```
 app/src/main/java/io/github/joniexu/jsbridgedemo/
   HomeActivity.kt          # LAUNCHER：入口选择（① 自测 / ② 联调）+ 说明卡（凭据不入库）
-  MainActivity.kt          # 容器：地址栏 / 定位档位 / 状态栏 / 窗口栈宿主；返回键；onDestroy 释放
+  MainActivity.kt          # 容器：全屏窗口栈宿主 + FAB + BottomSheet 调试面板（地址 / 定位 / 系统 / 日志）；返回键；onDestroy 释放
+  log/StatusLog.kt         # 调试日志：环形 200 行 + 时间戳 + 未读 + 同步 logcat（JSD-003）
   bridge/
     BridgeConfig.kt        # 契约常量：12 方法集、默认唤端前缀、白名单、DEBUG 虚拟主机、入口 URL
     BridgeParams.kt        # 入参解析（纯 Kotlin + org.json）：pushWindow / number / string / map / share
     JsResult.kt            # 回调载荷：统一 errorMessage；定位 v2 形态；systemInfo / appName / authData
     AmapJsBridge.kt        # 12 个 @JavascriptInterface（每窗口一个实例）；回调回发起窗口；UI 切主线程
   window/
-    BridgeWindow.kt        # 窗口 = WebView + 专属桥实例 + InterceptPolicy；注入；导航拦截四段顺序；DEBUG 虚拟主机
-    WindowStack.kt         # 窗口栈：pushRoot / push / pop(notifyEmpty) / onBackPressed / reset / dispose
+    NavBarPolicy.kt        # pushWindow 导航栏规则（纯函数，JVM 单测）：总闸 → hideBar=1 → title → h5Title=1 → 无栏
+    BridgeWindow.kt        # 窗口 = rootView(MaterialToolbar 可选 + WebView) + 专属桥实例 + InterceptPolicy；注入；导航拦截四段顺序；DEBUG 虚拟主机
+    WindowStack.kt         # 窗口栈：pushRoot / push / pop(notifyEmpty) / onBackPressed / reset / dispose；导航栏总闸 masterNavBarEnabled
   location/
     LocationProvider.kt    # 定位三档抽象（Success 增 city 默认空串）
     SystemLocationProvider.kt / MockLocationProvider.kt / AmapLocationProvider.kt / CoordinateConverter.kt
@@ -77,11 +79,12 @@ graph TD
 
 ## 窗口栈与导航拦截
 
-- 一个窗口 = `WebView` + 绑定该 WebView 的 `AmapJsBridge` 实例 + `InterceptPolicy(prefixes, closeWhenLaunch)`；回调天然回到发起窗口。
+- 一个窗口 = `rootView`（`MaterialToolbar`(可选) + `WebView`）+ 绑定该 WebView 的 `AmapJsBridge` 实例 + `InterceptPolicy(prefixes, closeWhenLaunch)`；回调天然回到发起窗口；`WindowStack` 以 `rootView` 为单位 add / remove。
 - 根窗口挂默认前缀 `["alipay","weixin","sms","tel"]`、`closeWhenLaunch=false`（容器级 `tel:` 等放行）；`pushWindow` 窗口按入参。
 - 导航拦截顺序（每窗口、仅主框架）：① 命中前缀 → 取消加载 + 异步唤端；② http/https → 白名单；③ 其他 scheme → 拦截记录。**前缀必须先于白名单**（scheme 无 host，否则被白名单先吞）。
 - 唤端成功且 `closeWhenLaunch=true` → 异步关闭本窗口一次（`autoClosed` 标志）；未安装 → Toast 并保留窗口。
-- 返回键：top `canGoBack` → `goBack`；栈 >1 → 弹栈；否则关闭容器。`popWindow` 直接关闭发起窗口；根窗口 → 关闭容器回入口页。
+- 返回键（调试面板打开 → 先关面板）：top 后退列表 `copyBackForwardList().currentIndex > 0` → 页面侧 `history.back()`（真机实测 `canGoBack()` / `goBack()` 对 JS 触发的导航不可靠，JSD-003 U04）；栈 >1 → 弹栈；否则关闭容器。`popWindow` 直接关闭发起窗口；根窗口 → 关闭容器回入口页。导航栏返回键与系统返回键同逻辑。
+- 窗口导航栏（JSD-003）：根窗口永不建栏；`pushWindow` 窗口按 `NavBarPolicy` 五级规则（面板总闸 → `hideBar=1` → `title` → `h5Title=1` → 无栏）决定是否建 `MaterialToolbar`（仅返回键 + 标题）；`h5Title=1` 持续跟随网页标题；`setTitle` 更新发起窗口的栏标题，无栏仅记日志。总闸由调试面板开关写入 `WindowStack.masterNavBarEnabled`，仅影响之后新开窗口。规则与中旅口径对照详见 `docs/domains/宿主容器与安全/窗口导航栏-hideBar-h5Title.md`。
 - 程序化 `loadUrl()` 不经 `shouldOverrideUrlLoading`，故 `pushWindow.url` 在开窗前单独校验白名单。
 
 ## 契约方法集（12 项）
@@ -124,7 +127,8 @@ $env:GRADLE_USER_HOME = "G:\gradle"; .\gradlew.bat :app:assembleDebug :app:testD
 & "D:\Programs\Android\SDK\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk
 & "D:\Programs\Android\SDK\platform-tools\adb.exe" shell am start -n io.github.joniexu.jsbridgedemo/.HomeActivity
 
-# 冒烟：入口页 → ① 自测页「一键跑全部自动用例」+ 中转页唤端 / popWindow；② 联调入口按《JSD-002-联调清单.md》
+# 冒烟：入口页 → ① 自测页「一键跑全部自动用例」+ 中转页唤端 / popWindow；② 联调入口按《JSD-002-联调清单.md》；调试能力经 FAB → 调试面板（地址 / 定位 / 系统 / 日志）
+# WebView 占满测量（JSD-003 AC-1）：MIUI 上 uiautomator dump 对本 app 不可用 → CDP 读 window.innerHeight × devicePixelRatio 对比 adb shell wm size（减状态栏 insets）；模拟器另补 dump
 ```
 
 > 模拟器截图须带窗口（`-WindowStyle Hidden` 可用）；`-no-window` 无头模式下 `screencap` 为全黑。
@@ -137,3 +141,4 @@ $env:GRADLE_USER_HOME = "G:\gradle"; .\gradlew.bat :app:assembleDebug :app:testD
 - 回调必达且只达一次；统一键 `errorMessage`（`code` 0 / -1 / -2 / -3）。
 - `@JavascriptInterface` 与 `shouldInterceptRequest` 均在后台线程回调，任何 UI 更新必须切主线程（见 `docs/retro/`）。
 - 非白名单域名在主框架导航阶段拦截并提示，`pushWindow.url` 开窗前校验，XHR 不做拦截。
+- Android 15+（API 35+，targetSdk 36）强制 edge-to-edge：两页根布局 `fitsSystemWindows="true"`，保证 WebView 在状态栏下 → 导航栏上（JSD-003 真机 / 模拟器实测见 `requirements/JSD-003/assets/device/ac1-measurement.md`）。

@@ -25,6 +25,10 @@ class WindowStack(
 
     private val windows = ArrayList<BridgeWindow>()
 
+    /** 调试面板「pushWindow 导航栏」总闸（JSD-003 REQ-012）：只影响之后新开的窗口；默认开；会话内有效。 */
+    @Volatile
+    var masterNavBarEnabled: Boolean = true
+
     val size: Int get() = windows.size
     val top: BridgeWindow? get() = windows.lastOrNull()
 
@@ -35,7 +39,8 @@ class WindowStack(
             title = null,
             headers = emptyMap(),
             interceptPrefixes = BridgeConfig.DEFAULT_INTERCEPT_PREFIXES,
-            closeWhenLaunch = false
+            closeWhenLaunch = false,
+            isRoot = true
         )
         window.load()
         onStatus("窗口栈：${windows.size}（根窗口）")
@@ -49,13 +54,19 @@ class WindowStack(
             title = params.title,
             headers = params.headers,
             interceptPrefixes = params.interceptPrefixes,
-            closeWhenLaunch = params.closeWhenLaunch
+            closeWhenLaunch = params.closeWhenLaunch,
+            isRoot = false
         )
-        params.title?.let { activity.title = it }
-        // 状态栏记录 headers（脱敏：仅 key 列表与 Referer 值）
+        // 记录导航栏决策与 headers（脱敏：仅 key 列表与 Referer 值）
+        val spec = window.navSpec
+        val nav = if (spec.show) {
+            "有（${spec.reason}${if (spec.followPageTitle) "，跟随网页标题" else ""}）"
+        } else {
+            "无（${spec.reason}）"
+        }
         val headerKeys = params.headers.keys.joinToString(",")
         val referer = params.headers["Referer"] ?: params.headers["referer"] ?: ""
-        onStatus("pushWindow 开窗：${hostOf(params.url)}｜前缀=${params.interceptPrefixes}｜自动关窗=${params.closeWhenLaunch}｜headers=[$headerKeys]｜Referer=$referer")
+        onStatus("pushWindow 开窗：${hostOf(params.url)}｜导航栏=$nav｜前缀=${params.interceptPrefixes}｜自动关窗=${params.closeWhenLaunch}｜headers=[$headerKeys]｜Referer=$referer")
         window.load()
         onStatus("窗口栈：${windows.size}")
         return window
@@ -66,7 +77,7 @@ class WindowStack(
         val index = windows.indexOf(window)
         if (index < 0) return
         windows.removeAt(index)
-        container.removeView(window.webView)
+        container.removeView(window.rootView)
         window.destroy()
         onStatus("窗口栈：${windows.size}（已关闭 1 个窗口）")
         if (windows.isEmpty() && notifyEmpty) {
@@ -77,8 +88,15 @@ class WindowStack(
     /** 返回键：top 可后退则后退；栈 >1 弹栈；否则 false（容器 finish）。 */
     fun onBackPressed(): Boolean {
         val current = top ?: return false
-        if (current.webView.canGoBack()) {
-            current.webView.goBack()
+        // 真机实测（Redmi K30 / Android 12 WebView，JSD-003 U04）：JS 触发的跨文档导航后 canGoBack() 可能仍为 false，
+        // 但 copyBackForwardList() 已记录历史（index=1/2）；以后退列表为准，保证「可后退则后退」（PRD D11）
+        val history = current.webView.copyBackForwardList()
+        val canBack = history.currentIndex > 0
+        onStatus("返回键：栈=${windows.size}｜可后退=$canBack｜历史=${history.currentIndex}/${history.size}")
+        if (canBack) {
+            // 同一现象下 webView.goBack() 亦可能 no-op（真机实测）；页面侧 history.back() 可靠，
+            // 且与 v2 §5.3-3「H5 页面内部返回由 history.back() 处理」口径一致
+            current.webView.evaluateJavascript("history.back();", null)
             return true
         }
         if (windows.size > 1) {
@@ -108,7 +126,8 @@ class WindowStack(
         title: String?,
         headers: Map<String, String>,
         interceptPrefixes: List<String>,
-        closeWhenLaunch: Boolean
+        closeWhenLaunch: Boolean,
+        isRoot: Boolean
     ): BridgeWindow {
         val window = BridgeWindow(
             activity = activity,
@@ -120,10 +139,11 @@ class WindowStack(
             title = title,
             headers = headers,
             interceptPrefixes = interceptPrefixes,
-            closeWhenLaunch = closeWhenLaunch
+            closeWhenLaunch = closeWhenLaunch,
+            isRoot = isRoot
         )
         windows.add(window)
-        container.addView(window.webView)
+        container.addView(window.rootView)
         return window
     }
 

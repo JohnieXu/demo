@@ -39,7 +39,8 @@ android {
 }
 
 dependencies {
-    // 运行时零三方依赖：WebView / LocationManager / ClipboardManager / Intent 均为 framework API
+    // UI 层：AndroidX Material（JSD-003：BottomSheet / Toolbar / FAB / Switch；桥能力层仍全为 framework API）
+    implementation("com.google.android.material:material:1.14.0")
     // testImplementation 仅测试期使用，不进 APK
     testImplementation("junit:junit:4.13.2")
     // JVM 单测需要真实 org.json 实现（android.jar 中的 org.json 为 stub，直接调用会抛 "not mocked"）；

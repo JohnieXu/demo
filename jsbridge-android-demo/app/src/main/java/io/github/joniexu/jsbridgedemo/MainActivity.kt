@@ -1,48 +1,71 @@
 package io.github.joniexu.jsbridgedemo
 
 import android.Manifest
-import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.webkit.WebView
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
-import android.widget.FrameLayout
+import android.widget.Toast
+import androidx.activity.addCallback
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.materialswitch.MaterialSwitch
 import io.github.joniexu.jsbridgedemo.bridge.BridgeConfig
 import io.github.joniexu.jsbridgedemo.location.AmapLocationProvider
 import io.github.joniexu.jsbridgedemo.location.LocationProvider
 import io.github.joniexu.jsbridgedemo.location.LocationTier
 import io.github.joniexu.jsbridgedemo.location.MockLocationProvider
 import io.github.joniexu.jsbridgedemo.location.SystemLocationProvider
+import io.github.joniexu.jsbridgedemo.log.StatusLog
 import io.github.joniexu.jsbridgedemo.window.WindowStack
+import kotlin.math.abs
 
 /**
- * WebView 容器：地址栏 + 定位档位 + 状态栏 + 窗口栈宿主（开发方案 §3.2 / §3.3）。
+ * WebView 容器（JSD-003 开发方案 §3.3 / §3.4 / §3.5 / §3.7）：WebView 占满 + FAB + BottomSheet 调试面板。
  *
  * 职责边界：
  * - 按 EXTRA_ENTRY 决定根窗口默认 URL（自测页 / C 端联调登录页）；
  * - 页面加载受白名单约束（只管主框架页面加载，不管 XHR）；
- * - 每个窗口每次页面加载注入 loader.js（覆盖跳域名后的新文档）；
- * - loader.js 只定义 window.loadJSBridge，window.JSBridge 由页面侧调用完成挂载。
+ * - 调试能力全部在面板内：地址 / 定位档位 / 授予定位于 / 清空与复制日志 / pushWindow 导航栏总闸；
+ * - 返回键：面板打开 → 先关面板；否则窗口栈语义；根窗口 → 关闭容器；
+ * - 状态日志走 StatusLog（环形 200 行 + 时间戳 + logcat 同步）；面板关闭期间新日志以 FAB 徽标提示。
  */
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var container: FrameLayout
+    private lateinit var fabWrap: View
+    private lateinit var fabBadge: View
+    private lateinit var dialog: BottomSheetDialog
     private lateinit var urlInput: EditText
-    private lateinit var statusText: TextView
     private lateinit var locationSpinner: Spinner
+    private lateinit var logTitle: TextView
+    private lateinit var logText: TextView
+    private lateinit var logScroll: ScrollView
+    private lateinit var swNavBar: MaterialSwitch
     private lateinit var stack: WindowStack
     private lateinit var defaultUrl: String
 
+    private val statusLog = StatusLog()
     private var locationProvider: LocationProvider = MockLocationProvider()
-    private val statusLines: MutableList<String> = mutableListOf()
+
+    /** 打开面板同步控件状态期间为 true：拦截 Switch 的同步回调（Spinner 回调异步，改用摘 listener）。 */
+    private var syncingPanel = false
 
     private val loaderSource: String by lazy {
         runCatching {
@@ -58,19 +81,17 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
 
         container = findViewById(R.id.windowContainer)
-        urlInput = findViewById(R.id.urlInput)
-        statusText = findViewById(R.id.statusText)
-        locationSpinner = findViewById(R.id.locationTier)
-
+        fabWrap = findViewById(R.id.fabWrap)
+        fabBadge = findViewById(R.id.fabBadge)
         defaultUrl = BridgeConfig.defaultUrlFor(intent.getStringExtra(BridgeConfig.EXTRA_ENTRY))
-        urlInput.setText(defaultUrl)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             WebView.setWebContentsDebuggingEnabled(true)
         }
 
-        setupLocationTier()
-        setupActions()
+        setupPanel()
+        setupFab()
+        setupBackDispatcher()
 
         stack = WindowStack(
             activity = this,
@@ -79,7 +100,6 @@ class MainActivity : Activity() {
             locationProviderProvider = { locationProvider },
             onStatus = { message -> appendStatus(message) },
             onEmpty = {
-                // 根窗口 popWindow / 自动关窗后栈空 → 关闭容器回入口选择页
                 appendStatus("根窗口已关闭，返回入口选择页")
                 finish()
             }
@@ -89,20 +109,111 @@ class MainActivity : Activity() {
         stack.pushRoot(defaultUrl)
     }
 
+    // ---------------------------------------------------------------- 调试面板
+
+    private fun setupPanel() {
+        val panel = layoutInflater.inflate(R.layout.dialog_debug_panel, null)
+        urlInput = panel.findViewById(R.id.urlInput)
+        locationSpinner = panel.findViewById(R.id.locationTier)
+        logTitle = panel.findViewById(R.id.logTitle)
+        logText = panel.findViewById(R.id.logText)
+        logScroll = panel.findViewById(R.id.logScroll)
+        swNavBar = panel.findViewById(R.id.swNavBar)
+        urlInput.setText(defaultUrl)
+
+        dialog = BottomSheetDialog(this).apply { setContentView(panel) }
+        dialog.setOnDismissListener { renderBadge() }
+
+        panel.findViewById<Button>(R.id.btnLoad).setOnClickListener {
+            loadUrl(urlInput.text.toString())
+        }
+        panel.findViewById<Button>(R.id.btnReload).setOnClickListener {
+            urlInput.setText(defaultUrl)
+            dialog.dismiss()
+            stack.reset(defaultUrl)
+        }
+        panel.findViewById<Button>(R.id.btnEntry).setOnClickListener {
+            dialog.dismiss()
+            finish()
+        }
+        panel.findViewById<Button>(R.id.btnPermission).setOnClickListener {
+            requestLocationPermission()
+        }
+        panel.findViewById<Button>(R.id.btnClearLog).setOnClickListener {
+            statusLog.clear()
+            renderLog()
+        }
+        panel.findViewById<Button>(R.id.btnCopyLog).setOnClickListener {
+            copyLog()
+        }
+        swNavBar.setOnCheckedChangeListener { _, checked ->
+            if (syncingPanel) return@setOnCheckedChangeListener
+            stack.masterNavBarEnabled = checked
+            appendStatus(if (checked) getString(R.string.nav_bar_master_on) else getString(R.string.nav_bar_master_off))
+        }
+
+        setupLocationTier()
+    }
+
+    /** 打开面板：URL 预填当前顶层窗口地址；同步档位与总闸；刷新日志；未读清零。 */
+    private fun openPanel() {
+        urlInput.setText(stack.top?.webView?.url?.takeIf { it.isNotBlank() } ?: defaultUrl)
+        // 同步控件状态时临时摘掉 listener：避免 setSelection / setChecked 触发「切换档位」（会重建 provider、注销进行中的定位监听）与总闸日志
+        val tierListener = locationSpinner.onItemSelectedListener
+        locationSpinner.onItemSelectedListener = null
+        locationSpinner.setSelection(LocationTier.values().indexOf(locationProvider.tier))
+        locationSpinner.onItemSelectedListener = tierListener
+        syncingPanel = true
+        swNavBar.isChecked = stack.masterNavBarEnabled
+        syncingPanel = false
+        renderLog()
+        statusLog.markRead()
+        renderBadge()
+        dialog.show()
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+    }
+
+    private fun renderLog() {
+        val lines = statusLog.snapshot()
+        logTitle.text = getString(R.string.log_title_fmt, lines.size, StatusLog.DEFAULT_CAPACITY)
+        logText.text = if (lines.isEmpty()) getString(R.string.log_empty) else lines.joinToString("\n")
+        logScroll.post { logScroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun renderBadge() {
+        val unread = statusLog.unreadCount > 0 && !dialog.isShowing
+        fabBadge.visibility = if (unread) View.VISIBLE else View.GONE
+    }
+
+    private fun copyLog() {
+        val lines = statusLog.snapshot()
+        if (lines.isEmpty()) {
+            appendStatus("复制日志：暂无内容")
+            return
+        }
+        try {
+            val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("JSBridge log", lines.joinToString("\n")))
+            Toast.makeText(this, getString(R.string.copied_fmt, lines.size), Toast.LENGTH_SHORT).show()
+        } catch (e: Throwable) {
+            Toast.makeText(this, R.string.copy_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun setupLocationTier() {
         val tiers = LocationTier.values()
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_dropdown_item,
-            tiers.map { it.label }
-        )
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, tiers.map { it.label })
         locationSpinner.adapter = adapter
         locationSpinner.setSelection(tiers.indexOf(locationProvider.tier))
         locationSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val tier = tiers[position]
+                // AdapterView 的 onItemSelected 为异步派发：面板同步 / 重复选择同档位时不得重建 provider
+                // （重建会注销进行中的定位监听）；只有档位真正变化才切换
+                if (tier == locationProvider.tier) return
                 // 切换档位前释放旧 provider（注销定位监听，避免残留回调）
                 locationProvider.release()
-                locationProvider = createProvider(tiers[position])
+                locationProvider = createProvider(tier)
                 appendStatus("切换定位档位：${locationProvider.tier.label}")
             }
 
@@ -110,42 +221,89 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun setupActions() {
-        // 地址栏「加载」：重置为根窗口并加载（白名单校验不通过则不加载）
-        findViewById<Button>(R.id.loadButton).setOnClickListener {
-            loadUrl(urlInput.text.toString())
-        }
-        // 「重载默认页」：按入口默认 URL 重置
-        findViewById<Button>(R.id.reloadButton).setOnClickListener {
-            urlInput.setText(defaultUrl)
-            stack.reset(defaultUrl)
-        }
-        // 「入口」：关闭容器回入口选择页
-        findViewById<Button>(R.id.entryButton).setOnClickListener {
-            finish()
-        }
-        findViewById<Button>(R.id.permissionButton).setOnClickListener {
-            requestLocationPermission()
+    // ---------------------------------------------------------------- FAB
+
+    /** FAB：按下 / 移动拖动容器（限制在父布局内），位移小于 touchSlop 视为点击；松手吸附左右边。 */
+    private fun setupFab() {
+        val fab = findViewById<FloatingActionButton>(R.id.fabDebug)
+        val slop = ViewConfiguration.get(this).scaledTouchSlop
+        var downRawX = 0f
+        var downRawY = 0f
+        var startX = 0f
+        var startY = 0f
+        var dragging = false
+        fab.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = event.rawX
+                    downRawY = event.rawY
+                    startX = fabWrap.x
+                    startY = fabWrap.y
+                    dragging = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downRawX
+                    val dy = event.rawY - downRawY
+                    if (!dragging && (abs(dx) > slop || abs(dy) > slop)) dragging = true
+                    if (dragging) {
+                        val parent = fabWrap.parent as View
+                        // maxOf 兜底：极端窄窗口下 parent 小于 FAB 时 coerceIn 的 min > max 会抛异常（CodeReview F-2）
+                        val maxX = maxOf(0f, (parent.width - fabWrap.width).toFloat())
+                        val maxY = maxOf(0f, (parent.height - fabWrap.height).toFloat())
+                        fabWrap.x = (startX + dx).coerceIn(0f, maxX)
+                        fabWrap.y = (startY + dy).coerceIn(0f, maxY)
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (dragging) {
+                        snapFabToEdge()
+                    } else {
+                        fab.performClick()
+                        openPanel()
+                    }
+                    true
+                }
+                else -> false
+            }
         }
     }
 
-    private fun createProvider(tier: LocationTier): LocationProvider = when (tier) {
-        LocationTier.MOCK -> MockLocationProvider()
-        LocationTier.SYSTEM -> SystemLocationProvider(this)
-        LocationTier.AMAP -> AmapLocationProvider(this)
+    private fun snapFabToEdge() {
+        val parent = fabWrap.parent as View
+        val right = (parent.width - fabWrap.width).toFloat()
+        val target = if (fabWrap.x + fabWrap.width / 2f < parent.width / 2f) 0f else right
+        fabWrap.animate().x(target).setDuration(150).start()
     }
 
-    /** 地址栏加载：白名单校验不通过则不加载。 */
+    // ---------------------------------------------------------------- 返回键 / 地址 / 定位
+
+    /** 返回键：面板打开先关面板；否则窗口栈语义（可后退 → history.back；栈 >1 → 关窗）；根窗口 → 关闭容器。 */
+    private fun setupBackDispatcher() {
+        onBackPressedDispatcher.addCallback(this) {
+            if (dialog.isShowing) {
+                dialog.dismiss()
+            } else if (!stack.onBackPressed()) {
+                finish()
+            }
+        }
+    }
+
+    /** 地址区块「加载」：白名单校验不通过则保留面板并提示；通过则关面板并重置根窗口。 */
     private fun loadUrl(rawUrl: String) {
         val url = rawUrl.trim()
         if (url.isEmpty()) {
             appendStatus("请输入地址")
+            renderLog()
             return
         }
         if (!BridgeConfig.isAllowed(url, BuildConfig.DEBUG)) {
             appendStatus("⛔ 地址不在白名单，未加载：${url.take(80)}")
+            renderLog()
             return
         }
+        dialog.dismiss()
         stack.reset(url)
     }
 
@@ -173,15 +331,17 @@ class MainActivity : Activity() {
         appendStatus(if (granted) "定位权限已授予" else "定位权限被拒绝（定位调用将按失败回调）")
     }
 
-    override fun onBackPressed() {
-        // 返回键：top 可后退 → goBack；栈 >1 → 弹栈；否则关闭容器
-        if (!stack.onBackPressed()) {
-            super.onBackPressed()
-        }
+    private fun createProvider(tier: LocationTier): LocationProvider = when (tier) {
+        LocationTier.MOCK -> MockLocationProvider()
+        LocationTier.SYSTEM -> SystemLocationProvider(this)
+        LocationTier.AMAP -> AmapLocationProvider(this)
     }
 
     override fun onDestroy() {
-        // 释放全部 WebView，避免多窗口与 CDP 调试目标残留
+        // 面板随 Activity 销毁（防 window 泄漏）；释放全部 WebView，避免多窗口与 CDP 调试目标残留
+        if (::dialog.isInitialized && dialog.isShowing) {
+            runCatching { dialog.dismiss() }
+        }
         if (::stack.isInitialized) {
             stack.dispose()
         }
@@ -189,21 +349,17 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    /** 状态栏追加一行（最多保留 6 行）；shouldInterceptRequest 等后台线程回调时切主线程。 */
+    /** 状态日志：写 StatusLog（含时间戳 + logcat 同步）；面板打开则刷新，否则更新未读徽标。后台线程回调切主线程。 */
     private fun appendStatus(message: String) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             runOnUiThread { appendStatus(message) }
             return
         }
-        statusLines.add(message)
-        while (statusLines.size > MAX_STATUS_LINES) {
-            statusLines.removeAt(0)
-        }
-        statusText.text = statusLines.joinToString("\n")
+        statusLog.append(message)
+        if (::dialog.isInitialized && dialog.isShowing) renderLog() else renderBadge()
     }
 
     companion object {
         private const val REQUEST_LOCATION_PERMISSION = 1001
-        private const val MAX_STATUS_LINES = 6
     }
 }

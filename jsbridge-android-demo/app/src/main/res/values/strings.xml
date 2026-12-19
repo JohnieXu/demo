@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">JSBridge Demo</string>
-    <string name="home_title">JSBridge Demo（JSD-002）</string>
+    <string name="home_title">JSBridge Demo（JSD-003）</string>
     <string name="home_subtitle">两套入口共用同一容器与 12 项桥能力（v2 四项 + v1 八项扩展）</string>
     <string name="home_entry_self_test">① JSBridge 能力自测（12 项）</string>
     <string name="home_entry_telecom_h5">② 电信 H5 联调入口</string>
@@ -9,9 +9,23 @@
     <string name="url_hint">输入白名单域名地址</string>
     <string name="default_url">file:///android_asset/test.html</string>
     <string name="action_load">加载</string>
-    <string name="action_entry">入口</string>
+    <string name="action_entry">返回入口选择页</string>
     <string name="action_reload">重载默认页</string>
     <string name="action_request_permission">授予定位</string>
     <string name="label_location_tier">定位档位</string>
     <string name="status_init">就绪</string>
+    <!-- JSD-003 调试面板 / FAB -->
+    <string name="fab_debug_desc">打开调试面板</string>
+    <string name="panel_title">调试面板</string>
+    <string name="panel_section_address">地址</string>
+    <string name="log_empty">（暂无日志）</string>
+    <string name="log_title_fmt">日志（%1$d / %2$d 行）</string>
+    <string name="copied_fmt">已复制 %1$d 行</string>
+    <string name="copy_failed">复制失败</string>
+    <string name="action_clear_log">清空日志</string>
+    <string name="action_copy_log">复制日志</string>
+    <string name="sw_nav_bar">pushWindow 导航栏</string>
+    <string name="nav_bar_master_on">导航栏总闸：开（仅影响之后新开窗口）</string>
+    <string name="nav_bar_master_off">导航栏总闸：关（之后新开窗口一律无栏）</string>
+    <string name="nav_back">返回</string>
 </resources>

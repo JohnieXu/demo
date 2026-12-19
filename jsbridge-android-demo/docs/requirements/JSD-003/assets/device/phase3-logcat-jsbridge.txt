@@ -1,0 +1,114 @@
+--------- beginning of main
+12-19 20:59:00.856 13192 13321 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:00:48.169 13528 13659 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:01:12.193 13528 13659 D JSBridge: setTitle {"title":"新标题·U04"}
+12-19 21:01:39.680 13528 13528 D JSBridge: window destroyed
+12-19 21:02:05.145 13528 13659 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:02:26.516 13528 13528 D JSBridge: window destroyed
+12-19 21:02:29.100 13528 13659 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:02:50.456 13528 13528 D JSBridge: window destroyed
+12-19 21:02:53.033 13528 13659 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:03:19.196 13528 13528 D JSBridge: window destroyed
+12-19 21:03:21.777 13528 13659 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:03:35.479 13528 13528 D JSBridge: window destroyed
+12-19 21:04:20.584 13528 13659 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:04:36.634 13528 13528 D JSBridge: window destroyed
+12-19 21:05:22.463 13528 13659 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:05:47.933 13528 13528 D JSBridge: window destroyed
+12-19 21:06:29.605 13528 13659 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:06:34.311 13528 13659 D JSBridge: getCurrentLocation {}
+12-19 21:06:52.172 13528 13528 D JSBridge: window destroyed
+12-19 21:07:43.311 14571 14694 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:07:47.997 14571 14694 D JSBridge: getCurrentLocation {}
+12-19 21:07:53.243 14571 14571 D JSBridge: window destroyed
+12-19 21:09:34.117 14929 15052 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:09:38.798 14929 15052 D JSBridge: getCurrentLocation {}
+12-19 21:10:19.178 14929 15052 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:12:04.005 15374 15491 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:12:39.820 15374 15374 D JSBridge: window destroyed
+12-19 21:12:42.359 15374 15491 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:12:46.015 15374 15491 D JSBridge: setTitle {"title":"无栏标题"}
+12-19 21:13:45.736 15374 15374 D JSBridge: window destroyed
+12-19 21:13:48.329 15374 15491 D JSBridge: getSystemInfo {}
+12-19 21:13:48.340 15374 15491 D JSBridge: getCurrentLocation {}
+12-19 21:13:48.350 15374 15491 D JSBridge: setClipboard {text: <12 chars>}
+12-19 21:13:48.412 15374 15491 D JSBridge: setTitle {"title":"JSD-002 标题测试"}
+12-19 21:13:48.428 15374 15491 D JSBridge: getAppName
+12-19 21:13:48.440 15374 15491 D JSBridge: getAuthData
+12-19 21:13:48.458 15374 15491 D JSBridge: hideKeyboard
+12-19 21:13:48.467 15374 15491 D JSBridge: makePhoneCall {number: <present>}
+12-19 21:13:48.473 15374 15491 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:13:48.477 15374 15491 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 21:13:48.483 15374 15491 D JSBridge: pushWindow {headers: <true>, interceptUrls: <false>}
+12-19 21:13:48.488 15374 15491 D JSBridge: setClipboard {text: <0 chars>}
+12-19 21:13:48.492 15374 15491 D JSBridge: openMapNavigation {"latitude":"x","longitude":1}
+12-19 21:13:48.495 15374 15491 D JSBridge: openShare
+12-19 21:13:50.003 15374 15491 D JSBridge: pushWindow {headers: <true>, interceptUrls: <true>}
+12-19 21:14:24.395 15374 15374 D JSBridge: window destroyed
+12-19 21:17:57.933 16404 16404 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:17:58.011 16404 16404 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:17:58.247 16404 16404 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:17:58.296 16404 16404 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:19:50.705 16404 16404 D JSBridge: 切换定位档位：mock 固定坐标
+12-19 21:20:57.873 17056 17056 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:20:57.948 17056 17056 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:20:58.190 17056 17056 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:20:58.232 17056 17056 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:21:44.839 17331 17331 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:21:44.930 17331 17331 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:21:45.188 17331 17331 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:21:45.200 17331 17331 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:21:48.593 17331 17331 D JSBridge: 切换定位档位：mock 固定坐标
+12-19 21:22:40.038 17764 17764 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:22:40.123 17764 17764 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:22:40.337 17764 17764 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:22:40.404 17764 17764 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:24:37.613 17764 17764 D JSBridge: ⛔ 地址不在白名单，未加载：https://example.com
+12-19 21:25:14.022 17764 17764 D JSBridge: window destroyed
+12-19 21:25:14.022 17764 17764 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 21:25:14.046 17764 17764 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:25:14.081 17764 17764 D JSBridge: 虚拟主机命中：test.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 21:25:14.180 17764 17764 D JSBridge: 加载中：https://demo.local/test.html
+12-19 21:25:14.197 17764 17764 D JSBridge: 已加载：https://demo.local/test.html
+12-19 21:26:33.191 17764 17764 D JSBridge: 返回键：栈=1｜可后退=false｜历史=0/1
+12-19 21:26:33.806 17764 17764 D JSBridge: window destroyed
+12-19 21:26:33.806 17764 17764 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 21:27:34.232 17764 17764 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:27:34.262 17764 17764 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:27:34.401 17764 17764 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:27:34.402 17764 17764 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:29:51.151 17764 17764 D JSBridge: 导航栏总闸：关（之后新开窗口一律无栏）
+12-19 21:30:48.794 17764 17876 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:30:48.823 17764 17764 D JSBridge: pushWindow 开窗：demo.local｜导航栏=无（总闸关）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 21:30:48.831 17764 17764 D JSBridge: 窗口栈：2
+12-19 21:30:48.839 17764 17764 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 21:30:48.890 17764 17764 D JSBridge: 加载中：https://demo.local/pay-transit.html
+12-19 21:30:48.912 17764 17764 D JSBridge: 已加载：https://demo.local/pay-transit.html
+12-19 21:31:25.127 17764 17764 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 21:31:25.140 17764 17764 D JSBridge: window destroyed
+12-19 21:31:25.140 17764 17764 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 21:31:28.436 17764 17764 D JSBridge: 导航栏总闸：开（仅影响之后新开窗口）
+12-19 21:31:30.710 17764 17876 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:31:30.754 17764 17764 D JSBridge: pushWindow 开窗：demo.local｜导航栏=有（title）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 21:31:30.761 17764 17764 D JSBridge: 窗口栈：2
+12-19 21:31:30.773 17764 17764 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 21:31:30.838 17764 17764 D JSBridge: 加载中：https://demo.local/pay-transit.html
+12-19 21:31:30.861 17764 17764 D JSBridge: 已加载：https://demo.local/pay-transit.html
+12-19 21:32:09.567 17764 17764 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 21:32:09.576 17764 17764 D JSBridge: window destroyed
+12-19 21:32:09.576 17764 17764 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 21:32:13.520 17764 17876 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:32:13.539 17764 17764 D JSBridge: pushWindow 开窗：demo.local｜导航栏=无（无 title / 无 query）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 21:32:13.546 17764 17764 D JSBridge: 窗口栈：2
+12-19 21:32:13.559 17764 17764 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 21:32:13.602 17764 17764 D JSBridge: 加载中：https://demo.local/pay-transit.html
+12-19 21:32:13.603 17764 17764 D JSBridge: 已加载：https://demo.local/pay-transit.html
+12-19 21:32:15.816 17764 17764 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 21:32:15.826 17764 17764 D JSBridge: window destroyed
+12-19 21:32:15.826 17764 17764 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 21:34:54.669 19757 19757 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:34:54.763 19757 19757 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:34:55.013 19757 19757 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:34:55.024 19757 19757 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:36:46.002 19757 19757 D JSBridge: 切换定位档位：系统定位 + GCJ02 转换
+12-19 21:36:47.052 19757 19757 D JSBridge: 定位权限已授予

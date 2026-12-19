@@ -1,91 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- JSD-003：WebView 占满可用区域；常驻调试区全部移入 BottomSheet 面板，入口为可拖动贴边的 FAB。
+     fitsSystemWindows：Android 15+（API 35+，targetSdk 36）强制 edge-to-edge，需按 insets 留出状态栏 / 导航栏（PRD：不做沉浸式）；旧系统无副作用 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:fitsSystemWindows="true">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="8dp">
-
-        <EditText
-            android:id="@+id/urlInput"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:hint="@string/url_hint"
-            android:inputType="textUri"
-            android:maxLines="1"
-            android:text="@string/default_url"
-            android:textSize="12sp" />
-
-        <Button
-            android:id="@+id/loadButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:text="@string/action_load" />
-
-        <Button
-            android:id="@+id/entryButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:text="@string/action_entry" />
-
-        <Button
-            android:id="@+id/reloadButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:text="@string/action_reload" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="4dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/label_location_tier"
-            android:textSize="12sp" />
-
-        <Spinner
-            android:id="@+id/locationTier"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <Button
-            android:id="@+id/permissionButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:text="@string/action_request_permission" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/statusText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#F2F4F7"
-        android:padding="8dp"
-        android:text="@string/status_init"
-        android:textSize="11sp" />
-
-    <!-- 窗口栈容器：每个窗口一个 WebView，按栈序叠加 -->
+    <!-- 窗口栈容器：每个窗口一个 rootView（Toolbar 可选 + WebView），按栈序叠加 -->
     <FrameLayout
         android:id="@+id/windowContainer"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_height="match_parent" />
 
-</LinearLayout>
+    <!-- FAB 容器：拖动 / 贴边作用于整个容器，徽标随之移动 -->
+    <FrameLayout
+        android:id="@+id/fabWrap"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:alpha="0.6">
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabDebug"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/fab_debug_desc"
+            app:fabSize="mini"
+            app:srcCompat="@drawable/ic_tune_24" />
+
+        <View
+            android:id="@+id/fabBadge"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="6dp"
+            android:background="@drawable/bg_badge"
+            android:elevation="8dp"
+            android:visibility="gone" />
+    </FrameLayout>
+</FrameLayout>

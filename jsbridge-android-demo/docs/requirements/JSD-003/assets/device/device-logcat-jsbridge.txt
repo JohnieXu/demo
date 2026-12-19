@@ -1,0 +1,194 @@
+--------- beginning of main
+12-19 21:20:57.873 17056 17056 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:20:57.948 17056 17056 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:20:58.190 17056 17056 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:20:58.232 17056 17056 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:21:44.839 17331 17331 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:21:44.930 17331 17331 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:21:45.188 17331 17331 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:21:45.200 17331 17331 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:21:48.593 17331 17331 D JSBridge: 切换定位档位：mock 固定坐标
+12-19 21:22:40.038 17764 17764 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:22:40.123 17764 17764 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:22:40.337 17764 17764 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:22:40.404 17764 17764 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:24:37.613 17764 17764 D JSBridge: ⛔ 地址不在白名单，未加载：https://example.com
+12-19 21:25:14.022 17764 17764 D JSBridge: window destroyed
+12-19 21:25:14.022 17764 17764 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 21:25:14.046 17764 17764 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:25:14.081 17764 17764 D JSBridge: 虚拟主机命中：test.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 21:25:14.180 17764 17764 D JSBridge: 加载中：https://demo.local/test.html
+12-19 21:25:14.197 17764 17764 D JSBridge: 已加载：https://demo.local/test.html
+12-19 21:26:33.191 17764 17764 D JSBridge: 返回键：栈=1｜可后退=false｜历史=0/1
+12-19 21:26:33.806 17764 17764 D JSBridge: window destroyed
+12-19 21:26:33.806 17764 17764 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 21:27:34.232 17764 17764 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:27:34.262 17764 17764 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:27:34.401 17764 17764 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:27:34.402 17764 17764 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:29:51.151 17764 17764 D JSBridge: 导航栏总闸：关（之后新开窗口一律无栏）
+12-19 21:30:48.794 17764 17876 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:30:48.823 17764 17764 D JSBridge: pushWindow 开窗：demo.local｜导航栏=无（总闸关）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 21:30:48.831 17764 17764 D JSBridge: 窗口栈：2
+12-19 21:30:48.839 17764 17764 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 21:30:48.890 17764 17764 D JSBridge: 加载中：https://demo.local/pay-transit.html
+12-19 21:30:48.912 17764 17764 D JSBridge: 已加载：https://demo.local/pay-transit.html
+12-19 21:31:25.127 17764 17764 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 21:31:25.140 17764 17764 D JSBridge: window destroyed
+12-19 21:31:25.140 17764 17764 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 21:31:28.436 17764 17764 D JSBridge: 导航栏总闸：开（仅影响之后新开窗口）
+12-19 21:31:30.710 17764 17876 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:31:30.754 17764 17764 D JSBridge: pushWindow 开窗：demo.local｜导航栏=有（title）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 21:31:30.761 17764 17764 D JSBridge: 窗口栈：2
+12-19 21:31:30.773 17764 17764 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 21:31:30.838 17764 17764 D JSBridge: 加载中：https://demo.local/pay-transit.html
+12-19 21:31:30.861 17764 17764 D JSBridge: 已加载：https://demo.local/pay-transit.html
+12-19 21:32:09.567 17764 17764 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 21:32:09.576 17764 17764 D JSBridge: window destroyed
+12-19 21:32:09.576 17764 17764 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 21:32:13.520 17764 17876 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 21:32:13.539 17764 17764 D JSBridge: pushWindow 开窗：demo.local｜导航栏=无（无 title / 无 query）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 21:32:13.546 17764 17764 D JSBridge: 窗口栈：2
+12-19 21:32:13.559 17764 17764 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 21:32:13.602 17764 17764 D JSBridge: 加载中：https://demo.local/pay-transit.html
+12-19 21:32:13.603 17764 17764 D JSBridge: 已加载：https://demo.local/pay-transit.html
+12-19 21:32:15.816 17764 17764 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 21:32:15.826 17764 17764 D JSBridge: window destroyed
+12-19 21:32:15.826 17764 17764 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 21:34:54.669 19757 19757 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 21:34:54.763 19757 19757 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:34:55.013 19757 19757 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:34:55.024 19757 19757 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:36:46.002 19757 19757 D JSBridge: 切换定位档位：系统定位 + GCJ02 转换
+12-19 21:36:47.052 19757 19757 D JSBridge: 定位权限已授予
+12-19 21:38:03.104 19757 19757 D JSBridge: window destroyed
+12-19 21:38:03.104 19757 19757 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 21:38:03.130 19757 19757 D JSBridge: 窗口栈：1（根窗口）
+12-19 21:38:03.192 19757 19757 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 21:38:03.197 19757 19757 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 21:38:10.446 19757 19757 D JSBridge: window destroyed
+12-19 21:38:10.447 19757 19757 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 22:00:32.633 19757 19757 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 22:00:32.660 19757 19757 D JSBridge: 窗口栈：1（根窗口）
+12-19 22:00:32.785 19757 19757 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 22:00:32.786 19757 19757 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 22:00:35.426 19757 19757 D JSBridge: 返回键：栈=1｜可后退=false｜历史=0/1
+12-19 22:00:36.042 19757 19757 D JSBridge: window destroyed
+12-19 22:00:36.042 19757 19757 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 22:00:36.631 19757 19757 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 22:00:36.663 19757 19757 D JSBridge: 窗口栈：1（根窗口）
+12-19 22:00:36.793 19757 19757 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 22:00:36.796 19757 19757 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 22:00:48.609 19757 19757 D JSBridge: window destroyed
+12-19 22:00:48.609 19757 19757 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 22:00:49.595 19757 19757 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 22:00:49.623 19757 19757 D JSBridge: 窗口栈：1（根窗口）
+12-19 22:00:49.800 19757 19757 D JSBridge: 加载中：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:00:49.863 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:00:49.956 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:00:49.963 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:01:12.701 19757 19757 D JSBridge: 返回键：栈=1｜可后退=false｜历史=0/1
+12-19 22:01:13.318 19757 19757 D JSBridge: window destroyed
+12-19 22:01:13.319 19757 19757 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 22:01:14.263 19757 19757 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 22:01:14.288 19757 19757 D JSBridge: 窗口栈：1（根窗口）
+12-19 22:01:14.432 19757 19757 D JSBridge: 加载中：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:01:14.433 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:01:14.485 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:01:14.486 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:01:17.148 19757 19757 D JSBridge: 返回键：栈=1｜可后退=false｜历史=0/1
+12-19 22:01:17.755 19757 19757 D JSBridge: window destroyed
+12-19 22:01:17.755 19757 19757 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 22:02:33.877 19757 19757 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 22:02:33.903 19757 19757 D JSBridge: 窗口栈：1（根窗口）
+12-19 22:02:34.107 19757 19757 D JSBridge: 加载中：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:02:34.172 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:02:34.246 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:02:34.252 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:02:35.234 19757 19757 D JSBridge: 返回键：栈=1｜可后退=false｜历史=0/1
+12-19 22:02:35.863 19757 19757 D JSBridge: window destroyed
+12-19 22:02:35.863 19757 19757 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 22:03:21.348 19757 19757 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 22:03:21.378 19757 19757 D JSBridge: 窗口栈：1（根窗口）
+12-19 22:03:21.540 19757 19757 D JSBridge: 加载中：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:03:21.572 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:03:21.647 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:03:21.647 19757 19757 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:03:53.828 23349 23349 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 22:03:53.922 23349 23349 D JSBridge: 窗口栈：1（根窗口）
+12-19 22:03:54.161 23349 23349 D JSBridge: 加载中：file:///android_asset/test.html
+12-19 22:03:54.226 23349 23349 D JSBridge: 已加载：file:///android_asset/test.html
+12-19 22:04:21.150 23349 23608 D JSBridge: makePhoneCall {number: <present>}
+12-19 22:04:47.002 23349 23349 D JSBridge: 唤端拦截：tel:10086
+12-19 22:04:47.044 23349 23349 D JSBridge: 唤端成功：tel:10086
+12-19 22:05:12.182 23349 23608 D JSBridge: openMapNavigation {"name":"厦门市人民政府","latitude":24.4798,"longitude":118.0894,"coordType":"gcj02"}
+12-19 22:05:15.324 23349 23608 D JSBridge: openShare
+12-19 22:05:48.762 23349 23608 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 22:05:48.831 23349 23349 D JSBridge: pushWindow 开窗：demo.local｜导航栏=有（title）｜前缀=[]｜自动关窗=false｜headers=[]｜Referer=
+12-19 22:05:48.839 23349 23349 D JSBridge: 窗口栈：2
+12-19 22:05:48.856 23349 23349 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 22:05:48.934 23349 23349 D JSBridge: 加载中：https://demo.local/pay-transit.html?mode=none
+12-19 22:05:48.944 23349 23349 D JSBridge: 已加载：https://demo.local/pay-transit.html?mode=none
+12-19 22:06:11.065 23349 23349 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 22:06:11.079 23349 23349 D JSBridge: window destroyed
+12-19 22:06:11.079 23349 23349 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 22:06:13.650 23349 23608 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 22:06:13.680 23349 23349 D JSBridge: pushWindow 开窗：demo.local｜导航栏=有（title）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 22:06:13.686 23349 23349 D JSBridge: 窗口栈：2
+12-19 22:06:13.700 23349 23349 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 22:06:13.756 23349 23349 D JSBridge: 加载中：https://demo.local/pay-transit.html
+12-19 22:06:13.758 23349 23349 D JSBridge: 已加载：https://demo.local/pay-transit.html
+12-19 22:06:17.441 23349 23349 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 22:06:17.447 23349 23349 D JSBridge: window destroyed
+12-19 22:06:17.447 23349 23349 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 22:06:19.963 23349 23608 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 22:06:19.988 23349 23349 D JSBridge: pushWindow 开窗：demo.local｜导航栏=无（hideBar=1）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 22:06:19.995 23349 23349 D JSBridge: 窗口栈：2
+12-19 22:06:20.006 23349 23349 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 22:06:20.050 23349 23349 D JSBridge: 加载中：https://demo.local/pay-transit.html?hideBar=1
+12-19 22:06:20.056 23349 23349 D JSBridge: 已加载：https://demo.local/pay-transit.html?hideBar=1
+12-19 22:06:40.547 23349 23349 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 22:06:40.557 23349 23349 D JSBridge: window destroyed
+12-19 22:06:40.557 23349 23349 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 22:06:43.112 23349 23608 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 22:06:43.143 23349 23349 D JSBridge: pushWindow 开窗：demo.local｜导航栏=有（h5Title=1，跟随网页标题）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 22:06:43.152 23349 23349 D JSBridge: 窗口栈：2
+12-19 22:06:43.164 23349 23349 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 22:06:43.217 23349 23349 D JSBridge: 加载中：https://demo.local/pay-transit.html?h5Title=1
+12-19 22:06:43.231 23349 23349 D JSBridge: 已加载：https://demo.local/pay-transit.html?h5Title=1
+12-19 22:06:46.864 23349 23349 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 22:06:46.869 23349 23349 D JSBridge: window destroyed
+12-19 22:06:46.869 23349 23349 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 22:06:49.316 23349 23608 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 22:06:49.335 23349 23349 D JSBridge: pushWindow 开窗：demo.local｜导航栏=无（无 title / 无 query）｜前缀=[alipay, weixin, sms, tel]｜自动关窗=false｜headers=[]｜Referer=
+12-19 22:06:49.341 23349 23349 D JSBridge: 窗口栈：2
+12-19 22:06:49.356 23349 23349 D JSBridge: 虚拟主机命中：pay-transit.html｜请求头=[User-Agent,sec-ch-ua,sec-ch-ua-mobile,Accept,Upgrade-Insecure-Requests,sec-ch-ua-platform]｜Referer=
+12-19 22:06:49.405 23349 23349 D JSBridge: 加载中：https://demo.local/pay-transit.html
+12-19 22:06:49.406 23349 23349 D JSBridge: 已加载：https://demo.local/pay-transit.html
+12-19 22:06:53.053 23349 23349 D JSBridge: 返回键：栈=2｜可后退=false｜历史=0/1
+12-19 22:06:53.062 23349 23349 D JSBridge: window destroyed
+12-19 22:06:53.062 23349 23349 D JSBridge: 窗口栈：1（已关闭 1 个窗口）
+12-19 22:07:31.591 23349 23608 D JSBridge: popWindow
+12-19 22:07:31.600 23349 23349 D JSBridge: window destroyed
+12-19 22:07:31.600 23349 23349 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 22:07:31.600 23349 23349 D JSBridge: 根窗口已关闭，返回入口选择页
+12-19 22:08:00.811 23349 23349 D JSBridge: 就绪｜定位档位：mock 固定坐标
+12-19 22:08:00.837 23349 23349 D JSBridge: 窗口栈：1（根窗口）
+12-19 22:08:00.999 23349 23349 D JSBridge: 加载中：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:08:01.067 23349 23349 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:08:01.172 23349 23349 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:08:01.175 23349 23349 D JSBridge: 已加载：http://101.132.149.149:9000/fjwelfare/#/login
+12-19 22:09:11.113 23349 23349 D JSBridge: window destroyed
+12-19 22:09:11.113 23349 23349 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 22:09:11.137 23349 23349 D JSBridge: 窗口栈：1（根窗口）
+12-19 22:09:11.398 23349 23349 D JSBridge: 加载中：https://ts-h5.ourtour.com/h5-wellness/convalesce/fjdx/entry?externalApp=fjdx
+12-19 22:09:11.900 23349 23349 D JSBridge: 已加载：https://ts-h5.ourtour.com/h5-wellness/convalesce/fjdx/entry?externalApp=fjdx
+12-19 22:09:12.065 23349 23349 D JSBridge: 已加载：https://ts-h5.ourtour.com/h5-wellness/convalesce/fjdx/entry?externalApp=fjdx
+12-19 22:09:12.072 23349 23349 D JSBridge: 已加载：https://ts-h5.ourtour.com/h5-wellness/convalesce/fjdx/entry?externalApp=fjdx
+12-19 22:09:41.454 23349 23608 D JSBridge: getCurrentLocation {}
+12-19 22:09:42.041 23349 23608 D JSBridge: makePhoneCall {number: <present>}
+12-19 22:09:42.895 23349 23349 D JSBridge: 已加载：https://ts-h5.ourtour.com/h5-wellness/convalesce/fjdx/entry?externalApp=fjdx
+12-19 22:10:06.713 23349 23608 D JSBridge: popWindow
+12-19 22:10:06.723 23349 23349 D JSBridge: window destroyed
+12-19 22:10:06.723 23349 23349 D JSBridge: 窗口栈：0（已关闭 1 个窗口）
+12-19 22:10:06.724 23349 23349 D JSBridge: 根窗口已关闭，返回入口选择页

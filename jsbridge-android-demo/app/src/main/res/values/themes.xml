@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- JSD-003：Material3 日间无 ActionBar（根窗口 / 容器均不展示系统 ActionBar；窗口导航栏由每个 BridgeWindow 自带 MaterialToolbar） -->
+    <style name="AppTheme" parent="Theme.Material3.Light.NoActionBar" />
+</resources>

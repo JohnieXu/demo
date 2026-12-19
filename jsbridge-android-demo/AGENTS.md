@@ -144,7 +144,7 @@ docs/
   - 构建：**AGP 8.13.1** + **Gradle 8.13**（wrapper，`gradle/wrapper/`）
   - JDK：**17**（Temurin 17.0.17），`compileOptions`/`kotlinOptions` 均 target 11
   - SDK：`compileSdk 36` / `minSdk 24` / `targetSdk 36`
-  - 三方依赖：**无**（启动与自测不引入 androidx/高德 SDK，定位走系统 `LocationManager` + 自实现 WGS84→GCJ02 转换）
+  - 三方依赖：**UI 层 AndroidX Material 1.14.0**（JSD-003：BottomSheet / Toolbar / FAB / Switch；传递 appcompat 1.7.0 / core 1.16.0）；**桥能力层无三方依赖**（WebView / LocationManager / ClipboardManager / Intent 均为 framework API，定位走系统 `LocationManager` + 自实现 WGS84→GCJ02 转换）；高德 SDK 未接入
 - 运行环境：
   - Android SDK：`D:\Programs\Android\SDK`（写入 `local.properties`，**不入库**）
   - `GRADLE_USER_HOME`：`G:\gradle`（**命令行构建必须显式设置**，否则会退化到 `C:\Users\<user>\.gradle` 重新下载 Gradle 发行版）
@@ -173,15 +173,17 @@ docs/
   jsbridge-android-demo/
     app/src/main/java/io/github/joniexu/jsbridgedemo/
       HomeActivity.kt           # LAUNCHER：入口选择（① 能力自测 / ② 电信 H5 联调）
-      MainActivity.kt           # WebView 容器：地址栏 / 定位档位 / 状态栏 / 窗口栈宿主
+      MainActivity.kt           # WebView 容器：全屏窗口栈宿主 + FAB + BottomSheet 调试面板（地址 / 定位 / 系统 / 日志）；返回键；onDestroy 释放
+      log/StatusLog.kt          # 调试日志：环形 200 行 + 时间戳 + 未读计数 + 同步 logcat（JSD-003）
       bridge/
         BridgeConfig.kt         # 契约常量：12 方法集、默认唤端前缀、白名单、DEBUG 虚拟主机
         BridgeParams.kt         # 入参解析（纯 Kotlin + org.json，JVM 单测）
         JsResult.kt             # 回调载荷（统一 errorMessage；定位 v2 形态）
         AmapJsBridge.kt         # @JavascriptInterface 原生通道（12 方法，每窗口一个实例），回调必达
       window/
-        BridgeWindow.kt         # 一个窗口 = WebView + 专属桥实例 + 拦截策略；导航拦截顺序；注入
-        WindowStack.kt          # 窗口栈：push / pop / 返回键 / 重置 / 释放
+        NavBarPolicy.kt         # pushWindow 导航栏规则（纯函数，JVM 单测）：总闸 → hideBar=1 → title → h5Title=1 → 无栏
+        BridgeWindow.kt         # 一个窗口 = rootView(MaterialToolbar 可选 + WebView) + 专属桥实例 + 拦截策略；导航拦截顺序；注入
+        WindowStack.kt          # 窗口栈：push / pop / 返回键 / 重置 / 释放；导航栏总闸 masterNavBarEnabled
       location/                 # 定位三档（不变）：LocationProvider / System / Mock / Amap(降级) / CoordinateConverter
     app/src/main/assets/
       loader.js                 # JS 门面：window.loadJSBridge / window.JSBridge / JSBridgeKeys（12 项）
@@ -189,7 +191,7 @@ docs/
       pay-transit.html          # 支付中转模拟页（pushWindow 新窗口内验证唤端 / 自动关窗 / popWindow）
       bridge-demo.html          # 页面侧 loadJSBridge 最小参考实现（v2，给 H5 侧 / 电信侧照抄）
     app/src/test/java/io/github/joniexu/jsbridgedemo/
-      bridge/BridgeParamsTest.kt, bridge/JsResultTest.kt, location/CoordinateConverterTest.kt
+      bridge/BridgeParamsTest.kt, bridge/JsResultTest.kt, location/CoordinateConverterTest.kt, log/StatusLogTest.kt, window/NavBarPolicyTest.kt
     tools/
       cdp-eval.ps1              # WebView 远程调试求值助手（-UrlMatch 可按 URL 选窗口）
     docs/                       # 需求档案、架构、业务域、复盘
@@ -211,6 +213,7 @@ docs/
 5. **坐标口径**：浮点度数（Number）、**GCJ-02**、≤6 位小数为精度上限非定长、**禁止 ×10⁶ 整型**；系统定位 WGS-84 必须转换后再回传；定位回调固定携带 `city`（JSD-002 本次为空串）/ `coordType:'gcj02'` / `code`。
 6. **窗口语义**：`pushWindow` 开窗即回调，`url` 必须为 http/https 且过白名单；`headers` 仅首次加载附加；`popWindow` **直接关闭发起调用的窗口**（根窗口关闭容器），不用 `goBack()` 代替；返回键按「top 可后退 → 栈 → 关闭容器」。
 7. **唤端拦截**：`interceptUrls` 前缀匹配**先于**白名单判断（否则 scheme 被白名单先吞）；按窗口独立配置，根窗口挂默认前缀 `["alipay","weixin","sms","tel"]`；唤端与自动关窗均异步执行，同一窗口只自动关一次；未安装目标 APP 时提示并保留窗口。规则详见 `docs/domains/宿主容器与安全/唤端拦截-interceptUrls.md`。
+8. **窗口导航栏（JSD-003）**：根窗口永不建栏；`pushWindow` 窗口按五级规则——① 面板总闸关 → 无栏；② `url` query `hideBar=1` → 无栏（覆盖 title）；③ `title` 非空 → 有栏标题=title；④ `url` query `h5Title=1` → 有栏标题取网页标题（持续跟随）；⑤ 其余 → 无栏。导航栏仅返回键 + 标题，返回键与系统返回键同语义（可后退 → 页面侧 `history.back()`；否则关窗）；`setTitle` 更新发起窗口的栏标题，无栏仅记日志。口径参照中旅 Flutter 体系（`title` / `hideBar` / `h5Title`），电信侧支持情况见 JSD-003 TBD-2。规则详见 `docs/domains/宿主容器与安全/窗口导航栏-hideBar-h5Title.md`。
 
 ### 域名白名单（安全）
 

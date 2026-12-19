@@ -1,0 +1,266 @@
+{
+  "requirementId": "JSD-003",
+  "updatedAt": "2026-12-19",
+  "humanOwner": "JohnieXu",
+  "phase1": {
+    "status": "COMPLETED",
+    "closedAt": "2026-12-19",
+    "artifacts": [
+      "docs/requirements/JSD-003/PRD.md",
+      "docs/requirements/JSD-003/JSD-003-需求分析.md"
+    ],
+    "grillRounds": 1,
+    "subplanOwnerConfirmed": {
+      "S0": "JohnieXu",
+      "confirmedAt": "2026-12-19"
+    },
+    "factSync": "e5f587e（JSD-002 真机冒烟完成）→ PRD 与需求分析已同步；AC-1 测量口径改为 CDP + wm size（MIUI uiautomator dump 不可用）"
+  },
+  "phase2Gate": {
+    "status": "READY",
+    "note": "Phase2 入口复核通过：两项资料 READY（后端开发方案豁免已记录；API 文档以契约文档充当）",
+    "apiDocument": {
+      "status": "READY",
+      "source": "《电信APP能力接入方案-对外v2.md》§4.3 / §5.3 + 《高德用车JsBrdige技术文档》pushWindow / setTitle + 中旅体系 host-navbar-visibility-caliber.md / webviewNavigation.js（h5-journey-monorepo）",
+      "evidence": "title 语义、导航栏形态待确认、保留 query、返回/关闭口径、hideBar=1 用法已读取并落入开发方案 §3.6"
+    },
+    "backendDevelopmentPlan": {
+      "status": "READY",
+      "mode": "waiver",
+      "reason": "纯本地 Android 联调 demo 的容器 UI 重构与 pushWindow 导航栏，无后端逻辑与后端接口改动；jsbridge 契约为宿主原生能力契约而非后端 API",
+      "confirmedAt": "2026-12-19"
+    },
+    "developmentTemplate": {
+      "status": "READY",
+      "mode": "exception",
+      "note": "unsop-core 0.2.1 缓存含 templates/ARCHITECTURE.md、domain-README.md 与 scripts/unsop-validate-phase2-plan.mjs，无开发方案模板与 native overlay 模板；按 core 骨架 + JSD-002 先例结构编制，脚本自检替代"
+    }
+  },
+  "subplans": [
+    {
+      "subplanId": "S0",
+      "name": "容器页调试区弹层化 + pushWindow 导航栏（单方案，无拆分）",
+      "repo": "jsbridge-android-demo",
+      "repoRemote": "git@github.com:JohnieXu/demo.git（子目录 jsbridge-android-demo/，分支 next）",
+      "owner": "JohnieXu",
+      "status": "Phase5 收口完成（有条件通过）；已提交推送 next；待 §5 清单 / 联调首日复核",
+      "plan": "开发方案.md"
+    }
+  ],
+  "phase2": {
+    "status": "COMPLETED",
+    "updatedAt": "2026-12-19",
+    "artifacts": [
+      "docs/requirements/JSD-003/开发方案.md",
+      "docs/requirements/JSD-003/REASONING.md",
+      "docs/requirements/JSD-003/进度.json"
+    ],
+    "grillRounds": 1,
+    "decisions": "D-01 Material 1.14.0；D-08 h5Title 持续跟随；D-09 自测页手动 19~22（用户按推荐确认 2026-12-19）；D-02~D-07 / D-10~D-12 为方案内选型",
+    "review": "人工方案评审通过（JohnieXu，2026-12-19）；授权进入 Phase3",
+    "selfCheck": "PASS（2026-12-19）：unsop-validate-phase2-plan.mjs 17 项全部通过，错误 0 / 提示 0（含 --progress）"
+  },
+  "schedule": {
+    "mode": "单负责人顺排",
+    "criticalPath": ["TASK-U01", "TASK-U02", "TASK-U03", "TASK-U04", "TASK-U05", "TASK-U06", "TASK-U07"],
+    "totalWorkdays": 6,
+    "externalWaits": [
+      "真机 USB 调试授权（TASK-U07）",
+      "C 端联调账号人工输入（TASK-U07，不入库）",
+      "电信侧 hideBar / h5Title 支持口径（TBD-2，联调前）"
+    ]
+  },
+  "tasks": [
+    {
+      "taskId": "TASK-U01",
+      "name": "工程基座：Material 依赖 + AppCompat / 主题迁移",
+      "subplanId": "S0",
+      "layer": "app（工程配置 / Activity 基类 / 主题）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 0.5,
+      "aiWork": "build.gradle.kts 加 material:1.14.0；themes.xml（Material3 Light NoActionBar）；Manifest；两 Activity 迁 AppCompatActivity；构建验证",
+      "humanWork": "确认 APK 体积可接受；Material3 外观走查",
+      "dependencies": [],
+      "acceptance": "AC-15：构建通过、两页主题一致、JSBridgeKeys 仍 12 项；AC-17 构建部分",
+      "evidence": "assets/device/phase3-u01-01-home.png、phase3-u01-02-container.png；assembleDebug ✅；testDebugUnitTest 26/26；CDP JSBridgeKeys=12；APK 6.5MB；deps material:1.14.0/core:1.16.0",
+      "status": "已完成（真机走查）"
+    },
+    {
+      "taskId": "TASK-U02",
+      "name": "日志核心 StatusLog",
+      "subplanId": "S0",
+      "layer": "app/log（纯逻辑）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 0.5,
+      "aiWork": "新建 log/StatusLog.kt（环形 200 / 时间戳 / 未读 / 清空 / logcat 同步）+ StatusLogTest",
+      "humanWork": "确认时间戳格式与 logcat 同步口径",
+      "dependencies": [],
+      "acceptance": "StatusLogTest 全绿；行为与 PRD 流程 5 一致",
+      "evidence": "StatusLogTest 6/6（环形 200 / 时间戳 / 未读 / clear / markRead / 空消息）",
+      "status": "已完成（单测）"
+    },
+    {
+      "taskId": "TASK-U03",
+      "name": "导航栏策略 NavBarPolicy",
+      "subplanId": "S0",
+      "layer": "app/window（纯逻辑）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 0.5,
+      "aiWork": "新建 window/NavBarPolicy.kt（五级优先级 + 组合冲突）+ NavBarPolicyTest 矩阵",
+      "humanWork": "对照 PRD 流程 7 / 需求分析 §7.1 逐条核对用例表",
+      "dependencies": [],
+      "acceptance": "NavBarPolicyTest 全绿；每条规则至少一个用例",
+      "evidence": "NavBarPolicyTest 14/14（五级 + 组合冲突 + query 边界）",
+      "status": "已完成（单测）"
+    },
+    {
+      "taskId": "TASK-U04",
+      "name": "窗口视图重构：Toolbar + WebView + 标题 + 返回键",
+      "subplanId": "S0",
+      "layer": "app/window（视图 + 导航）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 1,
+      "aiWork": "BridgeWindow rootView（MaterialToolbar 可选 + WebView）、NavBarPolicy 接入、onReceivedTitle 跟随、setNavBarTitle、返回键；WindowStack masterNavBarEnabled / rootView 增删；AmapJsBridge.setTitle 对接；CDP 四档验证",
+      "humanWork": "真机走查四档形态；导航栏高度与返回图标观感",
+      "dependencies": ["TASK-U01", "TASK-U03"],
+      "acceptance": "AC-20~AC-25；AC-16（12 用例仍 12/12 且开窗有栏）",
+      "evidence": "assets/device/phase3-u04-01~10：title 有栏 / hideBar 无栏 / h5Title 取网页标题 / 无参无栏 / setTitle 有栏+无栏 / 返回键关窗+页内后退 / 自动用例 12/12；单测 40/40",
+      "status": "已完成（真机 CDP 四档）"
+    },
+    {
+      "taskId": "TASK-U05",
+      "name": "容器页 UI：WebView 全屏 + FAB + 调试面板",
+      "subplanId": "S0",
+      "layer": "app（容器编排 / UI）",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 1.5,
+      "aiWork": "activity_main.xml 重写；dialog_debug_panel.xml；MainActivity（StatusLog 接入 / FAB 拖动与徽标 / BottomSheet 四区块 / URL 预填 / 总闸开关 / OnBackPressedDispatcher / onDestroy dismiss）；strings 文案",
+      "humanWork": "真机走查面板四区块、FAB 手感、键盘顶起体验、中旅/电信形态对照",
+      "dependencies": ["TASK-U01", "TASK-U02", "TASK-U04"],
+      "acceptance": "AC-1~AC-14、AC-26",
+      "evidence": "assets/device/phase3-u05-01~15：全屏 2305/2400（100% 可用区域）/ 面板四区块 / FAB 拖动贴边 / URL 预填 / 加载通过与拦截 / 重载与回入口 / 切档位与授权 / 清空 / 复制 Toast / 徽标 / 返回键关面板 / 总闸开关；logcat phase3-logcat-jsbridge.txt",
+      "status": "已完成（真机走查 14 项）"
+    },
+    {
+      "taskId": "TASK-U06",
+      "name": "文档同步",
+      "subplanId": "S0",
+      "layer": "docs",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 0.5,
+      "aiWork": "ARCHITECTURE / AGENTS / docs README / BUILD / JSD-002 联调清单 五处改写与交叉核对",
+      "humanWork": "核对 AGENTS 契约段与导航栏规则措辞",
+      "dependencies": ["TASK-U04", "TASK-U05"],
+      "acceptance": "AC-19：五处文档与代码一致",
+      "evidence": "AGENTS / ARCHITECTURE / BUILD / docs README / JSD-002 联调清单（含 §五 回归）16 处替换；开发方案 §3.7 回写；校验脚本 PASS",
+      "status": "已完成"
+    },
+    {
+      "taskId": "TASK-U07",
+      "name": "回归与真机取证",
+      "subplanId": "S0",
+      "layer": "assets / 测试 / 证据",
+      "repo": "jsbridge-android-demo",
+      "humanOwner": "JohnieXu",
+      "timeWorkdays": 1.5,
+      "aiWork": "test.html 手动 19~22；单测 + 构建全量；模拟器冒烟；真机 adb + CDP（四档 / setTitle / wm size 测量 / logcat）；证据整理；JSD-003 冒烟执行报告；回写 JSD-002 联调清单",
+      "humanWork": "真机连接与 USB 授权；C 端联调账号输入（不入库）；联调清单 ①~④ 人工确认；UI 走查签字",
+      "dependencies": ["TASK-U01", "TASK-U02", "TASK-U03", "TASK-U04", "TASK-U05", "TASK-U06"],
+      "acceptance": "AC-16~AC-18、AC-20~AC-23 真机证据；AC-1 真机测量记录",
+      "evidence": "JSD-003-冒烟执行报告.md（AC 26/26）；assets/device/ac1-measurement.md；device/*（47 文件：截图 + logcat）；emulator-*（3）；单测 46/46；模拟器 12/12；真机 12/12 + 手动 13~22 + 联调桥层 4/4；2 篇 retro",
+      "status": "已完成（模拟器 + 真机）"
+    }
+  ],
+  "phase3": {
+    "status": "COMPLETED",
+    "mode": "小需求：按 TASK 复述→编码→自测，全部完成后一次合并 checkpoint（U01~U07 连续执行，用户「do phase3」授权）",
+    "confidenceThreshold": 0.8,
+    "basis": "demo 工具，无资金 / 合规 / 隐私敏感面；导航栏与面板为容器 UI，不上调",
+    "artifactsList": ["docs/requirements/JSD-003/JSD-003-编码完成报告.md","docs/requirements/JSD-003/JSD-003-提测影响范围.md","docs/requirements/JSD-003/JSD-003-冒烟执行报告.md","docs/requirements/JSD-003/assets/*"],
+    "minimalDecisions": [
+      "U01：入口页标题仍为 JSD-002，U06 顺带更新 strings（非契约）",
+      "U04：MaterialToolbar addView 未显式宽度 → LinearLayout 默认 WRAP_CONTENT，首轮真机截图发现右侧透出下层窗口；已改显式 MATCH_PARENT + colorSurface 背景",
+      "U04（运行时事实，需沉淀）：Redmi K30 / Android 12 WebView 上，JS 触发的跨文档导航后 canGoBack()=false 且 goBack() no-op，但 copyBackForwardList() 有条目（index=1/2）、页面 history.back() 可靠；返回键改用 currentIndex>0 判断 + evaluateJavascript(history.back())，与 v2 §5.3-3「H5 页面内部返回由 history.back() 处理」一致",
+      "U04：setTitle 作用于发起调用的窗口（非栈顶），与 v1 §4.10.1「当前页面标题」一致；无栏窗口仅记日志不造栏",
+      "U05：打开面板同步控件时 AdapterView.onItemSelected 异步派发导致重建定位 provider → onItemSelected 改为同档位不重建；Switch 用 syncingPanel 标志拦截同步回调（SwitchCompat 无公开 listener getter）",
+      "U05：徽标被 FAB elevation（6dp）按 Z 序遮挡 → 徽标 elevation=8dp",
+      "U05（测试注意）：ESCAPE 会关闭 BottomSheetDialog；收软键盘用 BACK（IME 消费时安全）",
+      "U07（模拟器发现）：API 35+ 强制 edge-to-edge 使 WebView 延伸到状态栏下 → 两页根布局 fitsSystemWindows=true，复测容器 [0,63][1080,2337]"
+    ],
+    "selfTestRounds": "U04 轮 1 发现 Toolbar 宽度缺陷 → 修正 1 轮；U04 返回键 canGoBack/goBack 现象 → 定位后修正 1 轮（改为后退列表 + history.back）；U05 轮 1 面板同步误触发 / 徽标 Z 序遮挡 → 修正 1 轮；U07 模拟器发现 edge-to-edge 偏差 → 修正 1 轮并复测；其余 TASK 首轮通过",
+  },
+  "phase4": {
+    "status": "COMPLETED",
+    "threshold": 0.8,
+    "standard": "AGENTS.md 全局规范段 §4–§6（L1）+ 本仓契约关键约定 1~8 + 等价重构门禁（开发方案 §6 基线表 13 行四类证据已回填核对）；无 docs/review-standard.md、无 review MCP、无 native overlay → 逐条手工自查",
+    "artifacts": [
+      "docs/requirements/JSD-003/JSD-003-CodeReview过程.md",
+      "docs/requirements/JSD-003/JSD-003-模块置信度清单.md"
+    ],
+    "findings": "F-1 StatusLog 未读计数锁外自增 / F-2 FAB 拖动 coerceIn 极值 / F-3 toolbar 字段声明顺序 / F-4 返回键注释漂移，均 info 且已修复复测；critical 0 / warning 0",
+    "recheck": "assembleDebug 无警告 ✅；testDebugUnitTest 46/46 ✅；真机 setTitle / h5Title / FAB 拖动 / 徽标复测 ✅（assets/device/phase4-01~03）",
+    "confidence": { "high": 10, "low": 0, "lowest": "MainActivity.kt 0.85" },
+    "pendingHuman": "全局规范 §5 AI 代码人工确认清单 5 项；UI 观感（面板按钮折行 / FAB 形态）；联调首日 C 端真实链路复核"
+  },
+  "phase5": {
+    "status": "COMPLETED",
+    "conclusion": "有条件通过（核心链路真机 + 模拟器真实通过，AC 26/26；剩余为人工 UI 走查 / §5 清单 / 联调首日 C 端真实链路复核 / TBD-2 电信口径）",
+    "phase6": "不适用（Stack Overlay.runtime-smoke: none）；仓库质量门③冒烟已在本期完成",
+    "metrics": {
+      "sourceLinesAdded": 403,
+      "sourceLinesDeleted": 166,
+      "appFilesChangedOrNew": 18,
+      "unitTests": "46/46",
+      "selfTestAuto": "12/12（真机 + 模拟器）",
+      "acceptance": "AC-1~AC-26 26/26；联调桥层 4/4",
+      "aiCodePercent": 100,
+      "humanDecisionRounds": "5 轮 23 项（Phase5 收口：提交推送 / 沉淀 K-5 K-6 / UI 不改）",
+      "confidence": "高 10 / 低 0（阈值 0.8）",
+      "apk": "7.7MB"
+    },
+    "artifacts": [
+      "docs/requirements/JSD-003/JSD-003-研发报告.md",
+      "docs/requirements/JSD-003/JSD-003-人工干预汇总.md",
+      "docs/requirements/JSD-003/JSD-003-知识资产候选清单.md",
+      "docs/requirements/JSD-003/JSD-003-提测影响范围.md（§八 集成验收结论）",
+      "docs/HANDOFF.md §〇",
+      "docs/domains/宿主容器与安全/README.md"
+    ],
+    "delivery": "已提交推送至 next（2026-12-19，用户授权；范围仅 jsbridge-android-demo/，Conventional Commits scope jsbridge）；UI 观感两项用户裁决本次不改；K-5 / K-6 已沉淀"
+  },
+  "realDeviceSmoke": {
+    "status": "COMPLETED",
+    "device": "Redmi K30 (phoenix) / Android 12 (SDK 31) / MIUI / 1080x2400@440 + 模拟器 Medium_Phone_API_36.1（API 36）",
+    "result": "AC-1~AC-26 26/26 通过；自动用例 12/12（真机 + 模拟器）；手动 13~22 通过（15 地图预期负路径）；联调桥层 4/4；FATAL 0",
+    "note": "JSD-002 真机冒烟已由 e5f587e 完成；本期为容器 UI 改造后的回归（Redmi K30 adb + CDP；模拟器 dump 交叉验证）",
+    "measurement": "AC-1 用 CDP 读 window.innerHeight × devicePixelRatio 对比 adb shell wm size 可用高度（MIUI uiautomator dump 不可用）；模拟器补 dump"
+  },
+  "humanInterventions": [
+    {
+      "at": "2026-12-19",
+      "round": "PRD grill 第 1 轮 + 补充轮 / Phase1 grill 第 1 轮",
+      "summary": "D1~D13、A-1~A-7（见需求分析 §12）"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase2 grill 第 1 轮",
+      "summary": "3 题（Material 1.14.0 / 自测页补手动 19~22 / h5Title 持续跟随）按推荐 → D-01 / D-08 / D-09"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase3 / Phase4",
+      "summary": "Phase3「do phase3」连续执行，8 项模块内最小决策（进度 phase3.minimalDecisions）；Phase4「do phase4」，4 项 info 自修自测，无需人工裁决；§5 清单待人工"
+    },
+    {
+      "at": "2026-12-19",
+      "round": "Phase5",
+      "summary": "用户裁决 3 项：提交推送（已执行，next）/ 沉淀 K-5 导航栏叶子文档 + K-6 Material 坑合集（已回写）/ UI 观感本次不改"
+    }
+  ]
+}

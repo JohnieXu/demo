@@ -216,8 +216,9 @@ class AmapJsBridge(
         val title = BridgeParams.string(paramsJson, "title")
         mainHandler.post {
             try {
-                activity.title = title
-                onStatus("宿主标题已设置：$title")
+                // JSD-003：写当前窗口导航栏标题；无栏窗口仅记日志（不造栏）
+                val applied = window.setNavBarTitle(title)
+                onStatus(if (applied) "导航栏标题已设置：$title" else "无导航栏窗口，setTitle 仅记录：$title")
                 deliverOnMain(callbackId, JsResult.ok("title" to title))
             } catch (e: Throwable) {
                 deliverOnMain(callbackId, JsResult.fail(JsResult.CODE_FAIL, "设置标题失败：${e.message}"))

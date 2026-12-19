@@ -36,7 +36,8 @@ $env:GRADLE_USER_HOME = "G:\gradle"      # ← 缺这行就会重新下载 Gradl
 >
 > **真机（MIUI）驱动要点**（JSD-002 实测）：`uiautomator dump` 对本 app 返回 `null root node`（旧 ui.xml 残留会误导读成桌面），
 > 用 `screencap` 截图 + CDP `getBoundingClientRect` / `elementFromPoint` 定位后 `input tap`，或 CDP `Input.dispatchMouseEvent`（可信手势，可绕过弹窗拦截）；
-> 地址栏输入后软键盘常驻（WebView 视口缩至 ~226 CSS），`KEYCODE_ESCAPE` 不收起，`KEYCODE_BACK` 由 IME 消费收起且不触发容器返回；
+> 地址栏输入后软键盘常驻（WebView 视口缩至 ~226 CSS），`KEYCODE_ESCAPE` 不收起键盘**且会关闭 BottomSheetDialog 调试面板（JSD-003 实测）**，收键盘只用 `KEYCODE_BACK`（由 IME 消费收起且不触发容器返回）；
+> **调试面板驱动（JSD-003）**：入口为右下 FAB（mini，初始中心约 (957, 2277)@1080×2400，可拖动贴边）；面板展开后「pushWindow 导航栏」Switch 约 (965, 1445)、「清空 / 复制日志」约 (164 / 405, 1447)、地址按钮行 y≈1128；位置随日志行数与键盘变化，**先截图再量坐标**。WebView 占满用 CDP `innerHeight × devicePixelRatio` 对比 `wm size`（减状态栏 insets）测量。
 > 设备 `offline ↔ unauthorized` 抖动时 `adb kill-server && adb start-server` 后恢复。
 
 **症状 → 原因对照**：
@@ -70,6 +71,8 @@ $env:GRADLE_USER_HOME = "G:\gradle"
 
 # 启动模拟器（最小化后台运行）
 Start-Process "D:\Programs\Android\SDK\emulator\emulator.exe" -ArgumentList "-avd","Medium_Phone_API_36.1","-no-snapshot-save" -WindowStyle Minimized
+# 注意（JSD-003 实测）：由一次性命令派生的 emulator.exe 会随该命令结束被回收——AI 会话中请在长驻会话里直接运行
+#   emulator.exe（-no-snapshot-load 冷启约 30s），adb 操作另开会话；真机 + 模拟器同时在线时所有 adb 命令带 -s <serial>
 
 # 设备安装与启动
 adb devices -l

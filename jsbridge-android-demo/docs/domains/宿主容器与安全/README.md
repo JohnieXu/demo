@@ -1,8 +1,8 @@
 # 宿主容器与安全 业务域
 
 > owner: JohnieXu
-> updated: 2026-12-19
-> related: ../../ARCHITECTURE.md, ./唤端拦截-interceptUrls.md
+> updated: 2026-12-19（JSD-003 补实：窗口导航栏 / 返回键 / edge-to-edge）
+> related: ../../ARCHITECTURE.md, ./唤端拦截-interceptUrls.md, ./窗口导航栏-hideBar-h5Title.md
 >
 > 本文件是该业务域的**导航页**（≤100 行）。详细规则拆到同目录的叶子文档，每篇 ≤1000 行。
 
@@ -17,13 +17,17 @@
 | 域名白名单 | `BridgeConfig.PAGE_WHITELIST`，只管主框架页面加载，不管 XHR |
 | 拦截前缀 `interceptUrls` | `pushWindow` 入参，按 URL 前缀命中后取消加载并交系统唤端，见 `./唤端拦截-interceptUrls.md` |
 | `closeWhenLaunch` | 唤端成功后是否自动关闭本次 `pushWindow` 新开的 WebView（可选，默认 `false`） |
-| 窗口栈 | 单 Activity 内多个 WebView；一个窗口 = 一个 WebView + 一个绑定该 WebView 的原生桥实例 |
+| 窗口栈 | 单 Activity 内多个 WebView；一个窗口 = 一个 rootView（可选 MaterialToolbar + WebView）+ 一个绑定该 WebView 的原生桥实例 |
+| 窗口导航栏 | `pushWindow` 新窗口顶部的原生栏（仅返回键 + 标题）；根窗口永不建栏；显隐按五级规则：面板总闸关 → `url` query `hideBar=1` → `title` 非空 → `h5Title=1` → 无栏（JSD-003，口径参照中旅 Flutter 体系） |
+| 调试面板 / FAB | 容器页常驻调试区已迁入 FAB → BottomSheet 面板（地址 / 定位 / 系统 / 日志），WebView 占满可用区域（JSD-003） |
 | 联调放行 | 联调入口与自测入口共用同一白名单（JSD-002 决策），支付中转域名手工维护 |
 
 ## 关键业务规则（索引）
 
 - 唤端拦截（`interceptUrls`）：前缀匹配、顺序先于白名单、按窗口独立配置、异步唤端 / 关窗 → 见 `./唤端拦截-interceptUrls.md`
 - 窗口栈 / 返回键 / `pushWindow` 白名单校验：见 `../../ARCHITECTURE.md`「窗口栈与导航拦截」与 `../../requirements/JSD-002/开发方案.md` §3.3–3.4
+- 窗口导航栏（`title` / `hideBar=1` / `h5Title=1` 五级规则、组合冲突、`setTitle`、总闸）：见 `../../AGENTS.md`「契约关键约定」8 与 `../../ARCHITECTURE.md`「窗口栈与导航拦截」，详见 `./窗口导航栏-hideBar-h5Title.md`（含五级规则、组合冲突、中旅口径对照、TBD-2）
+- 返回键语义：面板打开 → 先关面板；top 后退列表 `currentIndex > 0` → 页面侧 `history.back()`；栈 >1 → 关窗；根窗口 → 关容器（不用 `canGoBack()` / `goBack()`，见已知坑）
 - 白名单与注入时机：`bridge/BridgeConfig.kt`（三处校验）、`window/BridgeWindow.kt`（每窗口每文档注入）；历史口径见 `../../requirements/JSD-001/开发方案.md` §5.4
 
 ## 边界与禁区
@@ -35,12 +39,17 @@
 ## 已知坑
 
 - 前缀拦截若排在白名单判断之后，`weixin://` 等 scheme URL 会先被白名单（非 http、无 host）吞掉，永远走不到唤端 → 见叶子文档「demo 实现约定」。
+- 该 WebView 对 JS 触发的导航 `canGoBack()` 可能返回 false、`goBack()` no-op（后退列表却有条目）→ 返回键判定用 `copyBackForwardList().currentIndex > 0`、执行用 `history.back()` → `../../retro/2026-12-19-webview-返回键canGoBack不可靠改用history.back.md`。
+- Android 15+（API 35+）强制 edge-to-edge，WebView 会压到状态栏下 → 根布局 `fitsSystemWindows`；「WebView 占满」须在 API 35+ 模拟器用 dump 复核 → `../../retro/2026-12-19-api35-edge-to-edge强制需fitsSystemWindows.md`。
 
-## 相关代码入口（JSD-002）
+## 相关代码入口（JSD-002 / JSD-003）
 
-- `app/src/main/java/io/github/joniexu/jsbridgedemo/window/BridgeWindow.kt` — 导航拦截、注入、销毁、DEBUG 虚拟主机
-- `app/src/main/java/io/github/joniexu/jsbridgedemo/window/WindowStack.kt` — 窗口栈与返回键
-- `app/src/main/java/io/github/joniexu/jsbridgedemo/MainActivity.kt` — 容器编排、状态栏、`onDestroy` 释放
+- `app/src/main/java/io/github/joniexu/jsbridgedemo/window/NavBarPolicy.kt` — `pushWindow` 导航栏五级规则（纯函数，JVM 单测）
+- `app/src/main/java/io/github/joniexu/jsbridgedemo/log/StatusLog.kt` — 调试日志环形缓冲 / 时间戳 / 未读 / logcat 同步
+
+- `app/src/main/java/io/github/joniexu/jsbridgedemo/window/BridgeWindow.kt` — 窗口 rootView（可选 MaterialToolbar + WebView）、导航拦截、注入、销毁、DEBUG 虚拟主机
+- `app/src/main/java/io/github/joniexu/jsbridgedemo/window/WindowStack.kt` — 窗口栈、导航栏总闸、返回键（后退列表 + `history.back()`）
+- `app/src/main/java/io/github/joniexu/jsbridgedemo/MainActivity.kt` — 容器编排（全屏 WebView / FAB / 调试面板 / 返回键）、`onDestroy` 释放
 - `app/src/main/java/io/github/joniexu/jsbridgedemo/bridge/BridgeConfig.kt` — 白名单 / 默认前缀 / DEBUG 主机
 
 ## 相关接口
