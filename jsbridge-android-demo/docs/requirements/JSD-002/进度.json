@@ -202,6 +202,17 @@
     ],
     "delivery": "已提交并推送至仓库默认分支 next（2026-12-19，范围仅 jsbridge-android-demo/）；§5 人工确认清单与真机冒烟仍待人工（见人工干预汇总 §三）"
   },
+  "realDeviceSmoke": {
+    "status": "COMPLETED",
+    "device": "Redmi K30 (phoenix) / Android 12 (SDK 31) / MIUI / 1080x2400@440",
+    "apk": "app-debug.apk 最终构建（含 Phase4 修复），2026-12-19 19:03:36 安装",
+    "result": "通过 16 / 预期负路径 1（地图导航 -1，真机无地图应用）/ 未通过 1（AC-9 ④：H5 首页返回未调 popWindow，h5 仓缺口）；FATAL 0",
+    "autoCases": "12/12",
+    "windowSemantics": "微信 / 支付宝唤端成功 + 自动关窗一次；[] 不拦截；popWindow 回自测页 / 回入口页",
+    "ac9": { "1": "通过（H5 内桥挂载 12 项）", "2": "桥层通过（H5 自发调用 getCurrentLocation，city 空串）", "3": "桥层通过（H5 文档内 makePhoneCall → 拨号盘）", "4": "未通过（H5 侧缺口，转交 h5 仓）" },
+    "resolvedItems": "A-5 已关闭（微信 / 支付宝已装）；A-4 / R-01 已核实（同 WebView 导航）；R-02 已核实（C 端未拼接 externalApp，H5 桥握手降级可用）",
+    "artifacts": ["docs/requirements/JSD-002/JSD-002-冒烟执行报告.md", "docs/requirements/JSD-002/assets/device/*（22 张截图 + logcat）"]
+  },
   "humanInterventions": [
     {
       "at": "2026-12-19",

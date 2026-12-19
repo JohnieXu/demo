@@ -1,0 +1,65 @@
+--------- beginning of main
+12-19 18:55:47.024 21350 22808 D JSBridge: popWindow
+12-19 18:55:47.047 21350 21350 D JSBridge: window destroyed
+12-19 18:55:51.445 21350 22808 D JSBridge: getSystemInfo {}
+12-19 18:55:51.460 21350 22808 D JSBridge: getCurrentLocation {}
+12-19 18:55:51.472 21350 22808 D JSBridge: setClipboard {text: <12 chars>}
+12-19 18:55:51.547 21350 22808 D JSBridge: setTitle {"title":"JSD-002 标题测试"}
+12-19 18:55:51.579 21350 22808 D JSBridge: getAppName
+12-19 18:55:51.589 21350 22808 D JSBridge: getAuthData
+12-19 18:55:51.604 21350 22808 D JSBridge: hideKeyboard
+12-19 18:55:51.618 21350 22808 D JSBridge: makePhoneCall {number: <present>}
+12-19 18:55:51.629 21350 22808 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 18:55:51.631 21350 22808 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 18:55:51.635 21350 22808 D JSBridge: pushWindow {headers: <true>, interceptUrls: <false>}
+12-19 18:55:51.637 21350 22808 D JSBridge: setClipboard {text: <0 chars>}
+12-19 18:55:51.639 21350 22808 D JSBridge: openMapNavigation {"latitude":"x","longitude":1}
+12-19 18:55:51.646 21350 22808 D JSBridge: openShare
+12-19 18:55:53.156 21350 22808 D JSBridge: pushWindow {headers: <true>, interceptUrls: <true>}
+12-19 18:56:03.560 21350 21350 D JSBridge: window destroyed
+12-19 18:56:14.287 21350 22808 D JSBridge: getSystemInfo {}
+12-19 18:56:43.205 21350 22808 D JSBridge: openMapNavigation {"name":"厦门市人民政府","latitude":24.4798,"longitude":118.0894,"coordType":"gcj02"}
+12-19 18:56:54.885 21350 22808 D JSBridge: openShare
+12-19 18:57:01.950 21350 22808 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 18:57:04.088 21350 22808 D JSBridge: popWindow
+12-19 18:57:04.103 21350 21350 D JSBridge: window destroyed
+12-19 18:57:05.534 21350 22808 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 18:57:09.598 21350 22808 D JSBridge: popWindow
+12-19 18:57:09.607 21350 21350 D JSBridge: window destroyed
+12-19 18:57:12.039 21350 22808 D JSBridge: popWindow
+12-19 18:57:12.055 21350 21350 D JSBridge: window destroyed
+12-19 18:57:20.404 21350 21350 D JSBridge: window destroyed
+12-19 18:59:06.229 21350 21350 D JSBridge: window destroyed
+12-19 18:59:08.855 21350 21350 D JSBridge: window destroyed
+12-19 19:11:09.567 28388 28615 D JSBridge: getSystemInfo {}
+12-19 19:11:09.580 28388 28615 D JSBridge: getCurrentLocation {}
+12-19 19:11:09.607 28388 28615 D JSBridge: setClipboard {text: <12 chars>}
+12-19 19:11:09.673 28388 28615 D JSBridge: setTitle {"title":"JSD-002 标题测试"}
+12-19 19:11:09.697 28388 28615 D JSBridge: getAppName
+12-19 19:11:09.706 28388 28615 D JSBridge: getAuthData
+12-19 19:11:09.717 28388 28615 D JSBridge: hideKeyboard
+12-19 19:11:09.729 28388 28615 D JSBridge: makePhoneCall {number: <present>}
+12-19 19:11:09.740 28388 28615 D JSBridge: pushWindow {headers: <false>, interceptUrls: <false>}
+12-19 19:11:09.742 28388 28615 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 19:11:09.747 28388 28615 D JSBridge: pushWindow {headers: <true>, interceptUrls: <false>}
+12-19 19:11:09.753 28388 28615 D JSBridge: setClipboard {text: <0 chars>}
+12-19 19:11:09.757 28388 28615 D JSBridge: openMapNavigation {"latitude":"x","longitude":1}
+12-19 19:11:09.759 28388 28615 D JSBridge: openShare
+12-19 19:11:11.267 28388 28615 D JSBridge: pushWindow {headers: <true>, interceptUrls: <true>}
+12-19 19:11:28.304 28388 28388 D JSBridge: window destroyed
+12-19 19:11:46.148 28388 28615 D JSBridge: pushWindow {headers: <true>, interceptUrls: <true>}
+12-19 19:11:49.893 28388 28388 D JSBridge: window destroyed
+12-19 19:12:02.169 28388 28615 D JSBridge: pushWindow {headers: <false>, interceptUrls: <true>}
+12-19 19:12:11.086 28388 28615 D JSBridge: popWindow
+12-19 19:12:11.096 28388 28388 D JSBridge: window destroyed
+12-19 19:12:14.664 28388 28615 D JSBridge: makePhoneCall {number: <present>}
+12-19 19:12:24.526 28388 28615 D JSBridge: openMapNavigation {"name":"厦门市人民政府","latitude":24.4798,"longitude":118.0894,"coordType":"gcj02"}
+12-19 19:12:28.786 28388 28615 D JSBridge: openShare
+12-19 19:13:52.802 28388 28388 D JSBridge: window destroyed
+12-19 19:18:33.287 28388 28615 D JSBridge: getCurrentLocation {}
+12-19 19:20:13.206 28388 28615 D JSBridge: getCurrentLocation {}
+12-19 19:20:14.969 28388 28615 D JSBridge: makePhoneCall {number: <present>}
+12-19 19:20:53.777 28388 28388 D JSBridge: window destroyed
+12-19 19:20:54.651 28388 28615 D JSBridge: getCurrentLocation {}
+12-19 19:23:31.471 28388 28615 D JSBridge: popWindow
+12-19 19:23:31.484 28388 28388 D JSBridge: window destroyed

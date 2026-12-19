@@ -11,6 +11,7 @@
   - `JSD-002-编码完成报告.md` / `JSD-002-提测影响范围.md`（含 §八 集成验收结论）— Phase3
   - `JSD-002-CodeReview过程.md` / `JSD-002-模块置信度清单.md` — Phase4（critical 0；高 15 / 低 0）
   - `JSD-002-研发报告.md` / `JSD-002-人工干预汇总.md` / `JSD-002-知识资产候选清单.md` — Phase5（有条件通过）
+  - `JSD-002-冒烟执行报告.md` — 真机（Redmi K30）冒烟与联调清单执行（2026-12-19；证据 `assets/device/`）
   - `assets/` — 模拟器冒烟截图与 logcat（真机证据待 `assets/device/`）
 - [`requirements/JSD-001/`](./requirements/JSD-001/)（2026-11-28，单入口 6 方法首版）
   - `PRD.md` / `JSD-001-需求分析.md` / `开发方案.md` / `REASONING.md` / `进度.json` 及 Phase3~6 产物

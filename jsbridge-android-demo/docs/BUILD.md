@@ -33,6 +33,11 @@ $env:GRADLE_USER_HOME = "G:\gradle"      # ← 缺这行就会重新下载 Gradl
 >
 > **模拟器截图**：`-no-window` 无头模式下 `adb shell screencap` 为全黑（JSD-002 实测）；取证请用带窗口的方式启动（上例的隐藏 / 最小化窗口均可），不要加 `-no-window`。
 > **DEBUG 虚拟主机**：自测页 / 中转页经 `https://demo.local/<asset>` 加载（原生 `shouldInterceptRequest` 映射到 assets，仅 DEBUG），因契约要求 `pushWindow.url` 为 http/https，`file:///android_asset/` 不能作为开窗目标。
+>
+> **真机（MIUI）驱动要点**（JSD-002 实测）：`uiautomator dump` 对本 app 返回 `null root node`（旧 ui.xml 残留会误导读成桌面），
+> 用 `screencap` 截图 + CDP `getBoundingClientRect` / `elementFromPoint` 定位后 `input tap`，或 CDP `Input.dispatchMouseEvent`（可信手势，可绕过弹窗拦截）；
+> 地址栏输入后软键盘常驻（WebView 视口缩至 ~226 CSS），`KEYCODE_ESCAPE` 不收起，`KEYCODE_BACK` 由 IME 消费收起且不触发容器返回；
+> 设备 `offline ↔ unauthorized` 抖动时 `adb kill-server && adb start-server` 后恢复。
 
 **症状 → 原因对照**：
 
