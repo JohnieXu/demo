@@ -121,13 +121,20 @@ class MainActivity : AppCompatActivity() {
         panelSubtitle = panel.findViewById(R.id.panelSubtitle)
         logText = panel.findViewById(R.id.logText)
         logScroll = panel.findViewById(R.id.logScroll)
+        // 日志区禁用嵌套滚动上报（构造后代码设置；勿写 XML 属性——androidx.core 1.16+ NestedScrollView 构造器有 NPE 风险）：
+        // 面板根 NestedScrollView 会截断日志区的嵌套链并以「根」名义转发（嵌套 target=根），面板不超高时根无上滚空间，
+        // Behavior 据此判定内容到边界而拖拽整个面板（真机实证 preScroll consumed=dy 全量消费、日志区零滚动）。
+        // 禁用后日志区滑动不进嵌套协商 → 独立滚动、面板不被拽走；日志区外下滑仍由根容器正常拖拽面板（AC-15 / 用户实测反馈，material 1.14）
+        logScroll.isNestedScrollingEnabled = false
         swNavBar = panel.findViewById(R.id.swNavBar)
         urlInput.setText(defaultUrl)
 
         dialog = BottomSheetDialog(this).apply { setContentView(panel) }
         dialog.setOnDismissListener { renderBadge() }
-        // JSD-004 体验修正：开面板不自动聚焦地址输入框、不自动弹软键盘；点输入框仍可正常输入
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+
+        // JSD-004 体验修正：开面板不自动聚焦地址输入框、不自动弹软键盘；点输入框仍可正常输入。
+        // 用 STATE_HIDDEN（仅窗口首次获焦时隐藏）而非 ALWAYS_HIDDEN——后者会永久压制键盘，点输入框也弹不出（真机实测）
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
 
         panel.findViewById<Button>(R.id.btnLoad).setOnClickListener {
             loadUrl(urlInput.text.toString())

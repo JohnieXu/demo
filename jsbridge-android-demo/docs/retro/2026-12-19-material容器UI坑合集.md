@@ -41,4 +41,11 @@
 
 - **现象**：日志区改为 `NestedScrollView` 后，在日志文本上拖动仍不滚动（触摸被 `TextView` 自己消费）。
 - **根因**：`setTextIsSelectable(true)` 会把 `TextView` 设为 `clickable / focusableInTouchMode`，`onTouchEvent` 消费全部移动事件，父容器拿不到拖动。
-- **规则**：滚动容器内的日志类文本**不要用 `textIsSelectable`**（复制走复制按钮）；另：开面板不自动弹软键盘 = 对话框窗口设 `SOFT_INPUT_STATE_ALWAYS_HIDDEN` + 根容器 `descendantFocusability="beforeDescendants"` + `focusableInTouchMode="true"`（首焦点给根容器，用户点输入框才弹键盘）。
+- **规则**：滚动容器内的日志类文本**不要用 `textIsSelectable`**（复制走复制按钮）；另：开面板不自动弹软键盘 = 对话框窗口设 `SOFT_INPUT_STATE_HIDDEN`（仅首次获焦隐藏）+ 根容器 `descendantFocusability="beforeDescendants"` + `focusableInTouchMode="true"`（首焦点给根容器，用户点输入框才弹键盘）。**勿用 `ALWAYS_HIDDEN`**——会永久压制键盘，点输入框也弹不出（真机实测）。
+
+## 坑 7（JSD-004）：面板根 `NestedScrollView` 会「截断」内层 `NestedScrollView` 的嵌套滚动链——BottomSheet 面板里日志区被整体拖走
+
+- **现象**：BottomSheetDialog 内日志区已是 `NestedScrollView`（嵌套滚动启用），在日志区下滑仍把整个面板拖走（`dispatchNestedPreScroll` 的 `consumed == dy` 全量消费，日志区零滚动回调）。
+- **根因**：`NestedScrollView` 同时实现 NestedScrollingParent + Child。日志区 `startNestedScroll` 后被**最近父级（面板根 NestedScrollView）接受**，根再以**自己名义**向上转发（Behavior 看到的嵌套 target=根，不是日志区）；面板不超高时根 `canScrollVertically(-1)==false`，`BottomSheetBehavior.onNestedPreScroll` 判定「内容已到边界」→ 拖拽 sheet。material 1.14 的 `populateScrollingChildren` 从 sheet 递归收集滚动容器时「命中即 return」（根先命中，内层日志区永远进不了登记列表）。
+- **规则**：BottomSheet 面板内「内层独立滚动区 + 外层整体滚动」共存时，**内层滚动区用代码设置 `isNestedScrollingEnabled = false`**（构造后设置；勿写 XML 属性——androidx.core 1.16+ NestedScrollView 构造器有 NPE 风险），阻断其被根中转的嵌套协商；外层拖拽手势仍由根容器 / Behavior 正常处理。代价：内层滚到边界后不再自动交接拖拽面板（面板整体滚场景在真机不超高时不受影响）。
+- **实证方法**：给内层滚动区加 `dispatchNestedPreScroll` 日志看 `consumed` 值 + `onScrollChanged` 是否触发，一次定位「谁消费了手势」；不要凭 NestedScrollingParent 契约推测。
