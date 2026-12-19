@@ -322,7 +322,7 @@
                             app:iconTint="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
-                    <androidx.core.widget.NestedScrollView
+                    <io.github.joniexu.jsbridgedemo.ui.IndependentScrollView
                         android:id="@+id/logScroll"
                         android:layout_width="match_parent"
                         android:layout_height="170dp"
@@ -336,9 +336,10 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:padding="10dp"
+                            android:textIsSelectable="true"
                             android:textSize="11sp"
                             android:textColor="?attr/colorOnSurface" />
-                    </androidx.core.widget.NestedScrollView>
+                    </io.github.joniexu.jsbridgedemo.ui.IndependentScrollView>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

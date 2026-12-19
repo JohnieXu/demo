@@ -37,11 +37,11 @@
 - **根因**：普通 `ScrollView` 不实现 `NestedScrollingChild` 嵌套滚动协议，手势被支持该协议的外层 `NestedScrollView` 抢走。
 - **规则**：滚动容器嵌套时**内外都用 `NestedScrollView`**（支持嵌套滚动协议，到边后平滑交接给外层）。
 
-## 坑 6（JSD-004）：`TextView.textIsSelectable=true` 会吞掉拖动手势——滚动容器内「可选中文本」无法拖动滚动
+## 坑 6（JSD-004）：`TextView.textIsSelectable=true` 在自定义 `dispatchTouchEvent` 拦截锁下可与独立滚动共存
 
-- **现象**：日志区改为 `NestedScrollView` 后，在日志文本上拖动仍不滚动（触摸被 `TextView` 自己消费）。
-- **根因**：`setTextIsSelectable(true)` 会把 `TextView` 设为 `clickable / focusableInTouchMode`，`onTouchEvent` 消费全部移动事件，父容器拿不到拖动。
-- **规则**：滚动容器内的日志类文本**不要用 `textIsSelectable`**（复制走复制按钮）；另：开面板不自动弹软键盘 = 对话框窗口设 `SOFT_INPUT_STATE_HIDDEN`（仅首次获焦隐藏）+ 根容器 `descendantFocusability="beforeDescendants"` + `focusableInTouchMode="true"`（首焦点给根容器，用户点输入框才弹键盘）。**勿用 `ALWAYS_HIDDEN`**——会永久压制键盘，点输入框也弹不出（真机实测）。
+- **现象**：早期修复滚动时误删了 `android:textIsSelectable="true"`，导致日志失去长按自由选中能力；同时若仅在滚动容器的 `setOnTouchListener` 中调用 `requestDisallowInterceptTouchEvent(true)`，一旦恢复 `textIsSelectable="true"`，`TextView` 会消费 `ACTION_DOWN`，父容器的 `onTouchListener` 根本不会触发，拖动日志又会被外层 `NestedScrollView` 抢走。
+- **根因**：`textIsSelectable="true"` 会使 `TextView` 消费 `ACTION_DOWN`，普通拖动本身仍会被 `NestedScrollView.onInterceptTouchEvent` 在 `ACTION_MOVE` 接管（并不吞普通拖动）；真正失效的原因是 `onTouchListener` 拿不到被子视图消费的 `ACTION_DOWN`。
+- **规则**：把 `requestDisallowInterceptTouchEvent(true/false)` 放在子滚动容器的 **`dispatchTouchEvent`** 入口（见 `ui/IndependentScrollView.kt`），即可同时保留 `textIsSelectable="true"` 的长按自由选中/拖拽手柄与独立滚动；另：开面板不自动弹软键盘 = 对话框窗口设 `SOFT_INPUT_STATE_HIDDEN`（仅首次获焦隐藏）+ 根容器 `descendantFocusability="beforeDescendants"` + `focusableInTouchMode="true"`（首焦点给根容器，用户点输入框才弹键盘）。**勿用 `ALWAYS_HIDDEN`**——会永久压制键盘，点输入框也弹不出（真机实测）。
 
 ## 坑 7（JSD-004）：面板根 `NestedScrollView` 会「截断」内层 `NestedScrollView` 链且在禁用嵌套滚动后抢手势——BottomSheet 面板里日志区被整体拖走
 
@@ -51,8 +51,8 @@
 - **根因（双层机制，已反编译 `material 1.14.0` 与 `androidx.core 1.16.0` 字节码 + 真机复现证实）**：
   1. **开启嵌套滚动时**：`NestedScrollView` 同时实现 NestedScrollingParent + Child。日志区 `startNestedScroll` 被最近父级（面板根 `NestedScrollView`）接受，根再以自己名义转发给 `BottomSheetBehavior`（`target=根`，而非日志区）；面板不超高时根 `canScrollVertically(-1)==false`，`BottomSheetBehavior.onNestedPreScroll` 判定「内容已到边界」→ 拖拽 sheet。material 1.14 的 `populateScrollingChildren` 递归收集滚动容器时「命中即 return」（根先命中，内层日志区进不了登记列表）。
   2. **仅禁用嵌套滚动时**：日志区不再调用 `startNestedScroll`，导致外层 `NestedScrollView.getNestedScrollAxes()` 为 `0`。在 `ACTION_MOVE` 自上而下分发时，外层 `NestedScrollView.onInterceptTouchEvent` 先于日志区 `onTouchEvent` 执行，命中 `yDiff > mTouchSlop && (getNestedScrollAxes() & SCROLL_AXIS_VERTICAL) == 0` → 直接抢走触摸（`mIsBeingDragged = true`），再以自己的名义转发到 `BottomSheetBehavior` 拖走面板。
-- **规则**：BottomSheet 面板内「内层独立滚动区 + 外层整体滚动」共存时，**两步缺一不可**：
-  1. 内层滚动区代码设置 `isNestedScrollingEnabled = false`（构造后设置；勿写 XML 属性——androidx.core 1.16+ `NestedScrollView` 构造器有 NPE 风险），阻断嵌套滚动被根中转；
-  2. 内层滚动区在 `ACTION_DOWN` 且 `canScrollVertically(-1) || canScrollVertically(1)` 时调用 `parent?.requestDisallowInterceptTouchEvent(true)`（`ACTION_UP` / `ACTION_CANCEL` 置回 `false`），阻止外层 `NestedScrollView` 与 `BottomSheetBehavior` 在 `ACTION_MOVE` 抢走手势。
+- **规则**：BottomSheet 面板内「内层独立滚动区 + 外层整体滚动」共存时，统一使用 `ui/IndependentScrollView`，**两步缺一不可**：
+  1. 构造完成后代码设置 `isNestedScrollingEnabled = false`（勿写 XML 属性——androidx.core 1.16+ `NestedScrollView` 构造器有 NPE 风险），阻断嵌套滚动被根中转；
+  2. 在 `dispatchTouchEvent`（而非 `onTouchListener`，以兼容 `textIsSelectable` 等会消费 `ACTION_DOWN` 的子视图）里：`ACTION_DOWN` 且 `canScrollVertically(-1) || canScrollVertically(1)` 时调用 `parent?.requestDisallowInterceptTouchEvent(true)`，`ACTION_UP` / `ACTION_CANCEL` 在 `finally` 中置回 `false`。
   日志区外及内容未溢出时仍由外层容器 / Behavior 正常滚动与拖拽面板。代价：内层可滚动时滑到边界不再自动交接拖拽面板。
-- **实证方法**：除了看 `dispatchNestedPreScroll`，还要区分「嵌套协商消费」与「外层 `onInterceptTouchEvent` 抢手势」；修复后必须在**真机**上用面板不超高的场景实测「日志区内上下滑 + 顶边界强拖 + 头部下滑 + 空日志拖动 + 输入框弹键盘」。
+- **实证方法**：除了看 `dispatchNestedPreScroll`，还要区分「嵌套协商消费」与「外层 `onInterceptTouchEvent` 抢手势」；修复后必须在**真机**上用面板不超高的场景实测「日志区内上下滑 + 长按选中 + 拖拽选区手柄 + 点文本不弹键盘 + 头部下滑 + 输入框弹键盘」。
