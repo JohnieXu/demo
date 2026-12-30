@@ -1,7 +1,8 @@
 /**
  * loader.js —— JSBridge JS 门面（方案 A 契约，JSD-002）
  *
- * 契约真源：《电信APP能力接入方案-对外v2.md》§二/§四/§5.1 + 《…-对外v1.md》扩展方法 + 《高德用车JsBrdige技术文档》
+ * 契约真源：《电信APP能力接入方案-对外v3.md》§二/§四/§5.1（v2 基准内容 v3 未改动）+ 《…-对外v1.md》扩展方法
+ *           + v3 §4.5/§4.6 两项新增 + 《高德用车JsBrdige技术文档》
  * 机制要点：
  *  1. 本文件**只定义** window.loadJSBridge；window.JSBridge / window.JSBridgeKeys
  *     由页面侧调用 window.loadJSBridge(main) 完成挂载（与高德打车页面接入机制一致）；
@@ -20,7 +21,7 @@
   var COORD_TYPE = 'gcj02';
   var seq = 0;
 
-  /** 已实现方法（12 项 = v2 四项 + v1 八项扩展），与原生 @JavascriptInterface 一一对应。 */
+  /** 已实现方法（14 项 = v2 四项 + v1 八项扩展 + v3 两项，JSD-005），与原生 @JavascriptInterface 一一对应。 */
   var SUPPORTED = {
     makePhoneCall: true,
     getCurrentLocation: true,
@@ -33,7 +34,11 @@
     getAppName: true,
     setTitle: true,
     openShare: true,
-    getAuthData: true
+    getAuthData: true,
+
+    // ---- v3 两项（JSD-005；我方扩展方法，高德无同名能力）----
+    getSystemBarHeight: true,
+    setSystemBarStyle: true
   };
 
   /**
@@ -171,7 +176,11 @@
         getAppName: named('getAppName'),
         setTitle: named('setTitle'),
         openShare: named('openShare'),
-        getAuthData: named('getAuthData')
+        getAuthData: named('getAuthData'),
+
+        // ---- v3 两项 ----
+        getSystemBarHeight: named('getSystemBarHeight'),
+        setSystemBarStyle: named('setSystemBarStyle')
       };
 
       window.JSBridge = JSBridge;

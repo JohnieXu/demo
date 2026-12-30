@@ -20,6 +20,34 @@ class BridgeParamsTest {
     private fun invalid(json: String): BridgeParams.PushWindow.Invalid =
         BridgeParams.pushWindow(json) as BridgeParams.PushWindow.Invalid
 
+    // ---------- setSystemBarStyle（v3 §4.6，JSD-005） ----------
+
+    @Test
+    fun `systemBarStyle dark 为 boolean 时原样解析`() {
+        assertEquals(true, BridgeParams.systemBarStyle("""{"dark":true}"""))
+        assertEquals(false, BridgeParams.systemBarStyle("""{"dark":false}"""))
+    }
+
+    @Test
+    fun `systemBarStyle 缺 dark 或值为 null 时回 null`() {
+        assertNull(BridgeParams.systemBarStyle("""{}"""))
+        assertNull(BridgeParams.systemBarStyle("""{"dark":null}"""))
+        assertNull(BridgeParams.systemBarStyle("""{"other":1}"""))
+    }
+
+    @Test
+    fun `systemBarStyle dark 非 boolean 时回 null（契约外类型显式报错）`() {
+        assertNull(BridgeParams.systemBarStyle("""{"dark":"true"}"""))
+        assertNull(BridgeParams.systemBarStyle("""{"dark":1}"""))
+    }
+
+    @Test
+    fun `systemBarStyle 空、非法 JSON 或 null 入参回 null`() {
+        assertNull(BridgeParams.systemBarStyle(null))
+        assertNull(BridgeParams.systemBarStyle(""))
+        assertNull(BridgeParams.systemBarStyle("not-json"))
+    }
+
     // ---------- pushWindow ----------
 
     @Test

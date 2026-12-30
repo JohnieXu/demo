@@ -29,6 +29,9 @@ class WindowStack(
     @Volatile
     var masterNavBarEnabled: Boolean = true
 
+    /** 系统栏宿主控制器（JSD-005，v3 §4.5/§4.6/§5.3-6）：容器形态 A/B 开关 + 高度记录 + 状态栏样式。 */
+    val systemBars: SystemBarController = SystemBarController(activity)
+
     val size: Int get() = windows.size
     val top: BridgeWindow? get() = windows.lastOrNull()
 

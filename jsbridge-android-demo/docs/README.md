@@ -2,6 +2,12 @@
 
 需求档案（定稿，unsop 产物）：
 
+- [`requirements/JSD-005/`](./requirements/JSD-005/)（2026-12-31，对外方案 v3 新增能力接入：getSystemBarHeight / setSystemBarStyle + 容器形态 A/B）
+  - `PRD.md` / `JSD-005-需求分析.md` — Phase1（契约源：h5-journey-monorepo《电信APP能力接入方案-对外v3.md》origin/master 只读；用户单轮全链路授权）
+  - `开发方案.md` — **定稿**（SystemBarController 总体设计、TASK-V01~V07、验证矩阵）；`REASONING.md` / `进度.json`
+  - `JSD-005-编码完成报告.md` / `JSD-005-冒烟执行报告.md` / `JSD-005-提测影响范围.md` — Phase3（本机 Android Studio 工具链：模拟器 API 37，自动冒烟 15/15 × A/B 两形态，桥值与 CSS env() 一致性 24/24，`assets/` 13 截图 + UI dump）
+  - `JSD-005-CodeReview过程.md` / `JSD-005-模块置信度清单.md` — Phase4（critical 0 / warning 0；置信度高 12 / 低 0）
+  - `JSD-005-研发报告.md` — Phase5（集成验收：通过；`runtime-smoke: none`，Phase6 不适用）
 - [`requirements/JSD-004/`](./requirements/JSD-004/)（2026-12-19，入口选择页与调试面板 UI 重设计：Material 3 对齐 · 功能等价）
   - `PRD.md` / `JSD-004-需求分析.md` — Phase1 输入（含后端资料准入清单与豁免记录）
   - `开发方案.md` — **定稿**（Phase2 准入门禁、等价重构基线表 14 行 + 允许变化清单、TASK-V01~V05、排期、风险、评审记录）；`REASONING.md` / `进度.json`

@@ -6,7 +6,8 @@ import android.net.Uri
  * 桥契约常量：方法集、注入对象名、回调登记表名、默认唤端前缀、域名白名单、入口常量。
  *
  * 契约真源（仓外，只引用不复制）：
- * 《电信APP能力接入方案-对外v2.md》§二/§四/§5.1 + 《…-对外v1.md》§4.3–4.10 + 《高德用车JsBrdige技术文档》
+ * 《电信APP能力接入方案-对外v3.md》§二/§四/§5.1（v2 基准内容 v3 未改动）+ 《…-对外v1.md》§4.3–4.10
+ * + v3 新增 §4.5/§4.6 + 《高德用车JsBrdige技术文档》
  */
 object BridgeConfig {
 
@@ -17,7 +18,7 @@ object BridgeConfig {
     const val CALLBACK_REGISTRY = "__jsbCallbacks"
 
     /**
-     * 已实现方法（12 项 = v2 四项 + v1 八项扩展，开发方案 §3.5）。
+     * 已实现方法（14 项 = v2 四项 + v1 八项扩展 + v3 两项，JSD-005 前为 12 项）。
      * 未实现的方法（pay / tradePay 等）**不得**出现在 JSBridgeKeys 中，被调用时回
      * { code: -1, errorMessage: "method not implemented" }。
      */
@@ -33,7 +34,10 @@ object BridgeConfig {
         "getAppName",
         "setTitle",
         "openShare",
-        "getAuthData"
+        "getAuthData",
+        // v3 两项（JSD-005）：状态栏 / 安全区高度 + 状态栏样式（我方扩展方法，高德无）
+        "getSystemBarHeight",
+        "setSystemBarStyle"
     )
 
     /** v2 §4.3 默认唤端前缀：未传 / null 时取此值；`alipay` 同时匹配 alipay:// 与 alipays://。 */

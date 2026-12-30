@@ -16,6 +16,8 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.color.MaterialColors
 import io.github.joniexu.jsbridgedemo.BuildConfig
@@ -85,6 +87,15 @@ class BridgeWindow(
         private set
 
     init {
+        // JSD-005（v3 §5.3-6 形态 B 沉浸）：有栏窗口的原生导航栏避让状态栏（返回键不被状态栏图标压盖）；
+        // 形态 A 下 MainActivity 根已消费 insets（此处收到 0，padding 归零，行为与 JSD-003 等价）。
+        // 透传 insets 给 WebView：页面侧 env(safe-area-inset-*) 与系统真实安全区一致（v3 §4.5「两者须一致」）。
+        if (navSpec.show) {
+            ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, insets ->
+                toolbar?.setPadding(0, insets.getInsets(WindowInsetsCompat.Type.systemBars()).top, 0, 0)
+                insets
+            }
+        }
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true

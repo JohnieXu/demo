@@ -39,6 +39,24 @@ object BridgeParams {
         val icon: String?
     )
 
+    /**
+     * 状态栏样式入参（v3 §4.6）：`dark` 必传且必须为 boolean，否则回 null（调用方按 -3 参数错误回调）。
+     * 契约语义：true = 页面顶部深色背景（状态栏图标用浅色）；false = 浅色背景（深色图标）。
+     */
+    fun systemBarStyle(paramsJson: String?): Boolean? {
+        val raw = paramsJson?.trim().orEmpty()
+        if (raw.isEmpty()) return null
+        return try {
+            when (val value = JSONObject(raw).opt("dark")) {
+                null, org.json.JSONObject.NULL -> null
+                is Boolean -> value
+                else -> null
+            }
+        } catch (e: Throwable) {
+            null
+        }
+    }
+
     /** pushWindow 入参：逐字段按契约校验，违规显式回 -3（参考实现应让宿主方看到契约错误）。 */
     fun pushWindow(paramsJson: String?): PushWindow {
         val obj = obj(paramsJson)

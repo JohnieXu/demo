@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- JSD-003：WebView 占满可用区域；调试能力全部在 BottomSheet 面板，入口为可拖动贴边的 FAB。
      JSD-004：FAB 改为胶囊「调试」（MaterialButton TonalButton.Icon，不透明）+ 数字未读（TextView），拖动 / 贴边仍作用于 fabWrap 容器。
-     fitsSystemWindows：Android 15+（API 35+，targetSdk 36）强制 edge-to-edge，需按 insets 留出状态栏 / 导航栏（PRD：不做沉浸式）；旧系统无副作用 -->
+     JSD-005：移除 XML fitsSystemWindows，改由 SystemBarController 按容器形态落位（v3 §5.3-6）：
+     A 非沉浸（默认）＝insets 以 padding 落位并消费（等价旧行为）；B 沉浸＝padding 清零 + insets 透传 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/activityRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipChildren="false"
-    android:fitsSystemWindows="true">
+    android:clipChildren="false">
 
     <!-- 窗口栈容器：每个窗口一个 rootView（Toolbar 可选 + WebView），按栈序叠加 -->
     <FrameLayout

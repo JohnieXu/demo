@@ -1,7 +1,7 @@
 # jsbridge-android-demo 系统架构
 
 > owner: JohnieXu
-> updated: 2026-12-19
+> updated: 2026-12-31（JSD-005：v3 两项系统栏能力 + 容器形态 A/B）
 > related: AGENTS.md, docs/domains/
 >
 > 注：core 模板本应由 stack overlay 注入栈特化内容；当前无 `native` overlay（overlay 二期提供），
@@ -12,7 +12,7 @@
 电信 APP JSBridge 联调 Demo 的 Android 宿主：用最小可运行的原生 WebView 容器承载 `window.JSBridge`（方案 A 契约），
 让电信 APP 真实实现就绪前，我方 H5 与高德打车 H5 能先行完成桥链路联调验证，并产出可参考的实现。
 
-JSD-002 起提供**两套入口**（共用同一容器与 12 项桥能力）：① JSBridge 能力自测（内置自测页）；② 电信 H5 联调（C 端登录 → 去办理 → 我方 entry 真实链路）。
+JSD-002 起提供**两套入口**（共用同一容器与 14 项桥能力，JSD-005 增 v3 两项）：① JSBridge 能力自测（内置自测页）；② 电信 H5 联调（C 端登录 → 去办理 → 我方 entry 真实链路）。
 支持**多窗口栈**（`pushWindow` / `popWindow` / `closeWhenLaunch`）与 **scheme 唤端拦截**（`interceptUrls`），用于验证 H5 支付的窗口语义。
 
 ## 技术栈
@@ -31,20 +31,21 @@ app/src/main/java/io/github/joniexu/jsbridgedemo/
   log/StatusLog.kt         # 调试日志：环形 200 行 + 时间戳 + 未读 + 同步 logcat（JSD-003）
   ui/UrlDisplay.kt         # 面板副标题 URL 简写：去协议 / asset 前缀缩写 / 去尾斜杠（纯 Kotlin，JVM 单测；JSD-004）
   bridge/
-    BridgeConfig.kt        # 契约常量：12 方法集、默认唤端前缀、白名单、DEBUG 虚拟主机、入口 URL
+    BridgeConfig.kt        # 契约常量：14 方法集（v2 四 + v1 八 + v3 两）、默认唤端前缀、白名单、DEBUG 虚拟主机、入口 URL
     BridgeParams.kt        # 入参解析（纯 Kotlin + org.json）：pushWindow / number / string / map / share
     JsResult.kt            # 回调载荷：统一 errorMessage；定位 v2 形态；systemInfo / appName / authData
-    AmapJsBridge.kt        # 12 个 @JavascriptInterface（每窗口一个实例）；回调回发起窗口；UI 切主线程
+    AmapJsBridge.kt        # 14 个 @JavascriptInterface（每窗口一个实例）；回调回发起窗口；UI 切主线程
   window/
     NavBarPolicy.kt        # pushWindow 导航栏规则（纯函数，JVM 单测）：总闸 → hideBar=1 → title → h5Title=1 → 无栏
     BridgeWindow.kt        # 窗口 = rootView(MaterialToolbar 可选 + WebView) + 专属桥实例 + InterceptPolicy；注入；导航拦截四段顺序；DEBUG 虚拟主机
     WindowStack.kt         # 窗口栈：pushRoot / push / pop(notifyEmpty) / onBackPressed / reset / dispose；导航栏总闸 masterNavBarEnabled
+    SystemBarController.kt # 系统栏宿主控制器（JSD-005）：容器形态 A/B 开关（insets 消费 / 透传）+ 高度 px→dp 换算 + 状态栏样式切换
   location/
     LocationProvider.kt    # 定位三档抽象（Success 增 city 默认空串）
     SystemLocationProvider.kt / MockLocationProvider.kt / AmapLocationProvider.kt / CoordinateConverter.kt
 app/src/main/assets/
-  loader.js                # JS 门面：loadJSBridge / JSBridge / JSBridgeKeys（12 项）、errorMessage、超时兜底
-  test.html                # 自测页：自动 01~12 + 手动 13~18
+  loader.js                # JS 门面：loadJSBridge / JSBridge / JSBridgeKeys（14 项）、errorMessage、超时兜底
+  test.html                # 自测页：自动 01~12 + 23~25；手动 13~27；v3 自绘导航 + env() 一致性核对（JSD-005）
   pay-transit.html         # 支付中转模拟页：唤微信 / 唤支付宝 / 普通跳转 / popWindow
   bridge-demo.html         # 页面侧 loadJSBridge 最小参考实现（v2）
 app/src/test/.../bridge/   # BridgeParamsTest（12）/ JsResultTest（7）；location/CoordinateConverterTest（6）
@@ -73,7 +74,7 @@ graph TD
 
 | 入口 | `EXTRA_ENTRY` | 默认 URL | 用途 |
 | --- | --- | --- | --- |
-| ① JSBridge 能力自测 | `self_test` | `file:///android_asset/test.html` | 逐项验证 12 项桥能力与窗口语义 |
+| ① JSBridge 能力自测 | `self_test` | `file:///android_asset/test.html` | 逐项验证 14 项桥能力与窗口语义 |
 | ② 电信 H5 联调 | `telecom_h5` | `http://101.132.149.149:9000/fjwelfare/#/login` | C 端登录 → 「疗休养（中旅）」去办理 → 我方 entry 真实链路 |
 
 两入口共用容器配置（能力集 / 白名单 / 定位档位）。C 端账号密码不入库，由人工输入。
@@ -88,7 +89,7 @@ graph TD
 - 窗口导航栏（JSD-003）：根窗口永不建栏；`pushWindow` 窗口按 `NavBarPolicy` 五级规则（面板总闸 → `hideBar=1` → `title` → `h5Title=1` → 无栏）决定是否建 `MaterialToolbar`（仅返回键 + 标题）；`h5Title=1` 持续跟随网页标题；`setTitle` 更新发起窗口的栏标题，无栏仅记日志。总闸由调试面板开关写入 `WindowStack.masterNavBarEnabled`，仅影响之后新开窗口。规则与中旅口径对照详见 `docs/domains/宿主容器与安全/窗口导航栏-hideBar-h5Title.md`。
 - 程序化 `loadUrl()` 不经 `shouldOverrideUrlLoading`，故 `pushWindow.url` 在开窗前单独校验白名单。
 
-## 契约方法集（12 项）
+## 契约方法集（14 项）
 
 | 方法 | 来源 | 入参 | 回调 |
 | --- | --- | --- | --- |
@@ -104,6 +105,8 @@ graph TD
 | `setTitle` | v1 §4.10.1 | `{ title }` | `{ code, errorMessage }` |
 | `openShare` | v1 §4.10.4 | `{ message, title?, actionUrl, icon? }` | `{ code, errorMessage }` |
 | `getAuthData` | v1 §4.10.6 | 无 | `{ authData:'demo-auth-data', code, errorMessage }`（demo 级） |
+| `getSystemBarHeight` | v3 §4.5（JSD-005） | 无（三参 / 两参兼容） | `{ statusBarHeight, bottomSafeAreaHeight, code, errorMessage }`；CSS 像素（dp），非沉浸形态恒 0 |
+| `setSystemBarStyle` | v3 §4.6（JSD-005） | `{ dark: boolean }` | `{ code, errorMessage }`；dark=true → 状态栏浅色图标；缺 / 非 boolean 回 -3 |
 
 未实现 / 未知方法（含 v1 `pay`、高德 `tradePay`）→ `{ code:-1, errorMessage:'method not implemented' }`，不进 `JSBridgeKeys`。
 
@@ -137,10 +140,11 @@ $env:GRADLE_USER_HOME = "G:\gradle"; .\gradlew.bat :app:assembleDebug :app:testD
 ## 关键约定
 
 - `loader.js` 只定义 `window.loadJSBridge`，**由页面侧调用**完成 `window.JSBridge` 挂载；原生侧每窗口每文档注入。
-- 方法集固定 12 项；新增 `@JavascriptInterface` 必须同步更新 `AGENTS.md` 与开发方案。
+- 方法集固定 14 项；新增 `@JavascriptInterface` 必须同步更新 `AGENTS.md` 与开发方案。
 - 坐标回传统一 GCJ-02 浮点度数，禁止 ×10⁶；`city` 本次固定空串（JSD-002 D4）。
 - 回调必达且只达一次；统一键 `errorMessage`（`code` 0 / -1 / -2 / -3）。
 - `@JavascriptInterface` 与 `shouldInterceptRequest` 均在后台线程回调，任何 UI 更新必须切主线程（见 `docs/retro/`）。
 - 非白名单域名在主框架导航阶段拦截并提示，`pushWindow.url` 开窗前校验，XHR 不做拦截。
-- Android 15+（API 35+，targetSdk 36）强制 edge-to-edge：两页根布局 `fitsSystemWindows="true"`，保证 WebView 在状态栏下 → 导航栏上（JSD-003 真机 / 模拟器实测见 `requirements/JSD-003/assets/device/ac1-measurement.md`）。
+- Android 15+（API 35+，targetSdk 36）强制 edge-to-edge：入口页根布局 `fitsSystemWindows="true"`；容器页（JSD-005 起）改由 `SystemBarController` 按形态落位——A 非沉浸（默认）＝insets 以 padding 落位并消费（等价 JSD-003 行为，实测见 `requirements/JSD-003/assets/device/ac1-measurement.md`）；B 沉浸＝padding 清零 + insets 透传（WebView 内 `env(safe-area-inset-*)` 与系统一致，`getSystemBarHeight` 返回真实值）。
 - 状态栏（JSD-004）：`AppTheme` 设 `android:statusBarColor="?attr/colorSurface"` + `android:windowLightStatusBar="true"`，两页状态栏与页面 surface 同色、深色图标（JSD-003 的紫色来自 Material3 Light 继承链 `colorPrimaryDark = colorPrimary`）；主色沿用 M3 默认，不自定义 token、零新增依赖。
+- 状态栏样式（JSD-005，v3 §4.6）：`setSystemBarStyle` 经 `WindowCompat.getInsetsController` 切换 `isAppearanceLightStatusBars`（dark=true → 浅色图标）；沉浸形态 B 下 `SystemBarController` 同时临时置透明状态栏（API 35 前生效；API 35+ 系统忽略该值），切回 A 形态恢复 surface 色。

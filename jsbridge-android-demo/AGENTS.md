@@ -1,7 +1,7 @@
 # jsbridge-android-demo（电信 APP JSBridge 联调 Demo）Agent 规则
 
 > owner: JohnieXu
-> updated: 2026-12-19
+> updated: 2026-12-31（JSD-005：v3 两项新能力）
 > 本文件是本仓库 AI 规则的**唯一真源**。
 
 <!-- global:start 由 standards/global-standards.md 同步，勿手工修改 -->
@@ -177,18 +177,19 @@ docs/
       log/StatusLog.kt          # 调试日志：环形 200 行 + 时间戳 + 未读计数 + 同步 logcat（JSD-003）
       ui/UrlDisplay.kt          # 面板副标题 URL 简写（纯 Kotlin + JVM 单测，JSD-004）
       bridge/
-        BridgeConfig.kt         # 契约常量：12 方法集、默认唤端前缀、白名单、DEBUG 虚拟主机
+         BridgeConfig.kt         # 契约常量：14 方法集（12 + v3 两项）、默认唤端前缀、白名单、DEBUG 虚拟主机
         BridgeParams.kt         # 入参解析（纯 Kotlin + org.json，JVM 单测）
         JsResult.kt             # 回调载荷（统一 errorMessage；定位 v2 形态）
-        AmapJsBridge.kt         # @JavascriptInterface 原生通道（12 方法，每窗口一个实例），回调必达
+         AmapJsBridge.kt         # @JavascriptInterface 原生通道（14 方法，每窗口一个实例），回调必达
       window/
         NavBarPolicy.kt         # pushWindow 导航栏规则（纯函数，JVM 单测）：总闸 → hideBar=1 → title → h5Title=1 → 无栏
         BridgeWindow.kt         # 一个窗口 = rootView(MaterialToolbar 可选 + WebView) + 专属桥实例 + 拦截策略；导航拦截顺序；注入
         WindowStack.kt          # 窗口栈：push / pop / 返回键 / 重置 / 释放；导航栏总闸 masterNavBarEnabled
+        SystemBarController.kt  # 系统栏宿主控制器（JSD-005）：容器形态 A/B 开关 + insets 记录换算 + 状态栏样式
       location/                 # 定位三档（不变）：LocationProvider / System / Mock / Amap(降级) / CoordinateConverter
     app/src/main/assets/
-      loader.js                 # JS 门面：window.loadJSBridge / window.JSBridge / JSBridgeKeys（12 项）
-      test.html                 # 内置自测页：自动用例 01~12 + 手动 13~18
+      loader.js                 # JS 门面：window.loadJSBridge / window.JSBridge / JSBridgeKeys（14 项）
+      test.html                 # 内置自测页：自动用例 01~12 + 23~25；手动 13~27；v3 自绘导航 + env() 一致性核对
       pay-transit.html          # 支付中转模拟页（pushWindow 新窗口内验证唤端 / 自动关窗 / popWindow）
       bridge-demo.html          # 页面侧 loadJSBridge 最小参考实现（v2，给 H5 侧 / 电信侧照抄）
     app/src/test/java/io/github/joniexu/jsbridgedemo/
@@ -210,11 +211,12 @@ docs/
 1. **协议**：`window.JSBridge.call(method, params, cb)`；`window.JSBridgeKeys` 暴露已实现方法名。
 2. **回调必达**：成功/失败/取消一律回调且只回调一次，**禁止静默**；统一键 `errorMessage`（`code`：`0` 成功 / `-1` 通用失败 / `-2` 用户取消或拒绝授权 / `-3` 参数错误）；定位失败额外用 `{ "error": "1" }` 表达。
 3. **注入**：`loader.js` 只定义 `window.loadJSBridge`，由**页面侧调用**完成挂载；原生侧每个窗口、每次 `onPageStarted` 注入 `loader.js`（覆盖跳域名后的新文档）。
-4. **方法集（12 个，仅此 12 个；JSD-002）**：v2 四项 `makePhoneCall` / `getCurrentLocation` / `pushWindow` / `popWindow` + v1 八项扩展 `setClipboard` / `hideKeyboard` / `openMapNavigation` / `getSystemInfo` / `getAppName` / `setTitle` / `openShare` / `getAuthData`。**不接入** v1 支付 `pay` 与高德 `tradePay`（调用回 `method not implemented`）。契约真源以 v2 为基准，扩展方法按 v1；冲突与命名以 v2 为准。
+4. **方法集（14 个，仅此 14 个；JSD-002 定 12 个，JSD-005 增 v3 两项）**：v2 四项 `makePhoneCall` / `getCurrentLocation` / `pushWindow` / `popWindow` + v1 八项扩展 `setClipboard` / `hideKeyboard` / `openMapNavigation` / `getSystemInfo` / `getAppName` / `setTitle` / `openShare` / `getAuthData` + v3 两项 `getSystemBarHeight` / `setSystemBarStyle`。**不接入** v1 支付 `pay` 与高德 `tradePay`（调用回 `method not implemented`）。契约真源以 v3 为基准（v2 内容 v3 未改动），扩展方法按 v1，v3 新增按 §4.5/§4.6；冲突与命名以 v3 为准。
 5. **坐标口径**：浮点度数（Number）、**GCJ-02**、≤6 位小数为精度上限非定长、**禁止 ×10⁶ 整型**；系统定位 WGS-84 必须转换后再回传；定位回调固定携带 `city`（JSD-002 本次为空串）/ `coordType:'gcj02'` / `code`。
 6. **窗口语义**：`pushWindow` 开窗即回调，`url` 必须为 http/https 且过白名单；`headers` 仅首次加载附加；`popWindow` **直接关闭发起调用的窗口**（根窗口关闭容器），不用 `goBack()` 代替；返回键按「top 可后退 → 栈 → 关闭容器」。
 7. **唤端拦截**：`interceptUrls` 前缀匹配**先于**白名单判断（否则 scheme 被白名单先吞）；按窗口独立配置，根窗口挂默认前缀 `["alipay","weixin","sms","tel"]`；唤端与自动关窗均异步执行，同一窗口只自动关一次；未安装目标 APP 时提示并保留窗口。规则详见 `docs/domains/宿主容器与安全/唤端拦截-interceptUrls.md`。
 8. **窗口导航栏（JSD-003）**：根窗口永不建栏；`pushWindow` 窗口按五级规则——① 面板总闸关 → 无栏；② `url` query `hideBar=1` → 无栏（覆盖 title）；③ `title` 非空 → 有栏标题=title；④ `url` query `h5Title=1` → 有栏标题取网页标题（持续跟随）；⑤ 其余 → 无栏。导航栏仅返回键 + 标题，返回键与系统返回键同语义（可后退 → 页面侧 `history.back()`；否则关窗）；`setTitle` 更新发起窗口的栏标题，无栏仅记日志。口径参照中旅 Flutter 体系（`title` / `hideBar` / `h5Title`），电信侧支持情况见 JSD-003 TBD-2。规则详见 `docs/domains/宿主容器与安全/窗口导航栏-hideBar-h5Title.md`。
+9. **系统栏与容器形态（JSD-005，v3 §4.5/§4.6/§5.3-6）**：容器形态 A/B 由调试面板「沉浸式」开关控制（默认 A 非沉浸＝原 fitsSystemWindows 等价行为；B 沉浸＝`SystemBarController` 清零 padding 并透传 insets），**A/B 切换立即生效**；`getSystemBarHeight` 回 CSS 像素（dp）数值（A 形态恒 0，B 形态取最近一次系统栏 insets 换算，两位小数），且必须与 WebView 内 CSS `env(safe-area-inset-*)` 一致（A 消费 / B 透传保证）；`setSystemBarStyle` 入参 `{ dark: boolean }`（缺 / 非 boolean 回 -3），dark=true → 状态栏浅色图标，多次调用以最后一次为准；根窗口（H5 自绘导航）无栏，有栏窗口的原生工具栏在 B 形态下由 insets 顶部避让。
 
 ### 域名白名单（安全）
 
@@ -251,5 +253,5 @@ docs/
 - 系统架构见 `docs/ARCHITECTURE.md`
 - 历史坑见 `docs/retro/`
 - 需求档案见 `docs/requirements/`（每个需求号一个目录）
-- 契约真源（仓外，只引用不复制）：`h5-journey-monorepo` 的《电信APP能力接入方案-对外v2.md》§二/§四/§五（基准）与《…-对外v1.md》扩展方法、《高德用车JsBrdige技术文档》；仓内分析见 `docs/domains/宿主容器与安全/唤端拦截-interceptUrls.md`
+- 契约真源（仓外，只引用不复制）：`h5-journey-monorepo` 的《电信APP能力接入方案-对外v3.md》§二/§四/§五（v2 基准内容 v3 未改动）与《…-对外v1.md》扩展方法、《高德用车JsBrdige技术文档》；仓内分析见 `docs/domains/宿主容器与安全/唤端拦截-interceptUrls.md`
 - 团队知识库：通过 knowledge adapter 检索（`knowledge-adapter: local`，读取本仓 `docs/` 下的规范与产物）

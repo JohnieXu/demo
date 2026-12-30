@@ -1,0 +1,59 @@
+{
+  "requirement": "JSD-005",
+  "title": "对外方案 v3 新增能力接入（getSystemBarHeight / setSystemBarStyle + 容器形态 A/B）",
+  "createdAt": "2026-12-31",
+  "source": "用户指令（单轮全链路授权：实现 → Android Studio 本机冒烟 → 提交推送；h5-journey-monorepo 只读）",
+  "contractSource": "h5-journey-monorepo《电信APP能力接入方案-对外v3.md》（origin/master，docs/requirements/1004666/）",
+  "phases": {
+    "phase1": {
+      "status": "COMPLETED",
+      "artifacts": ["docs/requirements/JSD-005/PRD.md", "docs/requirements/JSD-005/JSD-005-需求分析.md"],
+      "summary": "契约增量提取（§4.5/§4.6/§5.3-1/§5.3-3/§5.3-6/§七-6）→ 影响面扫描（8 层 19 文件）→ AC 11 项 + 决策 D1~D7"
+    },
+    "phase2": {
+      "status": "COMPLETED",
+      "artifacts": ["docs/requirements/JSD-005/开发方案.md", "docs/requirements/JSD-005/REASONING.md"],
+      "summary": "SystemBarController 总体设计 + 桥两方法 + 窗口 / 面板 / 页面侧方案 + TASK V01~V07 + 验证矩阵"
+    },
+    "phase3": {
+      "status": "COMPLETED",
+      "tasks": ["V01 桥契约层", "V02 桥实现", "V03 容器形态", "V04 窗口避让", "V05 页面侧", "V06 冒烟", "V07 文档"],
+      "unitTests": "57/57（新增 6：BridgeParamsTest.systemBarStyle ×4 + JsResultTest.systemBarHeight ×2）",
+      "build": "assembleDebug ✅（JDK：DevCache Temurin 21，工程配置零改动）",
+      "smoke": {
+        "device": "emulator-5554（Medium_Phone_API_37.0，Android API 37，1080×2400 @420dpi / density 2.625）",
+        "auto": "A 形态 15/15 + B 形态 15/15（含自动用例 23~25）",
+        "consistency": "A：桥 0/0 = env 0/0；B：桥 24/24 = env 24/24（§4.5 一致性，容差 1px）",
+        "styleSwitch": "dark=true → 状态栏亮色像素 391（浅图标）；dark=false → 暗色像素 386（深图标）",
+        "cycle": "A→B→A 循环后布局恢复（像素对照 jsd005-02 vs jsd005-12）",
+        "selfNavBack": "自绘导航返回 → popWindow → 回 HomeActivity（uiautomator 证实）",
+        "crash": "logcat 无 FATAL / ANR",
+        "screenshots": 13
+      },
+      "artifacts": ["docs/requirements/JSD-005/JSD-005-编码完成报告.md", "docs/requirements/JSD-005/JSD-005-冒烟执行报告.md", "docs/requirements/JSD-005/assets/"]
+    },
+    "phase4": {
+      "status": "COMPLETED",
+      "artifacts": ["docs/requirements/JSD-005/JSD-005-CodeReview过程.md", "docs/requirements/JSD-005/JSD-005-模块置信度清单.md"],
+      "findings": "R-01 strings.xml 缩进不一致（已修复复测）；R-02 test.html 两处 body padding 规则分写（确认为刻意：CSS 兜底 + JS 精调，保留）；critical 0 / warning 0 / info 1（已修复）"
+    },
+    "phase5": {
+      "status": "COMPLETED",
+      "conclusion": "通过（AC-1~AC-11 全过；自动冒烟 15/15 × 两形态 + 像素 / UI dump 证据齐备）",
+      "artifacts": ["docs/requirements/JSD-005/JSD-005-研发报告.md", "docs/requirements/JSD-005/JSD-005-提测影响范围.md", "docs/README.md"],
+      "delivery": "提交至 next 分支并推送 origin（Conventional Commits，scope=jsbridge；仅 jsbridge-android-demo/ 路径）"
+    }
+  },
+  "humanInterventions": [
+    {
+      "at": "2026-12-31",
+      "round": "任务授权",
+      "summary": "用户单轮全链路指令：按 v3 文档实现新能力 → 本机 Android Studio 冒烟 → 自动冒烟完成后直接提交推送；约束：改动仅限 demo 项目、h5-journey-monorepo 只读"
+    }
+  ],
+  "scopeGuard": {
+    "monorepo": "只读（git fetch + git show origin/master，工作区未检出 / 未修改）",
+    "changedPaths": "全部位于 jsbridge-android-demo/",
+    "otherSubprojects": "零改动"
+  }
+}

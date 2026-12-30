@@ -84,4 +84,13 @@ object JsResult {
 
     /** 高德联合登录数据（v1 §4.10.6，demo 级固定值，仅验证契约形状）。 */
     fun authData(authData: String = "demo-auth-data"): String = ok("authData" to authData)
+
+    /**
+     * 状态栏 / 底部安全区高度（v3 §4.5，JSD-005）：`statusBarHeight` / `bottomSafeAreaHeight`
+     * 为 CSS 像素（dp）数值，非沉浸形态恒为 0；取 0 或正数，不得为负；code / errorMessage 按通用约定。
+     */
+    fun systemBarHeight(statusBarHeight: Double, bottomSafeAreaHeight: Double): String = ok(
+        "statusBarHeight" to statusBarHeight,
+        "bottomSafeAreaHeight" to bottomSafeAreaHeight
+    )
 }

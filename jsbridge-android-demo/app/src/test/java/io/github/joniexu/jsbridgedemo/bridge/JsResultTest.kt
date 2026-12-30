@@ -85,4 +85,21 @@ class JsResultTest {
         assertTrue(json.isNull("title"))
         assertEquals(JSONObject.NULL, json.opt("title"))
     }
+
+    @Test
+    fun `systemBarHeight 满足 v3 契约形态`() {
+        val json = JSONObject(JsResult.systemBarHeight(24.0, 15.27))
+        assertEquals(0, json.getInt("code"))
+        assertTrue(json.isNull("errorMessage"))
+        assertEquals(24.0, json.getDouble("statusBarHeight"), 1e-9)
+        assertEquals(15.27, json.getDouble("bottomSafeAreaHeight"), 1e-9)
+        assertFalse(json.has("errorMsg"))
+    }
+
+    @Test
+    fun `systemBarHeight 非沉浸形态两值均为 0`() {
+        val json = JSONObject(JsResult.systemBarHeight(0.0, 0.0))
+        assertEquals(0.0, json.getDouble("statusBarHeight"), 1e-9)
+        assertEquals(0.0, json.getDouble("bottomSafeAreaHeight"), 1e-9)
+    }
 }

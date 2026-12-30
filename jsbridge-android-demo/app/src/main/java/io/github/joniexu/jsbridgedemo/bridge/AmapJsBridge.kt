@@ -124,6 +124,47 @@ class AmapJsBridge(
         mainHandler.post { window.stack.pop(window) }
     }
 
+    // ---------------------------------------------------------------- v3 两项（JSD-005）
+
+    /**
+     * 获取状态栏 / 底部安全区高度（v3 §4.5）：CSS 像素（dp）数值；非沉浸形态恒回 0（契约适用条件）；
+     * 兼容三参与两参调用形态（`call(method, {}, cb)` / `call(method, cb)`，loader 侧 normalize 归一）；
+     * 建议同步返回——本实现取最近一次 insets 派发值换算，立即回调（3 秒契约窗口内）。
+     */
+    @JavascriptInterface
+    fun getSystemBarHeight(callbackId: String, paramsJson: String) {
+        Log.d(TAG, "getSystemBarHeight")
+        val bars = window.stack.systemBars
+        deliverOnMain(
+            callbackId,
+            JsResult.systemBarHeight(bars.statusBarHeightDp(), bars.bottomSafeAreaHeightDp())
+        )
+    }
+
+    /**
+     * 设置状态栏样式（v3 §4.6）：`{ dark: boolean }`——true = 页面顶部深色背景 → 状态栏文字 / 图标浅色；
+     * false = 浅色背景 → 深色图标。同一次页面访问内可能多次调用，以最后一次为准（直接覆盖式设置）。
+     * 入参非法（缺 dark / 非 boolean）回 -3 参数错误；成功回 { code: 0 }。
+     */
+    @JavascriptInterface
+    fun setSystemBarStyle(callbackId: String, paramsJson: String) {
+        val dark = BridgeParams.systemBarStyle(paramsJson)
+        if (dark == null) {
+            deliverOnMain(callbackId, JsResult.fail(JsResult.CODE_PARAM, "缺少或非法的 dark（需为 boolean）"))
+            return
+        }
+        Log.d(TAG, "setSystemBarStyle {dark: $dark}")
+        mainHandler.post {
+            try {
+                window.stack.systemBars.setStatusBarStyle(dark)
+                onStatus(if (dark) "状态栏样式：深色背景 → 浅色图标" else "状态栏样式：浅色背景 → 深色图标")
+                deliverOnMain(callbackId, JsResult.ok())
+            } catch (e: Throwable) {
+                deliverOnMain(callbackId, JsResult.fail(JsResult.CODE_FAIL, "设置状态栏样式失败：${e.message}"))
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- v1 八项扩展
 
     /** 复制文本到系统剪贴板（v1 §4.3）。 */

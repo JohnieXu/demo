@@ -60,6 +60,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var logText: TextView
     private lateinit var logScroll: NestedScrollView
     private lateinit var swNavBar: MaterialSwitch
+    private lateinit var swImmersive: MaterialSwitch
     private lateinit var stack: WindowStack
     private lateinit var defaultUrl: String
 
@@ -108,6 +109,9 @@ class MainActivity : AppCompatActivity() {
         )
 
         appendStatus("就绪｜定位档位：${locationProvider.tier.label}")
+        // JSD-005（v3 §5.3-6）：容器形态由 SystemBarController 落位（默认 A 非沉浸＝原 fitsSystemWindows 行为；
+        // 调试面板「沉浸式」开关切 B，立即生效于当前容器）
+        stack.systemBars.attach(findViewById(R.id.activityRoot))
         stack.pushRoot(defaultUrl)
     }
 
@@ -123,6 +127,7 @@ class MainActivity : AppCompatActivity() {
         logScroll = panel.findViewById(R.id.logScroll)
         // 日志区独立滚动 + 支持 textIsSelectable 自由选中，拦截锁封装在 IndependentScrollView.dispatchTouchEvent 中
         swNavBar = panel.findViewById(R.id.swNavBar)
+        swImmersive = panel.findViewById(R.id.swImmersive)
         urlInput.setText(defaultUrl)
 
         dialog = BottomSheetDialog(this).apply { setContentView(panel) }
@@ -160,6 +165,15 @@ class MainActivity : AppCompatActivity() {
             stack.masterNavBarEnabled = checked
             appendStatus(if (checked) getString(R.string.nav_bar_master_on) else getString(R.string.nav_bar_master_off))
         }
+        swImmersive.setOnCheckedChangeListener { _, checked ->
+            if (syncingPanel) return@setOnCheckedChangeListener
+            // JSD-005：容器形态 A/B 立即切换（v3 §5.3-6）；getSystemBarHeight / CSS env() 随形态返回 0 或真实值
+            stack.systemBars.setImmersive(checked)
+            appendStatus(
+                getString(if (checked) R.string.immersive_on else R.string.immersive_off) +
+                    "｜" + stack.systemBars.describe()
+            )
+        }
 
         setupLocationTier()
     }
@@ -176,6 +190,7 @@ class MainActivity : AppCompatActivity() {
         locationSpinner.onItemSelectedListener = tierListener
         syncingPanel = true
         swNavBar.isChecked = stack.masterNavBarEnabled
+        swImmersive.isChecked = stack.systemBars.immersive
         syncingPanel = false
         renderLog()
         statusLog.markRead()

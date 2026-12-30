@@ -5,12 +5,12 @@
     <!-- JSD-004 入口选择页（主次卡片）：标题不再带需求号 -->
     <string name="home_eyebrow">电信 APP · 宿主联调工具</string>
     <string name="home_title">JSBridge Demo</string>
-    <string name="home_subtitle">两套入口共用同一容器与 12 项桥能力（v2 四项 + v1 八项）</string>
+    <string name="home_subtitle">两套入口共用同一容器与 14 项桥能力（v2 四项 + v1 八项 + v3 两项）</string>
     <string name="home_entry_self_test">JSBridge 能力自测</string>
-    <string name="home_entry_self_test_desc">内置自测页，逐项验证 12 项桥能力与窗口语义</string>
+    <string name="home_entry_self_test_desc">内置自测页，逐项验证 14 项桥能力与窗口语义</string>
     <string name="home_chip_self_internal">内置页</string>
     <string name="home_chip_self_noaccount">无需账号</string>
-    <string name="home_chip_self_cases">自动 01–12 · 手动 13–22</string>
+    <string name="home_chip_self_cases">自动 01–12+23–25 · 手动 13–27</string>
     <string name="home_entry_telecom_h5">电信 H5 联调</string>
     <string name="home_entry_telecom_desc">C 端登录 → 去办理 → 我方 entry 真实链路</string>
     <string name="home_chip_telecom_env">线上测试环境</string>
@@ -54,5 +54,9 @@
     <string name="sw_nav_bar">pushWindow 导航栏</string>
     <string name="nav_bar_master_on">导航栏总闸：开（仅影响之后新开窗口）</string>
     <string name="nav_bar_master_off">导航栏总闸：关（之后新开窗口一律无栏）</string>
+    <string name="sw_immersive">沉浸式容器（v3 §5.3-6 形态 B）</string>
+    <string name="hint_immersive">开＝内容延伸到系统栏下（高度真实）；关＝非沉浸（高度回 0）。立即生效，页面可重跑 23/24</string>
+    <string name="immersive_on">容器形态 B 沉浸：内容延伸到状态栏与底部安全区下，getSystemBarHeight 返回真实值</string>
+    <string name="immersive_off">容器形态 A 非沉浸：内容区从状态栏下方开始，getSystemBarHeight 返回 0</string>
     <string name="nav_back">返回</string>
 </resources>

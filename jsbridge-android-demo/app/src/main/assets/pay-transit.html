@@ -2,12 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <!-- viewport-fit=cover（v3）：沉浸形态下 env(safe-area-inset-*) 返回系统真实安全区 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>支付中转页（模拟）</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 12px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
            background: #f5f6f8; color: #1f2329; font-size: 13px; }
+    /* v3 §七-6-② 底部避让：动作按钮区不被手势条 / 导航栏遮挡（沉浸形态下生效） */
+    body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
     h1 { font-size: 16px; margin: 0 0 8px; }
     h2 { font-size: 13px; margin: 0 0 6px; color: #2f6bff; }
     .card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }

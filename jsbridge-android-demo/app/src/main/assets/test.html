@@ -2,12 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>JSBridge 自测页（JSD-002）</title>
+  <!-- viewport-fit=cover（v3 §4.5）：沉浸形态下 CSS env(safe-area-inset-*) 才会返回系统真实安全区 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>JSBridge 自测页（JSD-002 · JSD-005 v3）</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 12px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
            background: #f5f6f8; color: #1f2329; font-size: 13px; }
+    /* v3：body 顶部为自绘导航预留（44px 导航 + 12px 原内边距），底部为安全区预留；JS 再按桥值精调 */
+    body { padding-top: calc(56px + env(safe-area-inset-top)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
     h1 { font-size: 16px; margin: 0 0 8px; }
     .card { background: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
     .row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -23,11 +26,30 @@
     .info { background: #eaf1ff; color: #2f6bff; }
     .muted { color: #8a9099; font-size: 11px; }
     #keys { word-break: break-all; }
+    /* H5 自绘导航（v3 §5.3-1）：顶部避让高度由 JS 按 getSystemBarHeight 返回值写入 paddingTop */
+    #appbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; }
+    #appbar .appbar-row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px 0 2px; }
+    #appbar.dark { background: #10131a; color: #ffffff; }
+    #appbar.light { background: #ffffff; color: #1f2329; border-bottom: 1px solid #e6e8ec; }
+    #appbarBack { flex: 0 0 auto; min-width: 0; width: auto; background: transparent; color: inherit;
+                  border: 0; border-radius: 6px; font-size: 15px; padding: 8px 8px; }
+    #appbar .appbar-title { font-size: 15px; font-weight: 600; }
+    #appbar .appbar-inset { margin-left: auto; font-size: 10px; opacity: .72; font-family: monospace; }
   </style>
 </head>
 <body>
+  <!-- H5 自绘导航（v3 §5.3-1：主 WebView 无原生导航栏，标题 / 返回 / 安全区避让由 H5 自绘）：
+       顶部避让优先取 getSystemBarHeight 桥值；返回语义按 §5.3-3（可后退 history.back；首页面 popWindow） -->
+  <div id="appbar" class="appbar dark">
+    <div class="appbar-row">
+      <button id="appbarBack" aria-label="返回">‹ 返回</button>
+      <span class="appbar-title">JSBridge 自测页</span>
+      <span id="appbarInset" class="appbar-inset">避让 top=…</span>
+    </div>
+  </div>
+
   <div class="card">
-    <h1>JSBridge 自测页（JSD-002）</h1>
+    <h1>页面状态（JSD-002 · JSD-005 v3）</h1>
     <div class="muted" id="mountState">等待 loader.js 注入…</div>
     <div style="margin-top:6px">
       <span class="muted">JSBridgeKeys：</span><span id="keys" class="tag info">-</span>
@@ -35,7 +57,7 @@
   </div>
 
   <div class="card">
-    <h1 style="font-size:14px">自动用例（01~12）</h1>
+    <h1 style="font-size:14px">自动用例（01–12 + 23–25）</h1>
     <div class="row">
       <button id="btnRunAll">一键跑全部自动用例</button>
       <button id="btn01" class="secondary">01 能力探测</button>
@@ -75,6 +97,26 @@
   </div>
 
   <div class="card">
+    <h1 style="font-size:14px">v3 新增能力（JSD-005：状态栏 / 安全区）</h1>
+    <div class="row">
+      <button id="btn23" class="secondary">23 高度·两参形态</button>
+      <button id="btn24" class="secondary">24 高度·CSS 一致</button>
+      <button id="btn25" class="secondary">25 样式·参数校验</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button id="btn26" class="secondary">26 形态 A/B 切换</button>
+      <button id="btn27" class="secondary">27 状态栏明暗</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">
+      23–25 为自动用例（「一键跑全部」时一并执行）：23 验证 <code>getSystemBarHeight</code> 契约形态与三参 / 两参兼容；
+      24 验证桥返回值与 CSS <code>env(safe-area-inset-*)</code> 一致（v3 §4.5「两者须一致」，容差 1px）；
+      25 验证 <code>setSystemBarStyle</code> 回调形态与参数校验（缺 dark / 非 boolean 回 -3）。
+      26 手动：右上「调试」面板 → 窗口卡「沉浸式」开关（A/B 形态切换后可重跑 23/24，值应 &gt; 0 且仍一致）；
+      27 手动：切换自绘导航深浅色，人工确认状态栏图标明暗随之变化（形态 B 沉浸下最直观）。
+    </p>
+  </div>
+
+  <div class="card">
     <h1 style="font-size:14px">执行结果</h1>
     <div id="summary" class="muted">自动用例：未运行</div>
     <pre id="log">（尚无结果）</pre>
@@ -89,7 +131,8 @@
 <script>
 (function () {
   var EXPECTED = ['getCurrentLocation', 'getAppName', 'getAuthData', 'hideKeyboard', 'makePhoneCall',
-                  'openMapNavigation', 'openShare', 'popWindow', 'pushWindow', 'setClipboard', 'setTitle', 'getSystemInfo'];
+                  'openMapNavigation', 'openShare', 'popWindow', 'pushWindow', 'setClipboard', 'setTitle', 'getSystemInfo',
+                  'getSystemBarHeight', 'setSystemBarStyle'];
   // DEBUG 虚拟 https 主机：契约要求 pushWindow.url 为 http/https，由原生 shouldInterceptRequest 映射到 assets（JSD-002 D-16）
   var VIRTUAL = 'https://demo.local';
 
@@ -143,13 +186,24 @@
     return !!res && res.code === code && (!message || res.errorMessage === message) && !('errorMsg' in res);
   }
 
+  /** CSS 安全区探测（v3 §4.5 一致性核对）：读 env(safe-area-inset-*) 的计算值（px） */
+  function cssSafeArea(side) {
+    var el = document.createElement('div');
+    el.style.cssText = 'position:absolute;visibility:hidden;';
+    el.style.setProperty('padding-' + side, 'env(safe-area-inset-' + side + ')');
+    document.body.appendChild(el);
+    var v = parseFloat(window.getComputedStyle(el).getPropertyValue('padding-' + side)) || 0;
+    document.body.removeChild(el);
+    return v;
+  }
+
   var autoCases = [
     { id: '01', name: '能力探测', run: async function () {
         var keys = window.JSBridgeKeys || [];
         keysEl.textContent = keys.join(', ');
         var missing = EXPECTED.filter(function (k) { return keys.indexOf(k) < 0; });
         var leaked = keys.filter(function (k) { return EXPECTED.indexOf(k) < 0; });
-        var ok = keys.length === 12 && missing.length === 0 && leaked.length === 0;
+        var ok = keys.length === 14 && missing.length === 0 && leaked.length === 0;
         return { ok: ok, detail: 'JSBridgeKeys=' + JSON.stringify(keys) + (missing.length ? ' 缺失=' + JSON.stringify(missing) : '') + (leaked.length ? ' 多余=' + JSON.stringify(leaked) : '') };
       } },
     { id: '02', name: '设备信息', run: async function () {
@@ -224,6 +278,42 @@
           closeWhenLaunch: true
         });
         return { ok: isCodeOk(r), detail: '开窗回调=' + JSON.stringify(r) + '（新窗口栈 +1；请在支付中转页继续验证唤端 / popWindow）' };
+      } },
+
+    // ---------- v3 新增（JSD-005） ----------
+    { id: '23', name: '状态栏高度·两参形态', run: async function () {
+        var r3 = await pcall('getSystemBarHeight', {});   // 三参形态 call(method, params, cb)
+        var r2 = await pcall('getSystemBarHeight');        // 两参形态 call(method, cb)（v3 §4.5 兼容）
+        function okShape(r) {
+          return isCodeOk(r) && typeof r.statusBarHeight === 'number' && typeof r.bottomSafeAreaHeight === 'number' &&
+                 r.statusBarHeight >= 0 && r.bottomSafeAreaHeight >= 0 &&
+                 r.statusBarHeight < 200 && r.bottomSafeAreaHeight < 200 && !('errorMsg' in r);
+        }
+        var ok = okShape(r3) && okShape(r2) &&
+                 Math.abs(r3.statusBarHeight - r2.statusBarHeight) < 0.01 &&
+                 Math.abs(r3.bottomSafeAreaHeight - r2.bottomSafeAreaHeight) < 0.01;
+        return { ok: ok, detail: '三参=' + JSON.stringify(r3) + '｜两参=' + JSON.stringify(r2) };
+      } },
+    { id: '24', name: '高度·CSS 安全区一致', run: async function () {
+        var r = await pcall('getSystemBarHeight');
+        var cssTop = cssSafeArea('top');
+        var cssBottom = cssSafeArea('bottom');
+        var ok = isCodeOk(r) &&
+                 Math.abs(r.statusBarHeight - cssTop) <= 1 &&
+                 Math.abs(r.bottomSafeAreaHeight - cssBottom) <= 1;
+        return { ok: ok, detail: '桥={top:' + r.statusBarHeight + ', bottom:' + r.bottomSafeAreaHeight +
+                 '}｜CSS env={top:' + cssTop + ', bottom:' + cssBottom + '}（容差 1px；刚切换容器形态请先重载页面）' };
+      } },
+    { id: '25', name: '状态栏样式·参数校验', run: async function () {
+        var a = await pcall('setSystemBarStyle', { dark: true });
+        var b = await pcall('setSystemBarStyle', { dark: false });
+        var c = await pcall('setSystemBarStyle', {});
+        var d = await pcall('setSystemBarStyle', { dark: 'x' });
+        // 恢复与本页深色自绘导航一致的样式（v3 §4.6：多次调用以最后一次为准）
+        var restore = await pcall('setSystemBarStyle', { dark: true });
+        var ok = isCodeOk(a) && isCodeOk(b) && isFail(c, -3) && isFail(d, -3) && isCodeOk(restore);
+        return { ok: ok, detail: 'true=' + JSON.stringify(a) + '｜false=' + JSON.stringify(b) +
+                 '｜缺dark=' + JSON.stringify(c) + '｜非boolean=' + JSON.stringify(d) + '｜恢复=' + JSON.stringify(restore) };
       } }
   ];
 
@@ -241,12 +331,12 @@
   async function runAutoCases() {
     passCount = 0; failCount = 0;
     summaryEl.textContent = '自动用例：执行中…';
-    append('info', '开始执行自动用例 01~12');
+    append('info', '开始执行自动用例（01~12 + 23~25，共 ' + autoCases.length + ' 项）');
     for (var i = 0; i < autoCases.length; i++) {
       await runCase(autoCases[i]);
-      summaryEl.textContent = '自动用例：执行中（' + (i + 1) + '/12）';
+      summaryEl.textContent = '自动用例：执行中（' + (i + 1) + '/' + autoCases.length + '）';
     }
-    summaryEl.textContent = '自动用例：通过 ' + passCount + ' / 未通过 ' + failCount + '（共 12）';
+    summaryEl.textContent = '自动用例：通过 ' + passCount + ' / 未通过 ' + failCount + '（共 ' + autoCases.length + '）';
     append('info', '自动用例执行结束：通过 ' + passCount + ' / 未通过 ' + failCount);
   }
 
@@ -326,6 +416,64 @@
     });
   };
 
+  // ---------- v3 手动用例（JSD-005） ----------
+  document.getElementById('btn26').onclick = function () {
+    manual('26', '形态 A/B 切换', async function () {
+      var r = await pcall('getSystemBarHeight');
+      var form = (r && r.statusBarHeight > 0) ? 'B 沉浸（高度 > 0）' : 'A 非沉浸（高度 = 0）';
+      append('info', '26 当前容器：' + form + '｜' + JSON.stringify(r));
+      append('info', '26 操作：点右上「调试」→ 窗口卡「沉浸式」开关 → 观察本页顶部延伸到状态栏下 / 底部延伸到手势条下，再重跑 23/24（值应 > 0 且与 env() 一致）');
+    });
+  };
+  document.getElementById('btn27').onclick = function () {
+    manual('27', '状态栏明暗', async function () {
+      appbarDark = !appbarDark;
+      applyAppbarTheme(appbarDark);
+      var r = await pcall('setSystemBarStyle', { dark: appbarDark });
+      append(r && r.code === 0 ? 'pass' : 'fail', '27 setSystemBarStyle(dark=' + appbarDark + ')：' + JSON.stringify(r) +
+        '（人工确认：状态栏图标明暗随自绘导航背景切换——深色背景应浅色图标；形态 B 沉浸下最直观）');
+    });
+  };
+
+  // ---------- H5 自绘导航（v3 §5.3-1 / §4.5 / §4.6） ----------
+  var appbar = document.getElementById('appbar');
+  var appbarInsetEl = document.getElementById('appbarInset');
+  var appbarDark = true;
+
+  function applyAppbarTheme(dark) {
+    appbar.className = dark ? 'appbar dark' : 'appbar light';
+  }
+
+  /** 顶部避让：优先取桥值（§4.5「部分页面以本方法返回值为准」），为 0 / 失败时退 CSS env()；底部同理由 CSS 预留。 */
+  async function layoutAppbar() {
+    var r = null;
+    try { r = await pcall('getSystemBarHeight', {}, 3000); } catch (e) { /* 保持 CSS env() 兜底 */ }
+    var top = (r && typeof r.statusBarHeight === 'number' && r.statusBarHeight > 0) ? r.statusBarHeight : cssSafeArea('top');
+    var bottom = cssSafeArea('bottom');
+    appbar.style.paddingTop = top + 'px';
+    document.body.style.paddingTop = (56 + top) + 'px';
+    document.body.style.paddingBottom = (12 + bottom) + 'px';
+    appbarInsetEl.textContent = '避让 top=' + top + 'px';
+    if (r && r.statusBarHeight > 0) {
+      // 沉浸形态 + 深色头图：进入页面即声明状态栏样式（§4.6 调用时机）
+      var s = await pcall('setSystemBarStyle', { dark: true }, 3000);
+      append('info', '容器形态 B 沉浸：自绘导航顶部避让 ' + top + 'px（桥值），底部安全区 ' + bottom + 'px；setSystemBarStyle(dark=true) → ' + JSON.stringify(s));
+    } else {
+      append('info', '容器形态 A 非沉浸：高度=' + (r ? r.statusBarHeight : '获取失败') + '，自绘导航无需状态栏避让（CSS 兜底 ' + top + 'px）');
+    }
+  }
+
+  // 自绘导航返回（v3 §5.3-3）：可后退 → history.back()；WebView 首个页面 → popWindow 关闭回原生
+  document.getElementById('appbarBack').onclick = function () {
+    if (history.length > 1) {
+      append('info', '自绘导航返回：站内可后退 → history.back()');
+      history.back();
+    } else if (bridgeReady()) {
+      append('info', '自绘导航返回：首页面无历史可退 → popWindow 关闭容器回入口');
+      window.JSBridge.call('popWindow', {}, function (r) { append('pass', 'popWindow 回调：' + JSON.stringify(r)); });
+    }
+  };
+
   /** 等待 loader.js 注入（原生 onPageStarted 注入与页面脚本存在竞态，真实页面同样需处理）。 */
   function waitForBridge(timeoutMs) {
     return new Promise(function (resolve) {
@@ -349,6 +497,7 @@
       mountStateEl.textContent = '✅ window.JSBridge 已挂载（页面侧 loadJSBridge 调用）';
       append('pass', '桥挂载完成：window.JSBridge 可用');
       runCase(autoCases[0]);
+      layoutAppbar();
     });
   });
 })();

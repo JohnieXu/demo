@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <!-- viewport-fit=cover（v3）：沉浸形态下 env(safe-area-inset-*) 返回系统真实安全区 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>页面侧 loadJSBridge 最小参考实现（v2）</title>
   <style>
     * { box-sizing: border-box; }
@@ -95,6 +96,8 @@ window.JSBridge.call('popWindow');</pre>
       <button id="btnApp" class="secondary">call('getAppName')</button>
       <button id="btnPush" class="secondary">pushWindow 开中转页</button>
       <button id="btnNotImpl" class="secondary">call('tradePay') 未实现</button>
+      <button id="btnBarHeight" class="secondary">v3 getSystemBarHeight</button>
+      <button id="btnBarStyle" class="secondary">v3 setSystemBarStyle</button>
       <button id="btnBack" class="secondary">返回自测页</button>
     </div>
     <pre id="log" style="margin-top:10px">（尚无结果）</pre>
@@ -164,6 +167,20 @@ window.JSBridge.call('popWindow');</pre>
     if (!guard()) return;
     window.JSBridge.call('tradePay', { orderStr: 'demo' }, function (res) {
       append(res && res.code === -1 ? 'pass' : 'fail', 'tradePay（未实现）→ ' + JSON.stringify(res));
+    });
+  };
+  document.getElementById('btnBarHeight').onclick = function () {
+    if (!guard()) return;
+    // v3 §4.5：兼容两参形态（call(method, cb)）；返回 CSS 像素（dp）高度，非沉浸形态为 0
+    window.JSBridge.call('getSystemBarHeight', function (res) {
+      append(res && res.code === 0 ? 'pass' : 'fail', 'getSystemBarHeight → ' + JSON.stringify(res));
+    });
+  };
+  document.getElementById('btnBarStyle').onclick = function () {
+    if (!guard()) return;
+    // v3 §4.6：dark=true → 深色背景 → 状态栏浅色图标（此处演示两参形态 + 对象入参）
+    window.JSBridge.call('setSystemBarStyle', { dark: true }, function (res) {
+      append(res && res.code === 0 ? 'pass' : 'fail', 'setSystemBarStyle(dark=true) → ' + JSON.stringify(res));
     });
   };
   document.getElementById('btnBack').onclick = function () {
