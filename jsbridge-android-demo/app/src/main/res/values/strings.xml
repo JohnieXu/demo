@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">JSBridge Demo</string>
+    <string name="app_name">JSB</string>
 
     <!-- JSD-004 入口选择页（主次卡片）：标题不再带需求号 -->
     <string name="home_eyebrow">电信 APP · 宿主联调工具</string>
-    <string name="home_title">JSBridge Demo</string>
+    <string name="home_title">JSB</string>
     <string name="home_subtitle">两套入口共用同一容器与 14 项桥能力（v2 四项 + v1 八项 + v3 两项）</string>
     <string name="home_entry_self_test">JSBridge 能力自测</string>
     <string name="home_entry_self_test_desc">内置自测页，逐项验证 14 项桥能力与窗口语义</string>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JSB 启动图标：Material3 线形语言，白色简化桥形；前景仅绘制安全区内容，底色由 adaptive-icon 提供 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 桥体：塔柱、主缆、吊索与桥面组成简化悬索桥，108dp 视图内居中 -->
+    <path
+        android:pathData="M32,37a4,4 0 0 1 4,4v30h-8V41a4,4 0 0 1 4,-4z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M68,37a4,4 0 0 1 4,4v30h-8V41a4,4 0 0 1 4,-4z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M36,39C44,62 64,62 72,39"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="7"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M50,53v16M58,53v16"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+    <!-- 桥面 -->
+    <path
+        android:pathData="M27,65h54a4,4 0 0 1 0,8H27a4,4 0 0 1 0,-8z"
+        android:fillColor="#FFFFFF" />
+</vector>
