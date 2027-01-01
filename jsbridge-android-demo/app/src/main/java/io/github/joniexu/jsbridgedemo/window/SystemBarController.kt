@@ -3,6 +3,7 @@ package io.github.joniexu.jsbridgedemo.window
 import android.app.Activity
 import android.graphics.Color
 import android.view.View
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -14,7 +15,8 @@ import com.google.android.material.R as MaterialR
  *
  * 职责：
  * - 容器形态开关（v3 §5.3-6 二选一，demo 两种均可演示）：A 非沉浸（默认）——内容区从状态栏下方开始，
- *   系统栏 insets 以 padding 落位并**消费**（WebView 内 CSS `env(safe-area-inset-*)` 为 0，桥回 0，两者一致）；
+ *   系统栏 insets 以 padding 落位，并向子视图派发零值 system bars（WebView 内 CSS `env(safe-area-inset-*)`
+ *   为 0，桥回 0，两者一致，同时保证 B→A 后子窗口可重算 padding）；
  *   B 沉浸——内容延伸到状态栏与底部安全区之下，insets **透传**（WebView 内 `env()` 与系统真实安全区一致，
  *   `getSystemBarHeight` 回真实值）；
  * - 记录最近一次系统栏 insets（px），供 `getSystemBarHeight` 换算 CSS 像素（dp）回传（v3 §4.5）；
@@ -49,8 +51,12 @@ class SystemBarController(private val activity: Activity) {
                 insets
             } else {
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-                // 消费：等价原 fitsSystemWindows——WebView 内 env() 为 0，与桥回 0 保持一致
-                WindowInsetsCompat.CONSUMED
+                // 返回零值 system bars / display cutout 而非 CONSUMED：等价原 fitsSystemWindows 的落位效果（WebView env() 为 0、桥回 0），
+                // 同时让既有子窗口的 insets listener 也能收到“零 insets”，确保 B→A 切回时 toolbar padding 可清零。
+                WindowInsetsCompat.Builder(insets)
+                    .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.NONE)
+                    .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
+                    .build()
             }
         }
     }

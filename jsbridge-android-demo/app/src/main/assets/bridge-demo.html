@@ -7,7 +7,10 @@
   <title>页面侧 loadJSBridge 最小参考实现（v2）</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 14px; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    body { margin: 0; padding: 14px;
+           padding-top: calc(14px + env(safe-area-inset-top));
+           padding-bottom: calc(14px + env(safe-area-inset-bottom));
+           font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
            background: #f5f6f8; color: #1f2329; font-size: 13px; line-height: 1.6; }
     h1 { font-size: 16px; margin: 0 0 4px; }
     h2 { font-size: 13px; margin: 0 0 6px; color: #2f6bff; }
@@ -39,7 +42,7 @@
     <h2>接入三步</h2>
     <div class="step"><b>①</b> 原生每次页面加载注入 <code>loader.js</code>（含跳域名后的新文档），它只定义 <code>window.loadJSBridge</code>。</div>
     <div class="step"><b>②</b> 页面侧主动调用 <code>window.loadJSBridge(main)</code> 完成挂载 —— 桥不会自动挂载。</div>
-    <div class="step"><b>③</b> 挂载后用 <code>window.JSBridge.call(method, params, cb)</code> 调用能力，异步结果一律经 <code>cb</code> 回传；<code>window.JSBridgeKeys</code> 为已实现方法名数组（12 项）。</div>
+    <div class="step"><b>③</b> 挂载后用 <code>window.JSBridge.call(method, params, cb)</code> 调用能力，异步结果一律经 <code>cb</code> 回传；<code>window.JSBridgeKeys</code> 为已实现方法名数组（14 项；v2 基线 12 项 + v3 两项）。</div>
   </div>
 
   <div class="card">

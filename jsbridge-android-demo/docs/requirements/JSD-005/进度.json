@@ -34,8 +34,8 @@
     },
     "phase4": {
       "status": "COMPLETED",
-      "artifacts": ["docs/requirements/JSD-005/JSD-005-CodeReview过程.md", "docs/requirements/JSD-005/JSD-005-模块置信度清单.md"],
-      "findings": "R-01 strings.xml 缩进不一致（已修复复测）；R-02 test.html 两处 body padding 规则分写（确认为刻意：CSS 兜底 + JS 精调，保留）；critical 0 / warning 0 / info 1（已修复）"
+      "artifacts": ["docs/requirements/JSD-005/JSD-005-CodeReview过程.md", "docs/requirements/JSD-005/JSD-005-模块置信度清单.md", "docs/requirements/JSD-005/JSD-005-修复回归报告.md"],
+      "findings": "首轮：R-01 strings.xml 缩进不一致（已修复复测）；R-02 test.html 两处 body padding 规则分写（确认为刻意：CSS 兜底 + JS 精调，保留）。第二轮复审：🔴 B→A toolbar padding 残留 + 🟡 bridge-demo 能力数/沉浸安全区共 2 项，2027-01-01 已全部修复；A/B 自动用例 15/15、JVM 57/57、有栏窗 dumpsys 与 bridge-demo CDP padding 回归通过"
     },
     "phase5": {
       "status": "COMPLETED",
@@ -49,6 +49,11 @@
       "at": "2026-12-31",
       "round": "任务授权",
       "summary": "用户单轮全链路指令：按 v3 文档实现新能力 → 本机 Android Studio 冒烟 → 自动冒烟完成后直接提交推送；约束：改动仅限 demo 项目、h5-journey-monorepo 只读"
+    },
+    {
+      "at": "2027-01-01",
+      "round": "评审修复授权",
+      "summary": "用户确认修复第二轮 CodeReview 的 1 项 🔴 与 2 项 🟡，并补充 A/B、有栏窗、bridge-demo UI 与自动用例回归"
     }
   ],
   "scopeGuard": {
