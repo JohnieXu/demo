@@ -236,6 +236,7 @@ docs/
 
 - **分支/上线**：本仓为个人 demo 集合仓，产物直接在仓库默认分支提交（`next`），不走上灰度/预发流程。
 - **质量门**：① 编译通过（`assembleDebug`）；② 单元测试通过（`:app:testDebugUnitTest`）；③ 真机/模拟器实机冒烟（内置自测页逐项验证）。验证结论与截图落在 `docs/requirements/<需求号>/assets/`（模拟器 + `device/` 真机）。
+- **产物构建**：CI 使用 `.github/workflows/jsbridge-android-demo.yml`，通过 Actions Artifacts 上传 debug APK（artifact 名 `jsbridge-android-demo-debug-apk`）；完整流程见仓库根 `docs/ci/artifacts.md`。
 - **提交规范**：沿用全局 Conventional Commits，scope 用 `jsbridge`（如 `feat(jsbridge): 新增定位三档抽象`）。
 
 ## Stack Overlay

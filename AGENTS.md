@@ -39,8 +39,15 @@
 - 本仓库是 demo 集合，**修改任一子项目前先确认其独立的技术栈与脚本**，不要套用其他子项目的命令
 - 部分子项目使用 pnpm workspace（存在独立 pnpm-workspace.yaml），依赖以 `workspace:*` 关联，需在其 workspace 根目录安装
 - 已配置 MCP：Apifox（新旅行API文档，project=6446390）、Figma（Framelink），`.mcp.json` 在仓库根
-- 子项目间无共享构建/发布流程，无统一 lint/test 门禁（待确认）
+- 子项目间无共享构建/发布流程，无统一 lint/test 门禁（待确认）；产物构建机制见下方“产物构建（GitHub Actions）”
 - 与全局规范的差异：待确认
+
+## 产物构建（GitHub Actions）
+
+- 产物构建采用“子项目自治 + 每个子项目一个 workflow”；当前只接入 `jsbridge-android-demo`。
+- 完整流程见 `docs/ci/artifacts.md`。
+- `jsbridge-android-demo` 产物为 debug APK，构建命令是 `./gradlew :app:assembleDebug :app:testDebugUnitTest`，artifact 名称是 `jsbridge-android-demo-debug-apk`。
+- 产物只上传到 GitHub Actions Artifacts，不提交进 Git；后续 Go / iOS 按该机制新增独立 workflow，不改用根目录统一构建。
 
 ## Stack Overlay
 - primary: none（多栈 demo 集合，无单一主栈）
