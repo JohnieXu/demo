@@ -1,13 +1,14 @@
 > updated: 2027-01-01  
-> 状态：当前仅接入 `jsbridge-android-demo`；后续按子项目扩展。
+> 状态：当前接入 `jsbridge-android-demo` 的日常 Artifacts 与 tag 触发 Release；后续按子项目扩展。
 
 ## 设计结论
 
 本仓库是多个独立 demo 的集合，根目录没有统一构建入口，各子项目技术栈差异较大。因此产物构建采用 **“子项目自治 + 每个项目一个 GitHub Actions workflow”** 的机制：
 
 - 每个子项目只描述自己的工具链、构建命令和产物路径。
-- 使用 `actions/upload-artifact` 保存产物，不把 APK、二进制包等产物提交进 Git。
-- 现阶段只接入 Android 的 debug APK；不引入签名、发布、托管或统一打包配置。
+- 日常构建使用 `actions/upload-artifact` 保存产物，不把 APK、二进制包等产物提交进 Git。
+- 需要长期留存的版本使用 GitHub Releases；Release 仍基于同一个质量门和 debug APK。
+- 现阶段只接入 Android 的 debug APK；不引入签名、自动发版、托管或统一打包配置。
 - 后续接入 Go / iOS 时，新增对应子项目的 workflow 和文档条目，不修改本机制的基础结构。
 
 ## 当前构建矩阵
@@ -15,6 +16,12 @@
 | 子项目 | 产物 | workflow | 触发方式 |
 | --- | --- | --- | --- |
 | `jsbridge-android-demo` | debug APK | [.github/workflows/jsbridge-android-demo.yml](../../.github/workflows/jsbridge-android-demo.yml) | 推送到 `next` 且命中子项目或 workflow 变化；或手动 `workflow_dispatch` |
+
+## 当前 Release 矩阵
+
+| 子项目 | Release 产物 | workflow | tag 示例 |
+| --- | --- | --- | --- |
+| `jsbridge-android-demo` | `jsbridge-android-demo-<version>-debug.apk` | [.github/workflows/jsbridge-android-demo-release.yml](../../.github/workflows/jsbridge-android-demo-release.yml) | `jsbridge-android-demo/v1.0.0` |
 
 ## jsbridge-android-demo 构建流程
 
@@ -28,6 +35,21 @@
 5. 产物名称为 `jsbridge-android-demo-debug-apk`，在 workflow run 的 `Artifacts` 区域下载。
 
 当前 `release` 构建没有签名配置，接入的 CI 产物是 debug APK，用于本地安装、联调和冒烟，不作为正式发布包。
+
+## jsbridge-android-demo Release 流程
+
+1. 日常 Artifacts 构建通过后，在已验证的 commit 上创建 tag。
+2. 推送 tag：
+   ```bash
+   git tag jsbridge-android-demo/v1.0.0
+   git push origin jsbridge-android-demo/v1.0.0
+   ```
+3. Release workflow 会执行同一套 Gradle 硬质量门。
+4. 构建成功后，将 APK 重命名为 `jsbridge-android-demo-<version>-debug.apk`。
+5. 使用 GitHub CLI 创建 Release，自动生成 Release notes，并上传 APK。
+6. 在仓库的 Releases 页下载该 tag 对应的 APK。
+
+Release 不使用自动发版：只有推送符合 `jsbridge-android-demo/v*` 的 tag 时才会创建。
 
 ## 本地预检
 
@@ -57,9 +79,15 @@ cd jsbridge-android-demo
 6. 上传前必须已有明确的构建成功信号；对 Android 使用 `if-no-files-found: error`，对其他平台选择等效的失败即终止方式。
 7. 在本文“当前构建矩阵”中补充产物、workflow 和触发方式，并在对应子项目的 `AGENTS.md` 中说明构建入口。
 
+8. 若需要长期留存版本，新建 `.github/workflows/<子项目目录名>-release.yml`，tag 模式使用 `<子项目目录名>/v*`。
+9. Release 名称和产物文件名带上 `<子项目目录名>-<version>`，避免多工程 tag 与文件名冲突。
+10. 在本文“当前 Release 矩阵”中补充 Release 产物、workflow 和 tag 示例。
+
 ## AI 构建指引
 
 - 修改某个子项目前，先读取该子项目自身的 `AGENTS.md` 和构建配置。
 - 不要在根目录臆造统一 `build` 命令。
 - 新增产物构建时，先确认构建命令、产物类型和产物路径；工具链或签名凭据需要用户裁决时，不要直接入库。
-- 本机制只使用 GitHub Actions Artifacts；如需改成 Releases、内部制品库或签名发布，应另行评估并取得确认。
+- 日常构建只使用 GitHub Actions Artifacts；长期留存版本使用 GitHub Releases。
+- 不要在 Release workflow 中重复上传 Actions Artifact；Release 本身就是持久产物。
+- Release 必须由显式 tag 触发，不要在推送 `next` 分支时自动创建 Release。
