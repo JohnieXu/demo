@@ -1,0 +1,15 @@
+﻿              androidx.appcompat.widget.ViewStubCompat{611263d G.E...... ......I. 0,0-0,0 #7f080042 app:id/action_mode_bar_stub}
+              androidx.appcompat.widget.ContentFrameLayout{1aeec67 V.E...... ........ 0,0-1080,2400 #1020002 android:id/content}
+                android.widget.FrameLayout{22c3a14 V.E...... ........ 0,0-1080,2400 #7f080046 app:id/activityRoot}
+                  android.widget.FrameLayout{5ff02bd V.E...... ........ 0,63-1080,2337 #7f080229 app:id/windowContainer}
+                    android.widget.LinearLayout{6b3e803 V.E...... ........ 0,0-1080,2274}
+                      android.webkit.WebView{4dc5044 VFEDHVC.. .F...... 0,0-1080,2274 aid=1073741830}
+                    android.widget.LinearLayout{47da3e3 V.E...... ........ 0,0-1080,2274}
+                      android.webkit.WebView{f220e32 VFEDHVC.. ........ 0,0-1080,2274}
+                    android.widget.LinearLayout{554347d V.E...... ........ 0,0-1080,2274}
+                      com.google.android.material.appbar.MaterialToolbar{2869f72 V.E...... ........ 0,0-1080,168}
+                        androidx.appcompat.widget.AppCompatTextView{3221040 V.ED..... ........ 157,41-513,126}
+                        androidx.appcompat.widget.AppCompatImageButton{7f49b79 VFED..C.. ........ 0,10-147,157}
+                      android.webkit.WebView{c12cfc3 VFEDHVC.. ........ 0,168-1080,2274}
+                  android.widget.FrameLayout{b97f0b2 V.E...... ........ 807,2190-1038,2295 #7f0800cb app:id/fabWrap}
+                    com.google.android.material.button.MaterialButton{60021e0 VFED..C.. ........ 0,0-231,105 #7f0800ca app:id/fabDebug}
