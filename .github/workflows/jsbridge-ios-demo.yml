@@ -59,7 +59,8 @@ jobs:
           xcrun simctl bootstatus "${SIMULATOR_UDID}" -b
 
       - name: Run unit tests
-        timeout-minutes: 5
+        # 页面对齐 Android 后代码量显著增加：冷 runner 上编译约 4 分钟，再装机跑测；留足余量避免「编译完就超时」
+        timeout-minutes: 15
         shell: bash
         working-directory: jsbridge-ios-demo
         env:
