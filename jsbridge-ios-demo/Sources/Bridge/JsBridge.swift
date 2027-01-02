@@ -222,7 +222,7 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         deliver(
             callbackId: callbackId,
-            result: .success([
+            result: BridgeResult.success([
                 "deviceId": deviceId,
                 "appVersion": version,
                 "systemVersion": device.systemVersion,
@@ -261,7 +261,7 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
         let insets = controller.view.safeAreaInsets
         deliver(
             callbackId: callbackId,
-            result: .success([
+            result: BridgeResult.success([
                 "statusBarHeight": insets.top,
                 "bottomSafeAreaHeight": insets.bottom
             ])
