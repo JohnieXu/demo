@@ -20,7 +20,7 @@
 - 产物是 `jsbridge-ios-demo-unsigned-ipa`，实际文件为 `build/jsbridge-ios-demo-unsigned.ipa`。
 - 未签名 IPA 只上传 GitHub Actions Artifacts，不提交 Git。
 - 未签名 IPA 不能直接安装，也不能作为蒲公英 OTA 包；真机安装使用 Sideloadly / AltStore / SideStore 用免费 Apple ID 重签。
-- 暂不接入 tag Release；后续如需长期留存版本，先单独裁决 release 文件名与分发说明。
+- 推送 `jsbridge-ios-demo/v*` tag 时使用 `.github/workflows/jsbridge-ios-demo-release.yml` 创建 GitHub Release，并上传 `jsbridge-ios-demo-<version>-unsigned.ipa`；Release 仍是未签名 demo 包，需本地重签安装。
 
 ## 关键约束
 

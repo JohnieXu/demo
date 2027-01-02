@@ -1,5 +1,5 @@
 > updated: 2027-01-01  
-> 状态：当前接入 `jsbridge-android-demo` 的日常 Artifacts / tag Release 与 `jsbridge-ios-demo` 的未签名 IPA Artifacts；后续按子项目扩展。
+> 状态：当前接入 `jsbridge-android-demo` 与 `jsbridge-ios-demo` 的日常 Artifacts 与 tag 触发 Release；后续按子项目扩展。
 
 ## 设计结论
 
@@ -23,6 +23,7 @@
 | 子项目 | Release 产物 | workflow | tag 示例 |
 | --- | --- | --- | --- |
 | `jsbridge-android-demo` | `jsbridge-android-demo-<version>-debug.apk` | [.github/workflows/jsbridge-android-demo-release.yml](../../.github/workflows/jsbridge-android-demo-release.yml) | `jsbridge-android-demo/v1.0.0` |
+| `jsbridge-ios-demo` | `jsbridge-ios-demo-<version>-unsigned.ipa` | [.github/workflows/jsbridge-ios-demo-release.yml](../../.github/workflows/jsbridge-ios-demo-release.yml) | `jsbridge-ios-demo/v1.0.0` |
 
 ## jsbridge-android-demo 构建流程
 
@@ -78,6 +79,18 @@ Release 不使用自动发版：只有推送符合 `jsbridge-android-demo/v*` �
 - 推荐安装链路：下载 artifact 到 Windows → 使用 Sideloadly / AltStore / SideStore 用免费 Apple ID 重签安装到 iPhone。
 - 免费 Apple ID 限制：单次签名有效期 7 天、最多约 3 个侧载 App，过期后需要重新签名安装。
 - 后续如需 TestFlight 或稳定 Ad Hoc 分发，需单独评估付费 Apple Developer Program。
+
+## jsbridge-ios-demo Release 流程
+
+1. 日常 Artifacts 构建通过后，在已验证的 commit 上创建 tag：
+   ```bash
+   git tag jsbridge-ios-demo/v1.0.0
+   git push origin jsbridge-ios-demo/v1.0.0
+   ```
+2. `Release - jsbridge-ios-demo` 执行与日常 Artifacts 相同的单测与未签名归档质量门。
+3. 将未签名 IPA 重命名为 `jsbridge-ios-demo-<version>-unsigned.ipa`。
+4. 使用 GitHub CLI 创建 Release 并上传该未签名 IPA，不在 Release workflow 中重复上传 Actions Artifact。
+5. 在仓库 Releases 页下载后，仍需通过 Sideloadly / AltStore / SideStore 重签安装到 iPhone。
 
 ## 本地预检
 
