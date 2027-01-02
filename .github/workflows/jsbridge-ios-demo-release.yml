@@ -70,6 +70,7 @@ jobs:
             DEVELOPMENT_TEAM=""
 
       - name: Prepare release IPA
+        id: package
         working-directory: jsbridge-ios-demo
         run: |
           set -euo pipefail
@@ -82,14 +83,36 @@ jobs:
           ipa_name="jsbridge-ios-demo-${version}-unsigned.ipa"
           (cd build/ipa && zip -qry "../${ipa_name}" Payload)
           unzip -l "build/${ipa_name}" | grep "Payload/.*/Info.plist"
+          echo "ipa_name=${ipa_name}" >> "$GITHUB_OUTPUT"
+          echo "ipa_path=build/${ipa_name}" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
+        working-directory: jsbridge-ios-demo
         env:
           GH_TOKEN: ${{ github.token }}
+          ASSET_NAME: ${{ steps.package.outputs.ipa_name }}
+          ASSET_PATH: ${{ steps.package.outputs.ipa_path }}
         run: |
+          set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          version="${tag#jsbridge-ios-demo/v}"
-          gh release create "$tag" \
-            "jsbridge-ios-demo/jsbridge-ios-demo-${version}-unsigned.ipa" \
+          test -f "${ASSET_PATH}"
+          release_url=$(gh release create "$tag" \
             --title "$tag" \
-            --generate-notes
+            --generate-notes \
+            --verify-tag \
+            --draft)
+          echo "Draft release: ${release_url}"
+          upload_url=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=30" \
+            --jq ".[] | select(.tag_name == \"${tag}\") | .upload_url" | head -n 1)
+          test -n "$upload_url"
+          upload_endpoint="${upload_url%\{*}?name=${ASSET_NAME}"
+          echo "Uploading ${ASSET_PATH} to ${upload_endpoint}"
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary "@${ASSET_PATH}" \
+            "${upload_endpoint}" >/dev/null
+          gh release edit "$tag" --draft=false
+          gh release view "$tag" --json tagName,url,assets --jq '{tagName, url, assets: [.assets[] | {name, size}]}'
