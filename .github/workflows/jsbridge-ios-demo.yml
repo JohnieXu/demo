@@ -36,24 +36,39 @@ jobs:
 
       - name: Select iOS Simulator
         id: simulator
+        shell: bash
         run: |
-          device=$(ruby -rjson -e '
+          ruby -rjson -e '
             data = JSON.parse(`xcrun simctl list devices available -j`)
             devices = data.fetch("devices").flat_map { |_, values| values }
             device = devices.select { |item| item["isAvailable"] == true }
                             .find { |item| item["name"].start_with?("iPhone") }
             abort("No available iPhone simulator") unless device
-            puts device.fetch("name")
-          ')
-          echo "device=$device" >> "$GITHUB_OUTPUT"
+            File.open(ENV.fetch("GITHUB_OUTPUT"), "a") do |f|
+              f.puts "name=#{device.fetch("name")}"
+              f.puts "udid=#{device.fetch("udid")}"
+            end
+          '
+
+      - name: Boot iOS Simulator
+        shell: bash
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          xcrun simctl boot "${SIMULATOR_UDID}" || true
+          xcrun simctl bootstatus "${SIMULATOR_UDID}" -b
 
       - name: Run unit tests
+        timeout-minutes: 5
+        shell: bash
         working-directory: jsbridge-ios-demo
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
         run: |
           xcodebuild test \
             -project jsbridge-ios-demo.xcodeproj \
             -scheme JsBridgeIOSDemo \
-            -destination "platform=iOS Simulator,name=${{ steps.simulator.outputs.device }}" \
+            -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
