@@ -34,12 +34,12 @@ protocol LocationProvider: AnyObject {
     /// 请求一次实时定位（禁止返回缓存定位）。
     func requestLocation(callback: @escaping (LocationResult) -> Void)
 
-    /// 释放资源（如已注册的定位监听）。
-    func release()
+    /// 释放资源（如已注册的定位监听）。命名避开 `release()`：NSObject 子类会与 ObjC 的 `release` 冲突导致见证歧义。
+    func releaseResources()
 }
 
 extension LocationProvider {
-    func release() {}
+    func releaseResources() {}
 }
 
 /// Mock 定位：固定坐标兜底档位（厦门市政府附近，GCJ-02 浮点度数）。
@@ -111,7 +111,7 @@ final class SystemLocationProvider: NSObject, LocationProvider, CLLocationManage
         manager.requestLocation()
     }
 
-    func release() {
+    func releaseResources() {
         timeoutWork?.cancel()
         timeoutWork = nil
         callback = nil

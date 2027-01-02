@@ -419,7 +419,7 @@ final class ContainerViewController: UIViewController, UIGestureRecognizerDelega
     func setTier(_ tier: LocationTier) {
         guard tier != locationTier else { return }
         // 切换档位前释放旧 provider（注销定位监听，避免残留回调）
-        locationProvider.release()
+        locationProvider.releaseResources()
         locationTier = tier
         locationProvider = Self.makeProvider(tier)
         appendStatus("切换定位档位：\(locationProvider.tier.label)")
