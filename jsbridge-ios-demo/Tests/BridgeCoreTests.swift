@@ -115,7 +115,7 @@ final class BridgeCoreTests: XCTestCase {
             }
             return (url, title, headers, prefixes, close)
         }
-        func invalid(_ json: String, containing keyword: String, line: UInt = #line) {
+        func invalid(_ json: String?, containing keyword: String, line: UInt = #line) {
             guard case let .invalid(code, message) = BridgeParams.pushWindow(json) else {
                 XCTFail("expected invalid: \(json)", line: line)
                 return
