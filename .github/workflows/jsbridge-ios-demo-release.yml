@@ -112,14 +112,16 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
           test -f "${ASSET_PATH}"
-          release_url=$(gh release create "$tag" \
-            --title "$tag" \
-            --generate-notes \
-            --verify-tag \
-            --draft)
-          echo "Draft release: ${release_url}"
-          upload_url=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=30" \
-            --jq ".[] | select(.tag_name == \"${tag}\") | .upload_url" | head -n 1)
+          notes=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            -f "tag_name=${tag}" --jq '.body')
+          draft_json=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
+            -f "tag_name=${tag}" \
+            -f "name=${tag}" \
+            -f "body=${notes}" \
+            -F draft=true)
+          release_id=$(printf '%s' "${draft_json}" | ruby -rjson -e 'puts JSON.parse(STDIN.read).fetch("id")')
+          upload_url=$(printf '%s' "${draft_json}" | ruby -rjson -e 'puts JSON.parse(STDIN.read).fetch("upload_url")')
+          echo "Draft release id=${release_id}"
           test -n "$upload_url"
           upload_endpoint="${upload_url%\{*}?name=${ASSET_NAME}"
           echo "Uploading ${ASSET_PATH} to ${upload_endpoint}"
@@ -130,5 +132,6 @@ jobs:
             -H "Content-Type: application/octet-stream" \
             --data-binary "@${ASSET_PATH}" \
             "${upload_endpoint}" >/dev/null
-          gh release edit "$tag" --draft=false
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" \
+            -F draft=false >/dev/null
           gh release view "$tag" --json tagName,url,assets --jq '{tagName, url, assets: [.assets[] | {name, size}]}'
