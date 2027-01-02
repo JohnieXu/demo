@@ -34,7 +34,7 @@ final class SupportTests: XCTestCase {
         log.append("x")
         log.clear()
         XCTAssertEqual(log.unreadCount, 0)
-        XCTAssertTrue(log.snapshot().isEmpty())
+        XCTAssertTrue(log.snapshot().isEmpty)
     }
 
     func testMarkReadResetsUnreadButKeepsBuffer() {
