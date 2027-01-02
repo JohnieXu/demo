@@ -31,7 +31,7 @@ final class BridgeWindow: UIView {
 
     let webView: WKWebView
 
-    private let bridge = JsBridge()
+    private let bridge: JsBridge
     private var navBar: UINavigationBar?
     private let navigationItem = UINavigationItem()
     private var titleObservation: NSKeyValueObservation?
