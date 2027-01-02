@@ -6,7 +6,7 @@ import UIKit
 /// - B 沉浸：窗口容器延伸到状态栏与底部安全区之下，`getSystemBarHeight` 返回真实安全区高度，
 ///   页面内 CSS `env(safe-area-inset-*)` 与桥值一致（iOS 上 CSS 像素 = pt，无需换算）。
 final class SystemBars {
-    weak var container: ContainerViewController?
+    private weak var container: ContainerViewController?
 
     private(set) var immersive = false
 
@@ -76,7 +76,8 @@ final class WindowStack {
     /// 当前定位 provider（由容器按档位提供）。
     var locationProvider: () -> LocationProvider = { MockLocationProvider() }
 
-    private weak var container: ContainerViewController?
+    /// 容器（供桥能力从窗口栈定位到呈现分享面板的 VC）；weak，生命周期由导航栈持有。
+    weak var container: ContainerViewController?
 
     init(container: ContainerViewController) {
         self.container = container

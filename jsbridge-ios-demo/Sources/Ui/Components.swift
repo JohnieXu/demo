@@ -179,8 +179,8 @@ enum Ui {
     /// 弹性占位：在 UIStackView(.fill) 中吸收多余高度 / 宽度。
     static func spacer(axis: NSLayoutConstraint.Axis = .vertical) -> UIView {
         let view = UIView()
-        view.setContentHuggingPriority(1, for: axis)
-        view.setContentCompressionResistancePriority(1, for: axis)
+        view.setContentHuggingPriority(UILayoutPriority(1), for: axis)
+        view.setContentCompressionResistancePriority(UILayoutPriority(1), for: axis)
         return view
     }
 }

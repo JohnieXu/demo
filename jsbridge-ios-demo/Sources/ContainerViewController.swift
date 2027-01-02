@@ -307,7 +307,7 @@ final class ContainerViewController: UIViewController, UIGestureRecognizerDelega
     }
 
     private func snapFabToEdge() {
-        let targetX = fabWrap.midX < view.bounds.midX ? 0 : view.bounds.width - fabWrap.bounds.width
+        let targetX = fabWrap.frame.midX < view.bounds.midX ? 0 : view.bounds.width - fabWrap.bounds.width
         UIView.animate(withDuration: 0.15) {
             self.fabWrap.frame.origin.x = targetX
         }
