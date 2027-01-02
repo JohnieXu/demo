@@ -151,7 +151,7 @@ enum CoordinateConverter {
 
     /// WGS84 → GCJ02，返回 GCJ-02 浮点度数。
     static func wgs84ToGcj02(longitude: Double, latitude: Double) -> (longitude: Double, latitude: Double) {
-        if outOfChina(longitude: longitude, latitude: latitude) { return (longitude, latitude) }
+        if outOfChina(lon: longitude, lat: latitude) { return (longitude, latitude) }
 
         var dLat = transformLat(longitude - 105.0, latitude - 35.0)
         var dLon = transformLon(longitude - 105.0, latitude - 35.0)
