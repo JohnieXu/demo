@@ -1,5 +1,5 @@
 > updated: 2027-01-01  
-> 状态：当前接入 `jsbridge-android-demo` 的日常 Artifacts 与 tag 触发 Release；后续按子项目扩展。
+> 状态：当前接入 `jsbridge-android-demo` 的日常 Artifacts / tag Release 与 `jsbridge-ios-demo` 的未签名 IPA Artifacts；后续按子项目扩展。
 
 ## 设计结论
 
@@ -8,7 +8,7 @@
 - 每个子项目只描述自己的工具链、构建命令和产物路径。
 - 日常构建使用 `actions/upload-artifact` 保存产物，不把 APK、二进制包等产物提交进 Git。
 - 需要长期留存的版本使用 GitHub Releases；Release 仍基于同一个质量门和 debug APK。
-- 现阶段只接入 Android 的 debug APK；不引入签名、自动发版、托管或统一打包配置。
+- 现阶段不引入签名凭据、自动发版、第三方托管（如蒲公英）或根目录统一打包配置。
 - 后续接入 Go / iOS 时，新增对应子项目的 workflow 和文档条目，不修改本机制的基础结构。
 
 ## 当前构建矩阵
@@ -16,6 +16,7 @@
 | 子项目 | 产物 | workflow | 触发方式 |
 | --- | --- | --- | --- |
 | `jsbridge-android-demo` | debug APK | [.github/workflows/jsbridge-android-demo.yml](../../.github/workflows/jsbridge-android-demo.yml) | 推送到 `next` 且命中子项目或 workflow 变化；或手动 `workflow_dispatch` |
+| `jsbridge-ios-demo` | unsigned IPA | [.github/workflows/jsbridge-ios-demo.yml](../../.github/workflows/jsbridge-ios-demo.yml) | 推送到 `next` 且命中子项目或 workflow 变化；或手动 `workflow_dispatch` |
 
 ## 当前 Release 矩阵
 
@@ -51,6 +52,33 @@
 
 Release 不使用自动发版：只有推送符合 `jsbridge-android-demo/v*` 的 tag 时才会创建。
 
+## jsbridge-ios-demo 构建流程
+
+1. 在 GitHub Actions 中触发 `Artifacts - jsbridge-ios-demo`。
+2. Actions 使用 `macos-latest`，确认或安装 `xcodegen`，从 `project.yml` 生成 `jsbridge-ios-demo.xcodeproj`。
+3. 在 iOS Simulator 上运行单元测试（关闭签名）：
+   ```bash
+   xcodebuild test -project jsbridge-ios-demo.xcodeproj -scheme JsBridgeIOSDemo \
+     -destination "platform=iOS Simulator,name=<iPhone>" \
+     CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
+   ```
+4. 单元测试通过后，使用同一关闭签名参数执行 `Release` 归档：
+   ```bash
+   xcodebuild archive -project jsbridge-ios-demo.xcodeproj -scheme JsBridgeIOSDemo \
+     -configuration Release -destination "generic/platform=iOS" \
+     -archivePath build/JsBridgeIOSDemo.xcarchive \
+     CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
+   ```
+5. 从 `build/JsBridgeIOSDemo.xcarchive/Products/Applications/*.app` 打包生成 `build/jsbridge-ios-demo-unsigned.ipa`。
+6. 上传 artifact `jsbridge-ios-demo-unsigned-ipa`，在 workflow run 的 `Artifacts` 区域下载。
+
+### iOS 产物安装说明（无付费账号）
+
+- CI 产物为**未签名 IPA**，不能直接在 iPhone 上安装，也不能作为蒲公英的 OTA 安装包。
+- 推荐安装链路：下载 artifact 到 Windows → 使用 Sideloadly / AltStore / SideStore 用免费 Apple ID 重签安装到 iPhone。
+- 免费 Apple ID 限制：单次签名有效期 7 天、最多约 3 个侧载 App，过期后需要重新签名安装。
+- 后续如需 TestFlight 或稳定 Ad Hoc 分发，需单独评估付费 Apple Developer Program。
+
 ## 本地预检
 
 推送或手动构建前，先在子项目目录执行同一命令：
@@ -65,6 +93,13 @@ Windows 环境使用：
 ```powershell
 cd jsbridge-android-demo
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
+```
+
+iOS 子项目本地预检需要 macOS + Xcode + XcodeGen：
+
+```bash
+cd jsbridge-ios-demo
+xcodegen generate
 ```
 
 ## 后续扩展规则

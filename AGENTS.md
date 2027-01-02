@@ -44,11 +44,12 @@
 
 ## 产物构建与 Release（GitHub Actions）
 
-- 产物构建与 Release 采用“子项目自治 + 每个子项目独立 workflow”；当前只接入 `jsbridge-android-demo`。
+- 产物构建与 Release 采用“子项目自治 + 每个子项目独立 workflow”；当前已接入 `jsbridge-android-demo` 和 `jsbridge-ios-demo`。
 - 完整流程见 `docs/ci/artifacts.md`。
 - `jsbridge-android-demo` 产物为 debug APK，构建命令是 `./gradlew :app:assembleDebug :app:testDebugUnitTest`，artifact 名称是 `jsbridge-android-demo-debug-apk`。
+- `jsbridge-ios-demo` 产物为未签名 IPA，先执行 `xcodegen generate`，再运行 iOS Simulator 单测与 `xcodebuild archive`（`CODE_SIGNING_ALLOWED=NO`），artifact 名称是 `jsbridge-ios-demo-unsigned-ipa`；真机侧载使用 Sideloadly / AltStore / SideStore 重签，不接入蒲公英安装链路。
 - 产物只上传到 GitHub Actions Artifacts，不提交进 Git；长期留存版本通过 `jsbridge-android-demo/v*` tag 触发 GitHub Release。
-- Release APK 名为 `jsbridge-android-demo-<version>-debug.apk`；后续 Go / iOS 按该机制新增独立 workflow，不改用根目录统一构建。
+- Release APK 名为 `jsbridge-android-demo-<version>-debug.apk`；iOS 暂未接入 tag Release；后续 Go / 其他子项目按该机制新增独立 workflow，不改用根目录统一构建。
 
 ## Stack Overlay
 - primary: none（多栈 demo 集合，无单一主栈）

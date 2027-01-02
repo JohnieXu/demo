@@ -1,0 +1,52 @@
+name: jsbridge-ios-demo
+options:
+  bundleIdPrefix: io.github.joniexu
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+targets:
+  JsBridgeIOSDemo:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+        buildPhase: resources
+    info:
+      path: Support/Info.plist
+      properties: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.joniexu.jsbridge-ios-demo
+        PRODUCT_NAME: JsBridgeIOSDemo
+        GENERATE_INFOPLIST_FILE: "NO"
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "NO"
+  JsBridgeIOSDemoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: JsBridgeIOSDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.joniexu.jsbridge-ios-demo.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/JsBridgeIOSDemo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/JsBridgeIOSDemo"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  JsBridgeIOSDemo:
+    build:
+      targets:
+        JsBridgeIOSDemo: all
+        JsBridgeIOSDemoTests:
+          - test
+    test:
+      gatherCoverageData: false
+      targets:
+        - JsBridgeIOSDemoTests

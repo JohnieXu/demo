@@ -1,0 +1,93 @@
+name: Artifacts - jsbridge-ios-demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - next
+    paths:
+      - "jsbridge-ios-demo/**"
+      - ".github/workflows/jsbridge-ios-demo.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jsbridge-ios-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned iOS IPA
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
+      - name: Generate Xcode project
+        working-directory: jsbridge-ios-demo
+        run: xcodegen generate
+
+      - name: Select iOS Simulator
+        id: simulator
+        run: |
+          device=$(ruby -rjson -e '
+            data = JSON.parse(`xcrun simctl list devices available -j`)
+            devices = data.fetch("devices").flat_map { |_, values| values }
+            device = devices.select { |item| item["isAvailable"] == true }
+                            .find { |item| item["name"].start_with?("iPhone") }
+            abort("No available iPhone simulator") unless device
+            puts device.fetch("name")
+          ')
+          echo "device=$device" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests
+        working-directory: jsbridge-ios-demo
+        run: |
+          xcodebuild test \
+            -project jsbridge-ios-demo.xcodeproj \
+            -scheme JsBridgeIOSDemo \
+            -destination "platform=iOS Simulator,name=${{ steps.simulator.outputs.device }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM=""
+
+      - name: Build unsigned archive
+        working-directory: jsbridge-ios-demo
+        run: |
+          xcodebuild archive \
+            -project jsbridge-ios-demo.xcodeproj \
+            -scheme JsBridgeIOSDemo \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/JsBridgeIOSDemo.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM=""
+
+      - name: Package unsigned IPA
+        working-directory: jsbridge-ios-demo
+        run: |
+          set -euo pipefail
+          app_path=$(find build/JsBridgeIOSDemo.xcarchive/Products/Applications -maxdepth 1 -type d -name "*.app" | head -n 1)
+          test -n "$app_path"
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$app_path" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../jsbridge-ios-demo-unsigned.ipa Payload)
+          unzip -l build/jsbridge-ios-demo-unsigned.ipa | grep "Payload/.*/Info.plist"
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jsbridge-ios-demo-unsigned-ipa
+          path: jsbridge-ios-demo/build/jsbridge-ios-demo-unsigned.ipa
+          if-no-files-found: error

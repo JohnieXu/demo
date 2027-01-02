@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>JSBridge iOS Demo</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 15px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 16px; background: #f7f7f9; color: #1c1c1e; }
+    h1 { font-size: 20px; margin: 8px 0; }
+    .card { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 4px #00000010; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    button { min-height: 38px; border: 0; border-radius: 8px; background: #e5e5ea; color: inherit; font-size: 14px; }
+    .primary { background: #007aff; color: #fff; }
+    pre { min-height: 120px; max-height: 240px; overflow: auto; background: #111; color: #d1f5d1; padding: 10px; border-radius: 8px; white-space: pre-wrap; }
+    .muted { color: #8e8e93; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>JSBridge iOS Demo</h1>
+  <div class="card"><span class="muted">JSBridgeKeys：</span><span id="keys">-</span></div>
+  <div class="card"><div class="grid">
+    <button class="primary" onclick="pushSelf()">pushWindow</button>
+    <button onclick="call('popWindow')">popWindow</button>
+    <button onclick="call('makePhoneCall', { number: '10086' })">拨号</button>
+    <button onclick="call('getCurrentLocation')">定位</button>
+    <button onclick="call('getSystemInfo')">设备信息</button>
+    <button onclick="call('getAppName')">App 名称</button>
+    <button onclick="copyText()">复制文本</button>
+    <button onclick="call('hideKeyboard')">隐藏键盘</button>
+    <button onclick="navigate()">地图导航</button>
+    <button onclick="setTitle()">设置标题</button>
+    <button onclick="share()">分享</button>
+    <button onclick="call('getAuthData')">Auth Data</button>
+    <button onclick="call('getSystemBarHeight')">栏高</button>
+    <button onclick="setStyle(true)">状态栏深色图标</button>
+    <button onclick="setStyle(false)">状态栏默认</button>
+    <button onclick="call('notExist')">未实现方法</button>
+  </div></div>
+  <div class="card"><div class="muted">运行结果</div><pre id="log">等待操作...</pre></div>
+
+  <script src="loader.js"></script>
+  <script>
+    function output(value) {
+      document.getElementById('log').textContent = JSON.stringify(value, null, 2);
+    }
+    function call(method, params) {
+      window.JSBridge.call(method, params || {}, output);
+    }
+    function pushSelf() {
+      var url = location.href;
+      if (!location.search) { url += '?window=2'; }
+      call('pushWindow', { url: url });
+    }
+    function copyText() { call('setClipboard', { text: 'JSBridge iOS demo' }); }
+    function navigate() { call('openMapNavigation', { longitude: 121.473701, latitude: 31.230416 }); }
+    function setTitle() { call('setTitle', { title: 'iOS 桥已连接' }); }
+    function share() { call('openShare', { message: 'JSBridge iOS demo', actionUrl: location.href }); }
+    function setStyle(dark) { call('setSystemBarStyle', { dark: dark }); }
+
+    window.loadJSBridge(function () {
+      document.getElementById('keys').textContent = window.JSBridgeKeys.join(', ');
+      output({ ready: true, keys: window.JSBridgeKeys });
+    });
+  </script>
+</body>
+</html>
