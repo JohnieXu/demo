@@ -67,25 +67,25 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
             setClipboard(callbackId: callbackId, paramsJson: paramsJson)
         case "hideKeyboard":
             controller.view.endEditing(true)
-            deliver(callbackId: callbackId, result: .success())
+            deliver(callbackId: callbackId, result: BridgeResult.success())
         case "openMapNavigation":
             openMapNavigation(callbackId: callbackId, paramsJson: paramsJson)
         case "getSystemInfo":
             getSystemInfo(callbackId: callbackId)
         case "getAppName":
-            deliver(callbackId: callbackId, result: .success(["appName": "fjdx"]))
+            deliver(callbackId: callbackId, result: BridgeResult.success(["appName": "fjdx"]))
         case "setTitle":
             setTitle(callbackId: callbackId, paramsJson: paramsJson, controller: controller)
         case "openShare":
             openShare(callbackId: callbackId, paramsJson: paramsJson, controller: controller)
         case "getAuthData":
-            deliver(callbackId: callbackId, result: .success(["authData": "demo-auth-data"]))
+            deliver(callbackId: callbackId, result: BridgeResult.success(["authData": "demo-auth-data"]))
         case "getSystemBarHeight":
             getSystemBarHeight(callbackId: callbackId, controller: controller)
         case "setSystemBarStyle":
             setSystemBarStyle(callbackId: callbackId, paramsJson: paramsJson, controller: controller)
         default:
-            deliver(callbackId: callbackId, result: .notImplemented())
+            deliver(callbackId: callbackId, result: BridgeResult.notImplemented())
         }
     }
 
@@ -116,20 +116,21 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
         guard let number = BridgeParams.string(paramsJson, "number")?
             .filter({ !$0.isWhitespace }),
             !number.isEmpty else {
-            deliver(callbackId: callbackId, result: .parameterError("number is required"))
+            deliver(callbackId: callbackId, result: BridgeResult.parameterError("number is required"))
             return
         }
         let allowed = CharacterSet(charactersIn: "0123456789+-*#")
         guard number.unicodeScalars.allSatisfy({ allowed.contains($0) }),
               let url = URL(string: "tel://\(number)") else {
-            deliver(callbackId: callbackId, result: .parameterError("invalid phone number"))
+            deliver(callbackId: callbackId, result: BridgeResult.parameterError("invalid phone number"))
             return
         }
         UIApplication.shared.open(url, options: [:]) { [weak self] opened in
             DispatchQueue.main.async {
-                self?.deliver(
+                guard let self else { return }
+                self.deliver(
                     callbackId: callbackId,
-                    result: opened ? .success() : .failure(-1, "cannot open dialer")
+                    result: opened ? BridgeResult.success() : BridgeResult.failure(-1, "cannot open dialer")
                 )
             }
         }
@@ -139,9 +140,10 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
         // demo 阶段固定 Mock 坐标，避免为首个可安装 IPA 引入定位权限流程。
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.1) { [weak self] in
             DispatchQueue.main.async {
-                self?.deliver(
+                guard let self else { return }
+                self.deliver(
                     callbackId: callbackId,
-                    result: .location(
+                    result: BridgeResult.location(
                         error: nil,
                         longitude: 121.473701,
                         latitude: 31.230416,
@@ -160,20 +162,20 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
               let url = URL(string: rawURL),
               let scheme = url.scheme?.lowercased(),
               scheme == "https" || scheme == "file" else {
-            deliver(callbackId: callbackId, result: .parameterError("url must be https or file"))
+            deliver(callbackId: callbackId, result: BridgeResult.parameterError("url must be https or file"))
             return
         }
         let next = BridgeViewController(remoteURL: url)
         controller.navigationController?.pushViewController(next, animated: true)
-        deliver(callbackId: callbackId, result: .success())
+        deliver(callbackId: callbackId, result: BridgeResult.success())
     }
 
     private func popWindow(callbackId: String, controller: BridgeViewController) {
         guard let nav = controller.navigationController, nav.viewControllers.count > 1 else {
-            deliver(callbackId: callbackId, result: .failure(-1, "root window cannot pop"))
+            deliver(callbackId: callbackId, result: BridgeResult.failure(-1, "root window cannot pop"))
             return
         }
-        deliver(callbackId: callbackId, result: .success())
+        deliver(callbackId: callbackId, result: BridgeResult.success())
         DispatchQueue.main.async {
             nav.popViewController(animated: true)
         }
@@ -181,17 +183,17 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
 
     private func setClipboard(callbackId: String, paramsJson: String) {
         guard let text = BridgeParams.string(paramsJson, "text") else {
-            deliver(callbackId: callbackId, result: .parameterError("text is required"))
+            deliver(callbackId: callbackId, result: BridgeResult.parameterError("text is required"))
             return
         }
         UIPasteboard.general.string = text
-        deliver(callbackId: callbackId, result: .success())
+        deliver(callbackId: callbackId, result: BridgeResult.success())
     }
 
     private func openMapNavigation(callbackId: String, paramsJson: String) {
         guard let longitude = BridgeParams.double(paramsJson, "longitude"),
               let latitude = BridgeParams.double(paramsJson, "latitude") else {
-            deliver(callbackId: callbackId, result: .parameterError("longitude/latitude are required"))
+            deliver(callbackId: callbackId, result: BridgeResult.parameterError("longitude/latitude are required"))
             return
         }
         var components = URLComponents(string: "https://maps.apple.com/")
@@ -200,14 +202,15 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
             URLQueryItem(name: "dirflg", value: "d")
         ]
         guard let url = components?.url else {
-            deliver(callbackId: callbackId, result: .parameterError("invalid coordinates"))
+            deliver(callbackId: callbackId, result: BridgeResult.parameterError("invalid coordinates"))
             return
         }
         UIApplication.shared.open(url, options: [:]) { [weak self] opened in
             DispatchQueue.main.async {
-                self?.deliver(
+                guard let self else { return }
+                self.deliver(
                     callbackId: callbackId,
-                    result: opened ? .success() : .failure(-1, "cannot open map")
+                    result: opened ? BridgeResult.success() : BridgeResult.failure(-1, "cannot open map")
                 )
             }
         }
@@ -230,11 +233,11 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
 
     private func setTitle(callbackId: String, paramsJson: String, controller: BridgeViewController) {
         guard let title = BridgeParams.string(paramsJson, "title") else {
-            deliver(callbackId: callbackId, result: .parameterError("title is required"))
+            deliver(callbackId: callbackId, result: BridgeResult.parameterError("title is required"))
             return
         }
         controller.title = title
-        deliver(callbackId: callbackId, result: .success())
+        deliver(callbackId: callbackId, result: BridgeResult.success())
     }
 
     private func openShare(callbackId: String, paramsJson: String, controller: BridgeViewController) {
@@ -244,14 +247,14 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
             items.append(url)
         }
         guard !items.isEmpty else {
-            deliver(callbackId: callbackId, result: .parameterError("message/actionUrl is required"))
+            deliver(callbackId: callbackId, result: BridgeResult.parameterError("message/actionUrl is required"))
             return
         }
 
         let share = UIActivityViewController(activityItems: items, applicationActivities: nil)
         share.popoverPresentationController?.sourceView = controller.view
         controller.present(share, animated: true)
-        deliver(callbackId: callbackId, result: .success())
+        deliver(callbackId: callbackId, result: BridgeResult.success())
     }
 
     private func getSystemBarHeight(callbackId: String, controller: BridgeViewController) {
@@ -267,11 +270,11 @@ final class JsBridge: NSObject, WKScriptMessageHandler {
 
     private func setSystemBarStyle(callbackId: String, paramsJson: String, controller: BridgeViewController) {
         guard let dark = BridgeParams.bool(paramsJson, "dark") else {
-            deliver(callbackId: callbackId, result: .parameterError("dark must be boolean"))
+            deliver(callbackId: callbackId, result: BridgeResult.parameterError("dark must be boolean"))
             return
         }
         controller.prefersDarkStatusBar = dark
         controller.setNeedsStatusBarAppearanceUpdate()
-        deliver(callbackId: callbackId, result: .success())
+        deliver(callbackId: callbackId, result: BridgeResult.success())
     }
 }
